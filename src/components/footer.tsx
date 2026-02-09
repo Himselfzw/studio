@@ -42,7 +42,7 @@ export function Footer() {
             <Logo variant="footer" className="items-start mb-6" />
           </Link>
           <p className="font-body text-xs text-muted-foreground leading-relaxed mt-6">
-            {config?.footerAbout || "Architectural excellence in every detail. Zimbabwean owned studio based in London, available globally."}
+            {config?.footerAbout || "Architectural excellence in every detail. Proudly Zimbabwean owned and based studio, available globally."}
           </p>
         </div>
         <div>

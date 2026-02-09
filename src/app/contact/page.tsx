@@ -66,7 +66,7 @@ export default function ContactPage() {
                   <span className="font-headline text-[10px] uppercase tracking-widest">Visit the Studio</span>
                 </div>
                 <p className="font-body text-sm text-muted-foreground whitespace-pre-line">
-                  {config?.studioAddress || "12-14 Architectural Square\nLondon, UK\nEC1V 9AB"}
+                  {config?.studioAddress || "Main Architectural Studio\nHarare, Zimbabwe"}
                 </p>
               </div>
 
@@ -76,7 +76,7 @@ export default function ContactPage() {
                   <span className="font-headline text-[10px] uppercase tracking-widest">Studio Hours</span>
                 </div>
                 <p className="font-body text-sm text-muted-foreground whitespace-pre-line">
-                  {config?.studioHours || "Monday – Friday: 10:00 – 18:00\nSaturday: By Appointment Only"}
+                  {config?.studioHours || "Monday – Friday: 09:00 – 17:00\nSaturday: By Appointment Only"}
                 </p>
               </div>
             </div>
