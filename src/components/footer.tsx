@@ -1,10 +1,9 @@
-
 "use client";
 
 import Link from "next/link";
 import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
-import { Instagram, Linkedin, Facebook, Lock } from "lucide-react";
+import { Instagram, Linkedin, Facebook } from "lucide-react";
 import { Logo } from "@/components/logo";
 
 // Custom Pinterest SVG
@@ -80,9 +79,6 @@ export function Footer() {
           <p>© 2026 Yaso Jewellery Designs. | Designed by PROGRESS FINIYASI</p>
           <div className="flex items-center gap-4">
             <span className="text-primary font-bold">0778636520</span>
-            <Link href="/admin" className="flex items-center gap-1 hover:text-primary transition-colors">
-              <Lock className="w-2.5 h-2.5" /> Admin
-            </Link>
           </div>
         </div>
         <div className="flex gap-8 items-center">
