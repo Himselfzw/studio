@@ -13,7 +13,7 @@ const mainCollections = [
     id: "rings",
     name: "RINGS",
     icon: Circle,
-    description: "Subtle circle/diamond outline",
+    description: "Architectural bands and solitaire signatures.",
     imageId: "cat-rings",
     subcategories: [
       "Engagement Rings",
@@ -27,7 +27,7 @@ const mainCollections = [
     id: "necklaces",
     name: "NECKLACES",
     icon: Gem,
-    description: "Delicate pendant outline",
+    description: "Sculptural pendants and refined chains.",
     imageId: "cat-necklaces",
     subcategories: [
       "Pendants",
@@ -42,7 +42,7 @@ const mainCollections = [
     id: "earrings",
     name: "EARRINGS",
     icon: Droplets,
-    description: "Minimalist droplet/stud",
+    description: "Minimalist studs and dimensional drops.",
     imageId: "cat-earrings",
     subcategories: [
       "Studs",
@@ -57,7 +57,7 @@ const mainCollections = [
     id: "bracelets",
     name: "BRACELETS",
     icon: LinkIcon,
-    description: "Open circle/chain link",
+    description: "Fluid links and structural cuffs.",
     imageId: "cat-bracelets",
     subcategories: [
       "Bangles",
@@ -77,79 +77,74 @@ export default function CollectionsPage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      {/* Header */}
-      <section className="pt-40 pb-20 px-8 text-center border-b border-white/5">
+      {/* Hero Header */}
+      <section className="pt-48 pb-32 px-8 text-center">
         <div className="max-w-4xl mx-auto reveal-on-scroll">
-          <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-6 block">The Catalog</span>
-          <h1 className="font-headline text-5xl md:text-7xl uppercase tracking-tighter mb-8 leading-tight">
-            Curated <br/><span className="italic text-muted-foreground">Series</span>
+          <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-6 block">The Catalog</span>
+          <h1 className="font-headline text-5xl md:text-8xl uppercase tracking-tighter mb-8 leading-[0.85]">
+            Curated <br/><span className="italic text-muted-foreground font-light">Series</span>
           </h1>
-          <p className="font-body text-lg text-muted-foreground max-w-xl mx-auto">
-            From architectural bands to sculptural necklaces, explore jewellery designed to tell your unique story.
-          </p>
+          <div className="w-px h-24 bg-gradient-to-b from-primary to-transparent mx-auto mt-12" />
         </div>
       </section>
 
-      {/* Main Categories */}
-      <section className="py-24 px-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 gap-24">
-          {mainCollections.map((collection, index) => {
+      {/* Collections Grid */}
+      <section className="pb-32 px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-32">
+          {mainCollections.map((collection) => {
             const Icon = collection.icon;
             const img = PlaceHolderImages.find(i => i.id === collection.imageId);
-            const isEven = index % 2 === 0;
 
             return (
-              <div 
-                key={collection.id} 
-                className={`flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-12 lg:gap-24 items-center reveal-on-scroll`}
-              >
-                {/* Image Section */}
-                <div className="w-full lg:w-1/2 aspect-[4/5] relative overflow-hidden bg-card group">
-                  {img && (
-                    <Image 
-                      src={img.imageUrl} 
-                      alt={collection.name} 
-                      fill 
-                      className="object-cover opacity-60 grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-[1.5s]"
-                      data-ai-hint={img.imageHint}
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-40" />
+              <div key={collection.id} className="reveal-on-scroll group flex flex-col">
+                {/* Image Container - Smaller & Aesthetic Frame */}
+                <div className="relative aspect-[3/4] w-full max-w-md mx-auto mb-12 overflow-hidden bg-[#0a0a0a] border border-white/5 p-4">
+                  <div className="relative w-full h-full overflow-hidden">
+                    {img && (
+                      <Image 
+                        src={img.imageUrl} 
+                        alt={collection.name} 
+                        fill 
+                        className="object-cover opacity-40 grayscale group-hover:grayscale-0 group-hover:scale-105 group-hover:opacity-60 transition-all duration-[2s] ease-out"
+                        data-ai-hint={img.imageHint}
+                      />
+                    )}
+                  </div>
+                  {/* Decorative Elements */}
+                  <div className="absolute top-8 right-8 text-white/10 group-hover:text-primary/20 transition-colors duration-700">
+                    <Icon className="w-12 h-12 stroke-[0.5px]" />
+                  </div>
                 </div>
 
-                {/* Text Section */}
-                <div className="w-full lg:w-1/2 space-y-8">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 border border-white/10 rounded-full">
-                      <Icon className="w-6 h-6 text-primary stroke-[1px]" />
-                    </div>
-                    <div>
-                      <h2 className="font-headline text-4xl md:text-5xl uppercase tracking-tighter">{collection.name}</h2>
-                      <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground mt-1">{collection.description}</p>
-                    </div>
+                {/* Content */}
+                <div className="flex flex-col items-center text-center">
+                  <div className="mb-8">
+                    <h2 className="font-headline text-3xl md:text-4xl uppercase tracking-tighter mb-2 group-hover:text-primary transition-colors duration-500">
+                      {collection.name}
+                    </h2>
+                    <p className="font-body text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                      {collection.description}
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
-                    {collection.subcategories.map((sub) => (
+                  <div className="w-full max-w-xs space-y-1">
+                    {collection.subcategories.slice(0, 3).map((sub) => (
                       <Link 
                         key={sub} 
-                        href={`/collections/${collection.id}?filter=${sub.toLowerCase().replace(/ /g, '-')}`}
-                        className="group flex justify-between items-center py-3 border-b border-white/5 hover:border-primary transition-colors"
+                        href={`/collections/${collection.id}`}
+                        className="flex justify-between items-center py-3 border-b border-white/5 hover:border-primary/30 transition-colors group/link"
                       >
-                        <span className="font-headline text-sm uppercase tracking-widest group-hover:text-primary transition-colors">
+                        <span className="font-headline text-[10px] uppercase tracking-widest text-muted-foreground group-hover/link:text-foreground transition-colors">
                           {sub}
                         </span>
-                        <ArrowRight className="w-3 h-3 text-white/20 group-hover:text-primary transform -translate-x-2 group-hover:translate-x-0 transition-all" />
+                        <ArrowRight className="w-3 h-3 text-white/10 group-hover/link:text-primary transition-colors" />
                       </Link>
                     ))}
-                  </div>
-
-                  <div className="pt-6">
                     <Link 
                       href={`/collections/${collection.id}`}
-                      className="inline-block px-10 py-4 border border-white/20 font-headline text-[10px] uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-500"
+                      className="inline-block mt-8 font-headline text-[9px] uppercase tracking-[0.4em] text-primary hover:text-white transition-colors border-b border-primary/20 pb-1"
                     >
-                      Explore All {collection.name}
+                      View Full Series
                     </Link>
                   </div>
                 </div>
@@ -159,31 +154,30 @@ export default function CollectionsPage() {
         </div>
       </section>
 
-      {/* Bespoke CTA */}
-      <section className="py-32 px-8 bg-[#050505]">
+      {/* Bespoke CTA Section */}
+      <section className="py-40 px-8 bg-[#030303] border-t border-white/5">
         <div className="max-w-4xl mx-auto text-center reveal-on-scroll">
-          <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-8 block">Custom Inquiries</span>
-          <h2 className="font-headline text-3xl md:text-5xl uppercase tracking-tight mb-8">
-            Can&apos;t find what you&apos;re <span className="italic text-muted-foreground">imagining</span>?
+          <h2 className="font-headline text-3xl md:text-5xl uppercase tracking-tighter mb-12 leading-tight">
+            Infinite <span className="italic text-muted-foreground font-light">Possibilities</span>
           </h2>
-          <p className="font-body text-muted-foreground mb-12 max-w-lg mx-auto">
-            Our master artisans specialize in bringing unique visions to life through our bespoke workshop service.
+          <p className="font-body text-muted-foreground mb-16 max-w-lg mx-auto leading-relaxed">
+            For visions that transcend our curated collections, our master artisans are available for private bespoke commissions.
           </p>
           <Link 
             href="/bespoke" 
-            className="px-12 py-4 bg-white text-black font-headline text-xs uppercase tracking-widest hover:bg-primary hover:text-white transition-all duration-500"
+            className="px-16 py-5 bg-white text-black font-headline text-[10px] uppercase tracking-[0.3em] hover:bg-primary hover:text-white transition-all duration-700 inline-block"
           >
-            Start a Commission
+            Enter Workshop
           </Link>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="py-24 px-8 border-t border-white/5 text-center">
+      <footer className="py-24 px-8 border-t border-white/5 text-center bg-black">
         <div className="max-w-7xl mx-auto">
           <h3 className="font-headline text-2xl uppercase tracking-tighter mb-8">Yaso</h3>
-          <p className="font-body text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            © 2024 Yaso Jewellery Designs & Accessories. All Rights Reserved.
+          <p className="font-body text-[9px] uppercase tracking-[0.4em] text-muted-foreground">
+            © 2024 Yaso Jewellery Designs & Accessories. Studio London.
           </p>
         </div>
       </footer>
