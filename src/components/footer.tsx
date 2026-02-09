@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
-import { Instagram, Linkedin, Facebook, Pointer as Pinterest } from "lucide-react";
+import { Instagram, Linkedin, Facebook, Pointer as Pinterest, Lock } from "lucide-react";
 
 export function Footer() {
   const db = useFirestore();
@@ -58,7 +58,12 @@ export function Footer() {
       </div>
       
       <div className="max-w-7xl mx-auto mt-24 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] uppercase tracking-[0.2em] font-headline text-muted-foreground">
-        <p>© 2024 Yaso Jewellery Designs & Accessories. All Rights Reserved.</p>
+        <div className="flex items-center gap-4">
+          <p>© 2024 Yaso Jewellery Designs & Accessories.</p>
+          <Link href="/admin" className="flex items-center gap-1 hover:text-primary transition-colors">
+            <Lock className="w-2 h-2" /> Admin
+          </Link>
+        </div>
         <div className="flex gap-8 items-center">
           <Link href="/privacy" className="hover:text-white">Privacy</Link>
           <Link href="/terms" className="hover:text-white">Terms</Link>
