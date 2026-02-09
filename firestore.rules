@@ -1,74 +1,45 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * SECURITY RULES DOCUMENTATION
-     * 
-     * Core Philosophy: 
-     * Public-Read, Authenticated-Write for catalog and configuration.
-     * Path-based ownership for specific profile pages like About.
-     */
-
-    // --- Global Helper Functions ---
-
-    /** @description Checks if the request is from an authenticated user. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** @description Checks if the provided UID matches the authenticated user's UID. */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    // --- Collection Rules ---
-
-    /**
-     * @description Rules for the AboutPage collection. Public read, owner-only writes.
-     */
     match /aboutPages/{aboutPageId} {
       allow get, list: if true;
-
-      allow create: if isOwner(aboutPageId) 
-                    && request.resource.data.id == aboutPageId;
-
-      allow update: if isOwner(aboutPageId)
-                    && request.resource.data.id == resource.data.id;
-
-      allow delete: if isOwner(aboutPageId);
-
+      allow write: if isSignedIn();
       match /teamMembers/{teamMemberId} {
         allow get, list: if true;
-        allow write: if isOwner(aboutPageId);
+        allow write: if isSignedIn();
       }
     }
 
-    /**
-     * @description Rules for the Products collection. Public read, admin (authenticated) writes.
-     */
+    match /bespokePages/{pageId} {
+      allow get, list: if true;
+      allow write: if isSignedIn();
+      match /steps/{stepId} {
+        allow get, list: if true;
+        allow write: if isSignedIn();
+      }
+    }
+
     match /products/{productId} {
       allow get, list: if true;
       allow write: if isSignedIn();
     }
 
-    /**
-     * @description Rules for the Collections grouping. Public read, admin writes.
-     */
     match /collections/{collectionId} {
       allow get, list: if true;
       allow write: if isSignedIn();
     }
 
-    /**
-     * @description Rules for Site Configuration. Public read, admin writes.
-     */
     match /config/{document} {
       allow get, list: if true;
       allow write: if isSignedIn();
     }
     
-    // Default deny for any unmatched paths
     match /{path=**} {
       allow read, write: if false;
     }

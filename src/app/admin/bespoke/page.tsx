@@ -1,0 +1,143 @@
+
+"use client";
+
+import { useState, useEffect } from "react";
+import { useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
+import { doc, setDoc, collection, addDoc, deleteDoc } from "firebase/firestore";
+import { Navigation } from "@/components/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Trash2, Plus, Save, ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+
+export default function BespokeAdmin() {
+  const db = useFirestore();
+  const bespokeRef = useMemoFirebase(() => doc(db, "bespokePages", "main"), [db]);
+  const { data: bespokeData } = useDoc(bespokeRef);
+  
+  const stepsRef = useMemoFirebase(() => collection(db, "bespokePages", "main", "steps"), [db]);
+  const { data: steps } = useCollection(stepsRef);
+
+  const [form, setForm] = useState({
+    heroTitle: "",
+    heroDescription: "",
+    imageUrl: ""
+  });
+
+  useEffect(() => {
+    if (bespokeData) {
+      setForm({
+        heroTitle: bespokeData.heroTitle || "",
+        heroDescription: bespokeData.heroDescription || "",
+        imageUrl: bespokeData.imageUrl || ""
+      });
+    }
+  }, [bespokeData]);
+
+  const handleSaveMain = () => {
+    setDocumentNonBlocking(bespokeRef, { ...form, id: "main" }, { merge: true });
+  };
+
+  const handleAddStep = () => {
+    addDocumentNonBlocking(stepsRef, {
+      title: "New Step",
+      description: "Step description goes here...",
+      order: (steps?.length || 0) + 1
+    });
+  };
+
+  return (
+    <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-24">
+      <Navigation />
+      <div className="max-w-4xl mx-auto space-y-12">
+        <header className="flex justify-between items-end">
+          <div className="space-y-2">
+            <Link href="/admin/about" className="text-primary text-[10px] uppercase tracking-widest flex items-center gap-2 hover:opacity-70 transition-opacity">
+              <ArrowLeft className="w-3 h-3" /> To About Admin
+            </Link>
+            <h1 className="font-headline text-3xl uppercase">Admin: Bespoke</h1>
+            <p className="text-muted-foreground text-sm">Manage your custom commission process and landing content.</p>
+          </div>
+          <Button onClick={handleSaveMain} className="bg-primary text-white">
+            <Save className="w-4 h-4 mr-2" /> Save Content
+          </Button>
+        </header>
+
+        <section className="space-y-8">
+          <Card className="bg-card border-white/10">
+            <CardHeader>
+              <CardTitle className="text-sm uppercase tracking-widest">Page Header</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Hero Title</label>
+                <Input 
+                  value={form.heroTitle} 
+                  onChange={(e) => setForm({...form, heroTitle: e.target.value})}
+                  className="bg-transparent border-white/10"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Hero Image URL</label>
+                <Input 
+                  value={form.imageUrl} 
+                  onChange={(e) => setForm({...form, imageUrl: e.target.value})}
+                  className="bg-transparent border-white/10"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Hero Description</label>
+                <Textarea 
+                  value={form.heroDescription} 
+                  onChange={(e) => setForm({...form, heroDescription: e.target.value})}
+                  className="bg-transparent border-white/10 min-h-[120px]"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="font-headline text-xl uppercase">Design Process Steps</h2>
+              <Button onClick={handleAddStep} variant="outline" className="border-white/10">
+                <Plus className="w-4 h-4 mr-2" /> Add Step
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4">
+              {steps?.sort((a,b) => a.order - b.order).map((step) => (
+                <Card key={step.id} className="bg-card border-white/10">
+                  <CardContent className="p-6 space-y-4">
+                    <div className="flex justify-between gap-4">
+                       <Input 
+                        value={step.title} 
+                        onChange={(e) => setDocumentNonBlocking(doc(db, "bespokePages", "main", "steps", step.id), { title: e.target.value }, { merge: true })}
+                        className="h-10 text-lg font-headline uppercase bg-transparent border-white/5"
+                      />
+                      <Button 
+                        variant="destructive" 
+                        size="icon" 
+                        className="shrink-0"
+                        onClick={() => deleteDocumentNonBlocking(doc(db, "bespokePages", "main", "steps", step.id))}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    <Textarea 
+                      value={step.description} 
+                      onChange={(e) => setDocumentNonBlocking(doc(db, "bespokePages", "main", "steps", step.id), { description: e.target.value }, { merge: true })}
+                      className="bg-transparent border-white/5 min-h-[80px]"
+                    />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

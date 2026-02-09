@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "AboutPage": {
@@ -26,6 +27,28 @@
         "aboutPageId": { "type": "string" }
       },
       "required": ["id", "name", "title", "bio", "imageUrl"]
+    },
+    "BespokePage": {
+      "title": "BespokePage",
+      "type": "object",
+      "description": "Content for the Bespoke/Custom commission page.",
+      "properties": {
+        "id": { "type": "string" },
+        "heroTitle": { "type": "string" },
+        "heroDescription": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" }
+      }
+    },
+    "BespokeStep": {
+      "title": "Bespoke Step",
+      "type": "object",
+      "description": "A step in the custom design process.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "order": { "type": "number" }
+      }
     },
     "Product": {
       "title": "Product",
@@ -75,6 +98,14 @@
     "/aboutPages/{aboutPageId}/teamMembers/{teamMemberId}": {
       "schema": "TeamMember",
       "description": "Studio team members"
+    },
+    "/bespokePages/{pageId}": {
+      "schema": "BespokePage",
+      "description": "Bespoke page core content"
+    },
+    "/bespokePages/{pageId}/steps/{stepId}": {
+      "schema": "BespokeStep",
+      "description": "Custom design process steps"
     },
     "/products/{productId}": {
       "schema": "Product",
