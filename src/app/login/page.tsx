@@ -12,8 +12,10 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Lock, Mail, Key, UserCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export default function LoginPage() {
+  useScrollReveal();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
@@ -77,12 +79,12 @@ export default function LoginPage() {
                     <Label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
                       <Mail className="w-3 h-3" /> Email Address
                     </Label>
-                    <Input 
+                    <input 
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="admin@yaso.studio"
-                      className="bg-transparent border-white/10 h-12 rounded-none focus-visible:ring-primary font-body text-sm"
+                      className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
                       required
                     />
                   </div>
@@ -90,12 +92,12 @@ export default function LoginPage() {
                     <Label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
                       <Key className="w-3 h-3" /> Secure Key
                     </Label>
-                    <Input 
+                    <input 
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="bg-transparent border-white/10 h-12 rounded-none focus-visible:ring-primary font-body text-sm"
+                      className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
                       required
                     />
                   </div>
