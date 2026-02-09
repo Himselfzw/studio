@@ -4,7 +4,22 @@
 import Link from "next/link";
 import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
-import { Instagram, Linkedin, Facebook, Pointer as Pinterest, Lock } from "lucide-react";
+import { Instagram, Linkedin, Facebook, Lock } from "lucide-react";
+
+// Custom Pinterest SVG
+const PinterestIcon = (props: any) => (
+  <svg
+    {...props}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M8 22c.666-3.333 2.333-11 2.333-11S9.5 9.5 9.5 8.1c0-2.26 1.31-3.95 2.94-3.95 1.39 0 2.06 1.04 2.06 2.29 0 1.4-.89 3.48-1.35 5.42-.38 1.62.81 2.94 2.41 2.94 2.89 0 5.11-3.05 5.11-7.44 0-3.89-2.8-6.61-6.79-6.61-4.63 0-7.35 3.47-7.35 7.06 0 1.4.54 2.9 1.21 3.71.13.16.15.3.11.47l-.46 1.86c-.07.3-.24.36-.55.22C5.07 11.23 4 9.17 4 6.94 4 3.03 7.15 0 12.35 0 16.5 0 19.67 2.96 19.67 6.93c0 4.12-2.6 7.44-6.2 7.44-1.21 0-2.35-.63-2.74-1.37l-.74 2.84c-.27 1.04-1 2.34-1.5 3.16" />
+  </svg>
+);
 
 export function Footer() {
   const db = useFirestore();
@@ -13,7 +28,7 @@ export function Footer() {
 
   const socialLinks = [
     { id: "instagram", icon: Instagram, url: config?.instagram, label: "Instagram" },
-    { id: "pinterest", icon: Pinterest, url: config?.pinterest, label: "Pinterest" },
+    { id: "pinterest", icon: PinterestIcon, url: config?.pinterest, label: "Pinterest" },
     { id: "linkedin", icon: Linkedin, url: config?.linkedin, label: "LinkedIn" },
     { id: "facebook", icon: Facebook, url: config?.facebook, label: "Facebook" },
   ].filter(link => !!link.url);
