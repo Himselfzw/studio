@@ -71,7 +71,7 @@ export default function CollectionsPage() {
                         src={displayImg} 
                         alt={collection.name} 
                         fill 
-                        className="object-cover opacity-30 grayscale group-hover:grayscale-0 group-hover:scale-110 group-hover:opacity-50 transition-all duration-[2s] ease-out"
+                        className="object-cover opacity-30 grayscale group-hover:grayscale-0 group-hover:scale-110 group-hover:opacity-50 transition-all duration-1000 ease-out"
                       />
                     </div>
                     <div className="absolute top-6 right-6 text-white/5 group-hover:text-primary/20 transition-colors duration-700">

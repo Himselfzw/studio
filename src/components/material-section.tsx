@@ -72,7 +72,7 @@ export function MaterialSection() {
                     src={imgData.imageUrl}
                     alt={m.name}
                     fill
-                    className="object-cover transform scale-105 hover:scale-100 transition-transform duration-[2000ms]"
+                    className="object-cover transform scale-105 hover:scale-100 transition-transform duration-1000"
                     data-ai-hint={imgData.imageHint}
                   />
                   <div className="absolute inset-0 bg-gradient-to-tr from-black/60 to-transparent" />
