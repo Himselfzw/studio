@@ -20,7 +20,7 @@ export function Navigation() {
         
         <div className="hidden md:flex items-center gap-12 text-sm uppercase tracking-widest font-headline">
           <Link href="/collections" className="hover-underline">Collections</Link>
-          <Link href="/about" className="hover-underline">Materials</Link>
+          <Link href="/about" className="hover-underline">About</Link>
           <Link href="/bespoke" className="hover-underline">Bespoke</Link>
         </div>
 

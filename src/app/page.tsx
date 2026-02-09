@@ -157,7 +157,7 @@ export default function Home() {
             <h5 className="font-headline text-xs uppercase tracking-widest mb-6">Studio</h5>
             <ul className="flex flex-col gap-4 text-sm font-body text-muted-foreground">
               <li><Link href="/collections" className="hover:text-white transition-colors">Collections</Link></li>
-              <li><Link href="/about" className="hover:text-white transition-colors">Materials</Link></li>
+              <li><Link href="/about" className="hover:text-white transition-colors">About</Link></li>
               <li><Link href="/bespoke" className="hover:text-white transition-colors">Bespoke</Link></li>
             </ul>
           </div>

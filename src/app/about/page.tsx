@@ -35,9 +35,9 @@ export default function AboutPage() {
   // Fallback if no data exists yet
   const content = aboutData || {
     title: "Our Story",
-    content: "Crafting timeless pieces that celebrate the intersection of architectural precision and organic beauty.",
-    missionStatement: "To create jewellery that endures as long as the memories it holds.",
-    imageUrl: "https://picsum.photos/seed/about/1200/600"
+    content: "Yaso was born from a desire to merge the discipline of architecture with the delicate art of fine jewellery. Founded in 2018, our London-based studio focuses on creating sculptural pieces that celebrate form, light, and the enduring strength of precious metals.\n\nEvery piece is a dialogue between the artisan and the material, hand-sculpted to capture a moment of fluid motion in permanent form.",
+    missionStatement: "To craft architectural legacies that transcend seasons and celebrate the wearer's unique narrative.",
+    imageUrl: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1200&h=600&auto=format&fit=crop"
   };
 
   return (
@@ -48,7 +48,7 @@ export default function AboutPage() {
       <section className="pt-40 pb-20 px-8 border-b border-white/5">
         <div className="max-w-4xl mx-auto reveal-on-scroll">
           <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-6 block">The Studio</span>
-          <h1 className="font-headline text-5xl md:text-7xl uppercase tracking-tighter mb-8">
+          <h1 className="font-headline text-5xl md:text-7xl uppercase tracking-tighter mb-8 leading-tight">
             {content.title}
           </h1>
           <div className="aspect-[21/9] relative overflow-hidden mb-12 border border-white/5">
