@@ -32,88 +32,34 @@
       "imageHint": "gold ring"
     },
     {
-      "id": "material-gold",
-      "description": "Raw 18k Gold Material",
-      "imageUrl": "https://images.unsplash.com/photo-1610375461246-83df859d8222?q=80&w=800&h=600&auto=format&fit=crop",
-      "imageHint": "gold texture"
+      "id": "cat-rings",
+      "description": "Collection of luxury rings",
+      "imageUrl": "https://images.unsplash.com/photo-1543294001-f7cd5d7fb516?q=80&w=1000&h=1200&auto=format&fit=crop",
+      "imageHint": "luxury rings"
     },
     {
-      "id": "material-sapphire",
-      "description": "Deep Blue Sapphire Gemstone",
-      "imageUrl": "https://images.unsplash.com/photo-1551301211-90d501d67055?q=80&w=800&h=600&auto=format&fit=crop",
-      "imageHint": "blue sapphire"
+      "id": "cat-necklaces",
+      "description": "Collection of luxury necklaces",
+      "imageUrl": "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1000&h=1200&auto=format&fit=crop",
+      "imageHint": "gold necklace"
     },
     {
-      "id": "material-diamond",
-      "description": "Brilliant Cut Diamond",
-      "imageUrl": "https://images.unsplash.com/photo-1615655406736-b37c4fabf923?q=80&w=800&h=600&auto=format&fit=crop",
-      "imageHint": "diamond macro"
+      "id": "cat-earrings",
+      "description": "Collection of luxury earrings",
+      "imageUrl": "https://images.unsplash.com/photo-1630019017590-33b82df999b9?q=80&w=1000&h=1200&auto=format&fit=crop",
+      "imageHint": "diamond earrings"
+    },
+    {
+      "id": "cat-bracelets",
+      "description": "Collection of luxury bracelets",
+      "imageUrl": "https://images.unsplash.com/photo-1611591437281-460bfbe1520a?q=80&w=1000&h=1200&auto=format&fit=crop",
+      "imageHint": "gold bracelet"
     },
     {
       "id": "bespoke-workshop",
       "description": "Jewellery Design Workshop",
       "imageUrl": "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=800&h=600&auto=format&fit=crop",
       "imageHint": "jewellery workshop"
-    },
-    {
-      "id": "coll-solitaire",
-      "description": "Minimal single-stone solitaire diamond ring",
-      "imageUrl": "https://picsum.photos/seed/solitaire/800/1000",
-      "imageHint": "solitaire diamond"
-    },
-    {
-      "id": "coll-geometric",
-      "description": "Bold angles and clean lines geometric bracelet",
-      "imageUrl": "https://picsum.photos/seed/geometric/800/1000",
-      "imageHint": "geometric jewellery"
-    },
-    {
-      "id": "coll-organic",
-      "description": "Nature-inspired fluid forms earrings",
-      "imageUrl": "https://picsum.photos/seed/organic/800/1000",
-      "imageHint": "organic jewellery"
-    },
-    {
-      "id": "coll-architectural",
-      "description": "Structural dimensional design necklace",
-      "imageUrl": "https://picsum.photos/seed/architectural/800/1000",
-      "imageHint": "architectural jewellery"
-    },
-    {
-      "id": "coll-heirloom",
-      "description": "Timeless legacy-worthy vintage style ring",
-      "imageUrl": "https://picsum.photos/seed/heirloom/800/1000",
-      "imageHint": "heirloom ring"
-    },
-    {
-      "id": "mat-platinum",
-      "description": "Platinum luxury band",
-      "imageUrl": "https://picsum.photos/seed/platinum/800/600",
-      "imageHint": "platinum metal"
-    },
-    {
-      "id": "mat-pearl",
-      "description": "Modern baroque pearl earrings",
-      "imageUrl": "https://picsum.photos/seed/pearl/800/600",
-      "imageHint": "pearl earrings"
-    },
-    {
-      "id": "occ-bridal",
-      "description": "Ethereal bridal engagement set",
-      "imageUrl": "https://picsum.photos/seed/bridal/800/1000",
-      "imageHint": "bridal jewellery"
-    },
-    {
-      "id": "occ-statement",
-      "description": "Bold statement makers necklace",
-      "imageUrl": "https://picsum.photos/seed/statement/800/1000",
-      "imageHint": "statement necklace"
-    },
-    {
-      "id": "occ-stackable",
-      "description": "Layered stackable rings",
-      "imageUrl": "https://picsum.photos/seed/stackable/800/1000",
-      "imageHint": "stackable rings"
     }
   ]
 }
