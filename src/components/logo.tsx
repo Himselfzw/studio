@@ -8,6 +8,10 @@ interface LogoProps {
   variant?: 'nav' | 'footer' | 'hero';
 }
 
+/**
+ * Re-imagined Yaso Logo
+ * An architectural monogram that blends geometric precision with luxury.
+ */
 export function Logo({ className, variant = 'nav' }: LogoProps) {
   const isNav = variant === 'nav';
   const isHero = variant === 'hero';
@@ -15,58 +19,75 @@ export function Logo({ className, variant = 'nav' }: LogoProps) {
   return (
     <div className={cn("flex flex-col items-center gap-0", className)}>
       <svg
-        viewBox="0 0 100 60"
+        viewBox="0 0 100 100"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={cn(
-          "w-auto transition-all duration-500",
-          isNav ? "h-6 sm:h-8" : isHero ? "h-16 sm:h-24 mb-4" : "h-12 sm:h-16 mb-2"
+          "w-auto transition-all duration-700 ease-in-out",
+          isNav ? "h-8 sm:h-10" : isHero ? "h-20 sm:h-32 mb-6" : "h-14 sm:h-20 mb-4"
         )}
       >
-        {/* Stylized Script Y */}
+        {/* Architectural Diamond Frame */}
         <path
-          d="M38 18C34 18 30 22 30 28C30 35 36 40 42 38C48 35 52 25 48 15C45 8 35 5 30 10C25 15 25 25 32 32"
+          d="M50 5L95 50L50 95L5 50L50 5Z"
           stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          className="text-primary"
+          strokeWidth="1"
+          className="text-white/20"
         />
         
-        {/* Diamond Icon */}
-        <g transform="translate(58, 12) scale(0.6)">
-          <path
-            d="M15 0L30 12L15 30L0 12L15 0Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            fill="none"
-          />
-          <path d="M0 12H30M15 0V30M5 18L25 18" stroke="currentColor" strokeWidth="0.5" opacity="0.3" />
-          {/* Sparkles */}
-          <circle cx="2" cy="2" r="1" fill="currentColor" className="animate-pulse" />
-          <circle cx="28" cy="5" r="0.8" fill="currentColor" className="animate-pulse" />
-          <circle cx="15" cy="-5" r="1.2" fill="currentColor" className="animate-pulse" />
-        </g>
+        {/* The Minimalist Y Monogram */}
+        <path
+          d="M30 30L50 50M70 30L50 50M50 50V80"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="square"
+          className="text-primary"
+        />
+
+        {/* The Radiant Gemstone Point */}
+        <circle 
+          cx="50" 
+          cy="50" 
+          r="2.5" 
+          fill="currentColor" 
+          className="text-primary animate-pulse" 
+        />
+        
+        {/* Subtle Accents */}
+        <path
+          d="M50 15V25M85 50H75M50 85V75M15 50H25"
+          stroke="currentColor"
+          strokeWidth="0.5"
+          className="text-white/10"
+        />
       </svg>
       
       {!isNav && (
         <div className="flex flex-col items-center text-center">
           <span className={cn(
-            "font-headline uppercase tracking-[0.4em] leading-none",
-            isHero ? "text-2xl sm:text-4xl" : "text-base sm:text-xl"
+            "font-headline uppercase tracking-[0.5em] leading-none transition-all duration-700",
+            isHero ? "text-3xl sm:text-5xl" : "text-xl sm:text-2xl"
           )}>
             Yaso
           </span>
-          <span className={cn(
-            "font-body uppercase tracking-[0.5em] opacity-40 mt-1",
-            isHero ? "text-[8px] sm:text-[10px]" : "text-[7px] sm:text-[8px]"
-          )}>
-            Jewellery Designs
-          </span>
+          <div className="flex items-center gap-4 mt-2 opacity-40">
+            <div className="h-px w-8 bg-current" />
+            <span className={cn(
+              "font-body uppercase tracking-[0.6em] whitespace-nowrap",
+              isHero ? "text-[10px] sm:text-[12px]" : "text-[8px] sm:text-[9px]"
+            )}>
+              Jewellery Designs
+            </span>
+            <div className="h-px w-8 bg-current" />
+          </div>
         </div>
       )}
       
       {isNav && (
-        <span className="font-headline text-xs sm:text-sm uppercase tracking-[0.3em] ml-2">Yaso</span>
+        <div className="flex items-center ml-3">
+          <div className="h-4 w-px bg-white/10 mr-3 hidden sm:block" />
+          <span className="font-headline text-sm sm:text-base uppercase tracking-[0.4em]">Yaso</span>
+        </div>
       )}
     </div>
   );
