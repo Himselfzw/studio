@@ -33,8 +33,8 @@ export default function CollectionsPage() {
     const cat = product.category || "Uncategorized";
     if (!acc[cat]) {
       acc[cat] = {
-        name: cat.toUpperCase(),
-        id: cat.toLowerCase(),
+        name: cat,
+        id: encodeURIComponent(cat),
         items: [],
         firstImage: product.imageUrl || PlaceHolderImages.find(i => i.id === product.imageId)?.imageUrl
       };
@@ -63,7 +63,7 @@ export default function CollectionsPage() {
         {collections.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-32">
             {collections.map((collection: any) => {
-              const Icon = ICON_MAP[collection.name.charAt(0) + collection.name.slice(1).toLowerCase()] || ICON_MAP.Default;
+              const Icon = ICON_MAP[collection.name] || ICON_MAP.Default;
               const displayImg = collection.firstImage || "https://picsum.photos/seed/cat/800/1000";
 
               return (

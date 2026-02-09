@@ -11,12 +11,14 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export default function CategoryPage() {
+  useScrollReveal();
   const { id } = useParams();
   const db = useFirestore();
 
-  const categoryName = (id as string).charAt(0).toUpperCase() + (id as string).slice(1).toLowerCase();
+  const categoryName = decodeURIComponent(id as string);
 
   const productsQuery = useMemoFirebase(() => {
     return query(collection(db, "products"), where("category", "==", categoryName));
