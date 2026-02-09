@@ -1,0 +1,59 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-video-alt",
+      "description": "Luxury jewellery editorial video placeholder",
+      "imageUrl": "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1920&h=1080&auto=format&fit=crop",
+      "imageHint": "jewellery editorial"
+    },
+    {
+      "id": "product-ring-1",
+      "description": "Gold Diamond Solitaire Ring",
+      "imageUrl": "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=800&h=1000&auto=format&fit=crop",
+      "imageHint": "diamond ring"
+    },
+    {
+      "id": "product-necklace-1",
+      "description": "Sapphire Pentant Necklace",
+      "imageUrl": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=800&h=1000&auto=format&fit=crop",
+      "imageHint": "sapphire necklace"
+    },
+    {
+      "id": "product-earrings-1",
+      "description": "Emerald Drop Earrings",
+      "imageUrl": "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=800&h=1000&auto=format&fit=crop",
+      "imageHint": "emerald earrings"
+    },
+    {
+      "id": "product-ring-2",
+      "description": "Solaris Gold Band",
+      "imageUrl": "https://images.unsplash.com/photo-1617038220319-276d3cfab638?q=80&w=800&h=1000&auto=format&fit=crop",
+      "imageHint": "gold ring"
+    },
+    {
+      "id": "material-gold",
+      "description": "Raw 18k Gold Material",
+      "imageUrl": "https://images.unsplash.com/photo-1610375461246-83df859d8222?q=80&w=800&h=600&auto=format&fit=crop",
+      "imageHint": "gold texture"
+    },
+    {
+      "id": "material-sapphire",
+      "description": "Deep Blue Sapphire Gemstone",
+      "imageUrl": "https://images.unsplash.com/photo-1551301211-90d501d67055?q=80&w=800&h=600&auto=format&fit=crop",
+      "imageHint": "blue sapphire"
+    },
+    {
+      "id": "material-diamond",
+      "description": "Brilliant Cut Diamond",
+      "imageUrl": "https://images.unsplash.com/photo-1615655406736-b37c4fabf923?q=80&w=800&h=600&auto=format&fit=crop",
+      "imageHint": "diamond macro"
+    },
+    {
+      "id": "bespoke-workshop",
+      "description": "Jewellery Design Workshop",
+      "imageUrl": "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=800&h=600&auto=format&fit=crop",
+      "imageHint": "jewellery workshop"
+    }
+  ]
+}
