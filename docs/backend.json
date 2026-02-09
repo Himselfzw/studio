@@ -1,55 +1,6 @@
 
 {
   "entities": {
-    "AboutPage": {
-      "title": "AboutPage",
-      "type": "object",
-      "description": "Represents the About Page content.",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "content": { "type": "string" },
-        "imageUrl": { "type": "string", "format": "uri" },
-        "missionStatement": { "type": "string" }
-      },
-      "required": ["id", "title", "content"]
-    },
-    "TeamMember": {
-      "title": "TeamMember",
-      "type": "object",
-      "description": "A member of the jewellery studio team.",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "title": { "type": "string" },
-        "bio": { "type": "string" },
-        "imageUrl": { "type": "string", "format": "uri" },
-        "aboutPageId": { "type": "string" }
-      },
-      "required": ["id", "name", "title", "bio", "imageUrl"]
-    },
-    "BespokePage": {
-      "title": "BespokePage",
-      "type": "object",
-      "description": "Content for the Bespoke/Custom commission page.",
-      "properties": {
-        "id": { "type": "string" },
-        "heroTitle": { "type": "string" },
-        "heroDescription": { "type": "string" },
-        "imageUrl": { "type": "string", "format": "uri" }
-      }
-    },
-    "BespokeStep": {
-      "title": "Bespoke Step",
-      "type": "object",
-      "description": "A step in the custom design process.",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "order": { "type": "number" }
-      }
-    },
     "Product": {
       "title": "Product",
       "description": "A luxury jewellery item",
@@ -59,10 +10,11 @@
         "price": { "type": "number" },
         "category": { "type": "string" },
         "description": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
         "imageId": { "type": "string" },
         "collectionId": { "type": "string" }
       },
-      "required": ["name", "price", "category", "imageId"]
+      "required": ["name", "price", "category"]
     },
     "Collection": {
       "title": "Collection",
@@ -71,8 +23,9 @@
       "properties": {
         "name": { "type": "string" },
         "description": { "type": "string" },
-        "group": { "type": "string" },
-        "imageId": { "type": "string" }
+        "group": { "type": "string", "enum": ["Aesthetic", "Material", "Occasion"] },
+        "imageId": { "type": "string" },
+        "span": { "type": "string", "description": "Tailwind span class for grid" }
       },
       "required": ["name", "group", "imageId"]
     },
@@ -99,22 +52,6 @@
     "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "/aboutPages/{aboutPageId}": {
-      "schema": "AboutPage",
-      "description": "About page details"
-    },
-    "/aboutPages/{aboutPageId}/teamMembers/{teamMemberId}": {
-      "schema": "TeamMember",
-      "description": "Studio team members"
-    },
-    "/bespokePages/{pageId}": {
-      "schema": "BespokePage",
-      "description": "Bespoke page core content"
-    },
-    "/bespokePages/{pageId}/steps/{stepId}": {
-      "schema": "BespokeStep",
-      "description": "Custom design process steps"
-    },
     "/products/{productId}": {
       "schema": "Product",
       "description": "Merchandise catalog"

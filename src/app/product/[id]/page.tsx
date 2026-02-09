@@ -47,7 +47,8 @@ export default function ProductDetailPage() {
     );
   }
 
-  const img = PlaceHolderImages.find(i => i.id === product.imageId);
+  const libImage = PlaceHolderImages.find(i => i.id === product.imageId);
+  const displayImageUrl = product.imageUrl || libImage?.imageUrl || "https://picsum.photos/seed/product/800/1000";
 
   return (
     <main className="min-h-screen bg-black text-foreground">
@@ -57,7 +58,7 @@ export default function ProductDetailPage() {
         <nav className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted-foreground mb-12">
           <Link href="/collections" className="hover:text-primary transition-colors">Catalog</Link>
           <ChevronRight className="w-3 h-3" />
-          <Link href={`/collections/${product.category.toLowerCase()}`} className="hover:text-white transition-colors">{product.category}</Link>
+          <Link href={`/collections/${product.category?.toLowerCase()}`} className="hover:text-white transition-colors">{product.category}</Link>
           <ChevronRight className="w-3 h-3" />
           <span className="text-white">{product.name}</span>
         </nav>
@@ -65,15 +66,13 @@ export default function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
           <div className="lg:col-span-7 space-y-6">
             <div className="aspect-[4/5] relative bg-card border border-white/5 overflow-hidden">
-              {img && (
-                <Image 
-                  src={img.imageUrl} 
-                  alt={product.name} 
-                  fill 
-                  className="object-cover"
-                  priority
-                />
-              )}
+              <Image 
+                src={displayImageUrl} 
+                alt={product.name} 
+                fill 
+                className="object-cover"
+                priority
+              />
             </div>
           </div>
 

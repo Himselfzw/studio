@@ -50,7 +50,9 @@ export default function CategoryPage() {
         ) : products && products.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {products.map((product) => {
-              const img = PlaceHolderImages.find(i => i.id === product.imageId);
+              const libImage = PlaceHolderImages.find(i => i.id === product.imageId);
+              const displayUrl = product.imageUrl || libImage?.imageUrl || "https://picsum.photos/seed/product/800/1000";
+              
               return (
                 <ProductCard 
                   key={product.id}
@@ -58,8 +60,8 @@ export default function CategoryPage() {
                   name={product.name}
                   category={product.category}
                   price={`$${product.price?.toLocaleString()}`}
-                  imageUrl={img?.imageUrl || "https://picsum.photos/seed/product/800/1000"}
-                  imageHint={img?.imageHint || "luxury jewellery"}
+                  imageUrl={displayUrl}
+                  imageHint={libImage?.imageHint || "luxury jewellery"}
                 />
               );
             })}

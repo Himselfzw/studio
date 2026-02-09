@@ -10,8 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, Plus, Save, Package } from "lucide-react";
+import { Trash2, Plus, ImageIcon, Link as LinkIcon, Package } from "lucide-react";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const CATEGORIES = ["Rings", "Necklaces", "Earrings", "Bracelets"];
 
@@ -25,6 +26,7 @@ export default function ProductsAdmin() {
     price: 0,
     category: "Rings",
     description: "",
+    imageUrl: "",
     imageId: "product-ring-1"
   });
 
@@ -36,6 +38,7 @@ export default function ProductsAdmin() {
       price: 0,
       category: "Rings",
       description: "",
+      imageUrl: "",
       imageId: "product-ring-1"
     });
   };
@@ -53,9 +56,9 @@ export default function ProductsAdmin() {
 
         {/* Add New Product */}
         <Card className="bg-card border-white/10">
-          <CardContent className="p-6 grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="md:col-span-2">
-              <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Name</label>
+          <CardContent className="p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div className="md:col-span-2 space-y-2">
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Product Name</label>
               <Input 
                 value={newProduct.name} 
                 onChange={(e) => setNewProduct({...newProduct, name: e.target.value})}
@@ -63,7 +66,7 @@ export default function ProductsAdmin() {
                 className="bg-transparent border-white/10"
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Price ($)</label>
               <Input 
                 type="number"
@@ -72,7 +75,7 @@ export default function ProductsAdmin() {
                 className="bg-transparent border-white/10"
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Category</label>
               <Select value={newProduct.category} onValueChange={(v) => setNewProduct({...newProduct, category: v})}>
                 <SelectTrigger className="bg-transparent border-white/10">
@@ -83,15 +86,47 @@ export default function ProductsAdmin() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="md:col-span-4">
+
+            <div className="md:col-span-2 space-y-2">
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                <LinkIcon className="w-3 h-3" /> Image URL (Direct Link)
+              </label>
+              <Input 
+                value={newProduct.imageUrl} 
+                onChange={(e) => setNewProduct({...newProduct, imageUrl: e.target.value, imageId: ""})}
+                placeholder="https://images.unsplash.com/..."
+                className="bg-transparent border-white/10"
+              />
+            </div>
+
+            <div className="md:col-span-2 space-y-2">
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                <ImageIcon className="w-3 h-3" /> Or Select From Library
+              </label>
+              <Select 
+                value={newProduct.imageId} 
+                onValueChange={(v) => setNewProduct({...newProduct, imageId: v, imageUrl: ""})}
+              >
+                <SelectTrigger className="bg-transparent border-white/10">
+                  <SelectValue placeholder="Choose a studio placeholder" />
+                </SelectTrigger>
+                <SelectContent>
+                  {PlaceHolderImages.filter(img => img.id.startsWith('product-')).map(img => (
+                    <SelectItem key={img.id} value={img.id}>{img.description}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="md:col-span-4 space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Description</label>
               <Textarea 
                 value={newProduct.description}
                 onChange={(e) => setNewProduct({...newProduct, description: e.target.value})}
-                className="bg-transparent border-white/10 h-20"
+                className="bg-transparent border-white/10 h-24"
               />
             </div>
-            <Button onClick={handleAddProduct} className="md:col-span-4 bg-primary text-white uppercase tracking-widest text-xs">
+            <Button onClick={handleAddProduct} className="md:col-span-4 bg-primary text-white uppercase tracking-widest text-xs h-12">
               <Plus className="w-4 h-4 mr-2" /> Add Piece to Catalog
             </Button>
           </CardContent>
@@ -102,8 +137,16 @@ export default function ProductsAdmin() {
           {products?.map((product) => (
             <Card key={product.id} className="bg-card border-white/10 overflow-hidden">
               <CardContent className="p-0 flex flex-col md:flex-row">
-                <div className="w-full md:w-32 aspect-square bg-muted relative">
-                  <Package className="w-8 h-8 absolute inset-0 m-auto text-white/10" />
+                <div className="w-full md:w-32 aspect-square bg-muted relative overflow-hidden group">
+                  {product.imageUrl || product.imageId ? (
+                    <img 
+                      src={product.imageUrl || PlaceHolderImages.find(i => i.id === product.imageId)?.imageUrl} 
+                      className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110" 
+                      alt={product.name}
+                    />
+                  ) : (
+                    <Package className="w-8 h-8 absolute inset-0 m-auto text-white/10" />
+                  )}
                 </div>
                 <div className="flex-1 p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                   <div className="md:col-span-4">

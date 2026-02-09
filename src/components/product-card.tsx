@@ -23,7 +23,7 @@ export function ProductCard({ id, name, price, category, imageUrl, imageHint }: 
       <div className="aspect-[4/5] overflow-hidden relative mb-4">
         {isLoading && <Skeleton className="absolute inset-0 z-10 w-full h-full" />}
         <Image
-          src={imageUrl}
+          src={imageUrl || "https://picsum.photos/seed/product/800/1000"}
           alt={name}
           fill
           className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
