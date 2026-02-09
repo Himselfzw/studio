@@ -11,7 +11,6 @@ import Image from "next/image";
 import { Circle, Gem, Droplets, Link as LinkIcon, ArrowRight, Package } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
-// Default icons mapping for dynamic categories
 const ICON_MAP: Record<string, any> = {
   "Rings": Circle,
   "Necklaces": Gem,
@@ -24,26 +23,24 @@ export default function CollectionsPage() {
   useScrollReveal();
   const db = useFirestore();
 
-  // Fetch all products to derive categories dynamically
   const productsRef = useMemoFirebase(() => collection(db, "products"), [db]);
   const { data: products } = useCollection(productsRef);
 
-  // Group products by category
   const categoriesMap = products?.reduce((acc, product) => {
     const cat = product.category || "Uncategorized";
     if (!acc[cat]) {
       acc[cat] = {
         name: cat,
         id: encodeURIComponent(cat),
-        items: [],
+        itemsCount: 0,
         firstImage: product.imageUrl || PlaceHolderImages.find(i => i.id === product.imageId)?.imageUrl
       };
     }
-    acc[cat].items.push(product);
+    acc[cat].itemsCount += 1;
     return acc;
   }, {} as Record<string, any>) || {};
 
-  const collections = Object.values(categoriesMap);
+  const collections = Object.values(categoriesMap).sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <main className="min-h-screen bg-black text-foreground">
@@ -88,7 +85,7 @@ export default function CollectionsPage() {
                         {collection.name}
                       </h2>
                       <p className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.3em]">
-                        {collection.items.length} PIECES
+                        {collection.itemsCount} PIECES
                       </p>
                     </div>
 

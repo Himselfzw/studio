@@ -18,19 +18,19 @@ export function CartDrawer() {
   const handleWhatsAppSend = () => {
     if (items.length === 0) return;
 
-    const whatsappNumber = config?.whatsappNumber || '442079460123'; // Fallback
+    const whatsappNumber = config?.whatsappNumber || '442079460123';
     const studioName = "Yaso Studio";
     
-    let message = `Hello ${studioName}! I'm interested in the following pieces from your collection:\n\n`;
+    let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your boutique and would like to discuss availability and commissioning details:\n\n`;
     
     items.forEach((item, index) => {
-      message += `${index + 1}. ${item.name.toUpperCase()}\n`;
-      message += `   Price: $${item.price.toLocaleString()}\n`;
-      message += `   Quantity: ${item.quantity}\n\n`;
+      message += `[${index + 1}] ${item.name.toUpperCase()}\n`;
+      message += `    Price: $${item.price.toLocaleString()}\n`;
+      message += `    Quantity: ${item.quantity}\n\n`;
     });
     
     message += `Total Selection Value: $${totalPrice.toLocaleString()}\n\n`;
-    message += `Please let me know about availability and commissioning details.`;
+    message += `I look forward to your response regarding these legacies.`;
 
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');

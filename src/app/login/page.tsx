@@ -24,7 +24,6 @@ export default function LoginPage() {
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
-    // Redirect once authenticated
     if (user && !isUserLoading) {
       router.push("/admin");
     }
@@ -40,8 +39,6 @@ export default function LoginPage() {
       ? createUserWithEmailAndPassword(auth, email, password)
       : signInWithEmailAndPassword(auth, email, password);
 
-    // Non-blocking: We don't 'await' here. 
-    // The redirect is handled by the useEffect watching the 'user' state.
     authPromise
       .then(() => {
         toast({
