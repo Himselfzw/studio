@@ -3,133 +3,105 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * CORE PHILOSOPHY
-     * This ruleset implements an administrative-control model. Authorization is centralized 
-     * around an "admin" role defined by the presence of a user's UID within the `/admins` collection.
+     * SECURITY RULES DOCUMENTATION
      * 
-     * DATA STRUCTURE
-     * - /admins/{uid}: Control collection for identifying administrative users.
-     * - /pages/{pageId}: Top-level website pages accessible to the public.
-     * - /pages/{pageId}/contentSections/{id}: Nested content blocks for specific pages.
-     * - /products, /collections, /categories: Merchandise data accessible to the public.
+     * Core Philosophy: 
+     * This ruleset implements a Public-Read, Owner-Write model for the Jewellery application's 
+     * About Page content. It assumes that About Pages are managed by specific authorized 
+     * identifiers (using path-based ownership) while being accessible to all visitors.
      * 
-     * KEY SECURITY DECISIONS
-     * - Public Read Access: All website content (pages, products, categories) is publicly 
-     *   readable to ensure the site is visible to non-authenticated visitors.
-     * - Admin-Only Writes: All mutation operations (create, update, delete) across all 
-     *   content collections are strictly restricted to users verified as administrators.
-     * - Relational Integrity: Nested content sections are forced to maintain a link 
-     *   to their parent page ID to prevent data orphaned from the hierarchy.
+     * Data Structure:
+     * - /aboutPages/{aboutPageId}: Top-level collection for About Page content.
+     * - /aboutPages/{aboutPageId}/teamMembers/{teamMemberId}: Subcollection for team 
+     *   members associated with a specific About Page.
+     * 
+     * Key Security Decisions:
+     * 1. Public Visibility: Anyone (including anonymous users) can read About Page details 
+     *    and Team Member profiles.
+     * 2. Path-Based Ownership: Write operations are restricted based on the document's path. 
+     *    The rules assume the {aboutPageId} correlates to the authorized owner's UID.
+     * 3. Subcollection Integrity: Access to create or modify team members is governed by 
+     *    ownership of the parent About Page document.
+     * 
+     * Denormalization for Authorization:
+     * - The 'id' field within documents is used to verify relational integrity against 
+     *   the Firestore path, ensuring clients cannot misplace data.
+     * - Parent document lookups are used for subcollection writes to ensure only the 
+     *   rightful owner of an About Page can manage its team members.
      */
 
-    // --- Helper Functions ---
+    // --- Global Helper Functions ---
 
-    /**
-     * @description Checks if the request is from an authenticated user.
-     */
+    /** @description Checks if the request is from an authenticated user. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * @description Determines if the authenticated user has administrative privileges.
-     * Checks for the existence of a document in the /admins collection matching the user's UID.
-     */
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    /** @description Checks if the provided UID matches the authenticated user's UID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
     }
 
-    /**
-     * @description Combines admin check with a verification that the target document exists.
-     * Used for update and delete operations to prevent acting on non-existent data.
-     */
-    function isExistingAdmin() {
-      return isAdmin() && resource != null;
+    /** @description Verifies ownership of an existing document before allowing modification/deletion. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Verifies if the user owns the parent AboutPage document. */
+    function isParentOwner(aboutPageId) {
+      return get(/databases/$(database)/documents/aboutPages/$(aboutPageId)).data.id == request.auth.uid;
     }
 
     // --- Collection Rules ---
 
     /**
-     * @description Administrative UID collection. Existence grants site-wide write access.
-     * @path /admins/{uid}
-     * @allow get: if isSignedIn();
-     * @deny list, create, update, delete: if true; (Managed via Admin SDK or bootstrap)
-     * @principle Restricts access to the privilege-granting collection.
+     * @description Rules for the AboutPage collection. Public read, owner-only writes.
+     * @path /aboutPages/{aboutPageId}
+     * @allow (get) Any user can view the about page.
+     * @allow (create) User 'user_123' can create a document at /aboutPages/user_123.
+     * @deny (update) User 'user_456' cannot update /aboutPages/user_123.
+     * @principle Enforces path-based ownership for brand content management.
      */
-    match /admins/{uid} {
-      allow get: if isSignedIn();
-      allow list: if false;
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Website pages. Publicly readable, admin-editable.
-     * @path /pages/{pageId}
-     * @allow get, list: if true; (Public website)
-     * @allow create: if isAdmin();
-     * @deny update, delete: if not an admin or document does not exist.
-     * @principle Public read with admin-only writes.
-     */
-    match /pages/{pageId} {
+    match /aboutPages/{aboutPageId} {
       allow get, list: if true;
-      allow create: if isAdmin();
-      allow update, delete: if isExistingAdmin();
+
+      allow create: if isOwner(aboutPageId) 
+                    && request.resource.data.id == aboutPageId;
+
+      allow update: if isExistingOwner(aboutPageId)
+                    && request.resource.data.id == resource.data.id;
+
+      allow delete: if isExistingOwner(aboutPageId);
 
       /**
-       * @description Sections of content within a page (text, images, etc.).
-       * @path /pages/{pageId}/contentSections/{contentSectionId}
-       * @allow create: if isAdmin() && request.resource.data.pageId == pageId;
-       * @deny update: if the pageId relationship is being altered.
-       * @principle Enforces relational integrity between sections and their parent pages.
+       * @description Rules for Team Members belonging to an About Page.
+       * @path /aboutPages/{aboutPageId}/teamMembers/{teamMemberId}
+       * @allow (list) Any user can list team members for an about page.
+       * @allow (create) Owner of the parent aboutPage can add team members.
+       * @deny (delete) A user who does not own the parent aboutPage cannot delete members.
+       * @principle Uses parent document lookup to authorize subcollection management.
        */
-      match /contentSections/{contentSectionId} {
+      match /teamMembers/{teamMemberId} {
         allow get, list: if true;
-        allow create: if isAdmin() && request.resource.data.pageId == pageId;
-        allow update: if isExistingAdmin() && request.resource.data.pageId == resource.data.pageId;
-        allow delete: if isExistingAdmin();
+
+        allow create: if isSignedIn() 
+                      && isParentOwner(aboutPageId)
+                      && request.resource.data.id == teamMemberId;
+
+        allow update: if isSignedIn()
+                      && isParentOwner(aboutPageId)
+                      && resource != null
+                      && request.resource.data.id == resource.data.id;
+
+        allow delete: if isSignedIn()
+                      && isParentOwner(aboutPageId)
+                      && resource != null;
       }
     }
-
-    /**
-     * @description Products available for sale.
-     * @path /products/{productId}
-     * @allow get, list: if true;
-     * @allow create: if isAdmin();
-     * @allow update, delete: if isExistingAdmin();
-     * @principle Ensures only authorized admins can manage merchandise.
-     */
-    match /products/{productId} {
-      allow get, list: if true;
-      allow create: if isAdmin();
-      allow update, delete: if isExistingAdmin();
-    }
-
-    /**
-     * @description Product collections (groups of products).
-     * @path /collections/{collectionId}
-     * @allow get, list: if true;
-     * @allow create: if isAdmin();
-     * @allow update, delete: if isExistingAdmin();
-     * @principle Admin-controlled store organization.
-     */
-    match /collections/{collectionId} {
-      allow get, list: if true;
-      allow create: if isAdmin();
-      allow update, delete: if isExistingAdmin();
-    }
-
-    /**
-     * @description Product categories.
-     * @path /categories/{categoryId}
-     * @allow get, list: if true;
-     * @allow create: if isAdmin();
-     * @allow update, delete: if isExistingAdmin();
-     * @principle Admin-controlled store categorization.
-     */
-    match /categories/{categoryId} {
-      allow get, list: if true;
-      allow create: if isAdmin();
-      allow update, delete: if isExistingAdmin();
+    
+    // Default deny for any unmatched paths
+    match /{path=**} {
+      allow read, write: if false;
     }
   }
 }

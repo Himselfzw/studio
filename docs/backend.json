@@ -1,241 +1,89 @@
 {
   "entities": {
-    "Page": {
+    "AboutPage": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Page",
+      "title": "AboutPage",
       "type": "object",
-      "description": "Represents a page on the website with editable content sections.",
+      "description": "Represents the About Page content and structure for the Jewellery Designs and Accessories application.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Page entity."
+          "description": "Unique identifier for the About Page entity."
         },
         "title": {
           "type": "string",
-          "description": "Title of the page."
+          "description": "The title of the About Page."
         },
-        "slug": {
+        "content": {
           "type": "string",
-          "description": "URL-friendly slug for the page."
+          "description": "The main textual content of the About Page. Supports rich text formatting."
         },
-        "contentSectionIds": {
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to an image associated with the About Page, to provide visual context.",
+          "format": "uri"
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "URL to a video to accompany the About Page content. Enables a richer, more engaging introduction.",
+          "format": "uri"
+        },
+        "missionStatement": {
+          "type": "string",
+          "description": "The mission statement of the Jewellery Designs and Accessories brand."
+        },
+        "teamMemberIds": {
           "type": "array",
-          "description": "References to ContentSection entities. (Relationship: Page 1:N ContentSection)",
+          "description": "References to TeamMember entities. (Relationship: AboutPage 1:N TeamMember)",
           "items": {
             "type": "string"
           }
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the page was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the page was last updated.",
-          "format": "date-time"
         }
       },
       "required": [
         "id",
         "title",
-        "slug",
-        "contentSectionIds",
-        "createdAt",
-        "updatedAt"
+        "content"
       ]
     },
-    "ContentSection": {
+    "TeamMember": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ContentSection",
+      "title": "TeamMember",
       "type": "object",
-      "description": "Represents a section of content on a page, which can contain text, images, etc.",
+      "description": "Represents a team member featured on the About Page.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the ContentSection entity."
-        },
-        "pageId": {
-          "type": "string",
-          "description": "Reference to Page. (Relationship: Page 1:N ContentSection)"
-        },
-        "type": {
-          "type": "string",
-          "description": "Type of content section (e.g., 'text', 'image', 'video')."
-        },
-        "content": {
-          "type": "string",
-          "description": "The actual content of the section (e.g., text, image URL)."
-        },
-        "order": {
-          "type": "number",
-          "description": "The order in which the section appears on the page."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the content section was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the content section was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "pageId",
-        "type",
-        "content",
-        "order",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "Product": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Product",
-      "type": "object",
-      "description": "Represents a product available for sale.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Product entity."
+          "description": "Unique identifier for the Team Member entity."
         },
         "name": {
           "type": "string",
-          "description": "Name of the product."
+          "description": "The name of the team member."
         },
-        "description": {
+        "title": {
           "type": "string",
-          "description": "Detailed description of the product."
+          "description": "The job title of the team member."
         },
-        "price": {
-          "type": "number",
-          "description": "Price of the product."
-        },
-        "imageUrls": {
-          "type": "array",
-          "description": "URLs of images associated with the product.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "collectionId": {
+        "bio": {
           "type": "string",
-          "description": "Reference to Collection. (Relationship: Collection 1:N Product)"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the product was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the product was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "description",
-        "price",
-        "imageUrls",
-        "collectionId",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "Collection": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Collection",
-      "type": "object",
-      "description": "Represents a collection of products.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Collection entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the collection."
-        },
-        "description": {
-          "type": "string",
-          "description": "Description of the collection."
+          "description": "A brief biography of the team member."
         },
         "imageUrl": {
           "type": "string",
-          "description": "URL of the image associated with the collection."
+          "description": "URL to a profile picture of the team member.",
+          "format": "uri"
         },
-        "createdAt": {
+        "aboutPageId": {
           "type": "string",
-          "description": "Timestamp indicating when the collection was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the collection was last updated.",
-          "format": "date-time"
+          "description": "Reference to AboutPage. (Relationship: AboutPage 1:N TeamMember)"
         }
       },
       "required": [
         "id",
         "name",
-        "description",
-        "imageUrl",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "Category": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Category",
-      "type": "object",
-      "description": "Represents a category of products.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Category entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the category."
-        },
-        "description": {
-          "type": "string",
-          "description": "Description of the category."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL of the image associated with the category."
-        },
-        "productIds": {
-          "type": "array",
-          "description": "References to Product entities. (Relationship: Category N:N Product)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the category was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the category was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "description",
-        "productIds",
-        "createdAt",
-        "updatedAt"
+        "title",
+        "bio",
+        "imageUrl"
       ]
     }
   },
@@ -248,106 +96,42 @@
   "firestore": {
     "structure": [
       {
-        "path": "/admins/{uid}",
+        "path": "/aboutPages/{aboutPageId}",
         "definition": {
-          "entityName": "admin",
+          "entityName": "AboutPage",
           "schema": {
-            "$ref": "#/backend/entities/admin"
+            "$ref": "#/backend/entities/AboutPage"
           },
-          "description": "Collection of administrator UIDs.  Existence of a document with a UID grants admin privileges.",
+          "description": "Stores AboutPage entities. Includes the following fields: id, title, content, imageUrl, videoUrl, missionStatement and teamMemberIds.",
           "params": [
             {
-              "name": "uid",
-              "description": "The Firebase Auth UID of the administrator."
+              "name": "aboutPageId",
+              "description": "The unique identifier for the AboutPage document."
             }
           ]
         }
       },
       {
-        "path": "/pages/{pageId}",
+        "path": "/aboutPages/{aboutPageId}/teamMembers/{teamMemberId}",
         "definition": {
-          "entityName": "Page",
+          "entityName": "TeamMember",
           "schema": {
-            "$ref": "#/backend/entities/Page"
+            "$ref": "#/backend/entities/TeamMember"
           },
-          "description": "Collection of website pages. Only admins can create, update, or delete pages.",
+          "description": "Stores TeamMember entities associated with an AboutPage. Includes the following fields: id, name, title, bio, imageUrl, and aboutPageId.",
           "params": [
             {
-              "name": "pageId",
-              "description": "Unique identifier for the page."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/pages/{pageId}/contentSections/{contentSectionId}",
-        "definition": {
-          "entityName": "ContentSection",
-          "schema": {
-            "$ref": "#/backend/entities/ContentSection"
-          },
-          "description": "Subcollection of content sections for each page. Only admins can create, update, or delete content sections.",
-          "params": [
-            {
-              "name": "pageId",
-              "description": "Unique identifier for the page."
+              "name": "aboutPageId",
+              "description": "The unique identifier for the AboutPage document."
             },
             {
-              "name": "contentSectionId",
-              "description": "Unique identifier for the content section."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/products/{productId}",
-        "definition": {
-          "entityName": "Product",
-          "schema": {
-            "$ref": "#/backend/entities/Product"
-          },
-          "description": "Collection of products. Only admins can create, update, or delete products.",
-          "params": [
-            {
-              "name": "productId",
-              "description": "Unique identifier for the product."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/collections/{collectionId}",
-        "definition": {
-          "entityName": "Collection",
-          "schema": {
-            "$ref": "#/backend/entities/Collection"
-          },
-          "description": "Collection of product collections. Only admins can create, update, or delete collections.",
-          "params": [
-            {
-              "name": "collectionId",
-              "description": "Unique identifier for the collection."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/categories/{categoryId}",
-        "definition": {
-          "entityName": "Category",
-          "schema": {
-            "$ref": "#/backend/entities/Category"
-          },
-          "description": "Collection of product categories. Only admins can create, update, or delete categories.",
-          "params": [
-            {
-              "name": "categoryId",
-              "description": "Unique identifier for the category."
+              "name": "teamMemberId",
+              "description": "The unique identifier for the TeamMember document."
             }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to provide the administrator with complete control over the website's content and merchandise, enabling easy editing, deletion, and addition of content. The structure leverages path-based ownership for administrative data and separates content into distinct collections to simplify security rules and ensure authorization independence.\n\n*   **Authorization Independence:** Administrative access is determined by the presence of the user's UID in the `/admins/{uid}` collection.  All write operations are permitted if the user's UID exists in that location. This eliminates any need for `get()` calls within security rules.\n*   **QAPs:** The structure supports secure `list` operations via structural segregation. The separation of administrative content from potentially user-generated content is crucial. For example, editing pages and products is limited to admins. Collections and Categories are also admin-controlled.\n\nAccess is modeled as follows:\n\n*   `/admins/{uid}`:  Global roles are managed via document existence.\n*   `/pages/{pageId}`: Website pages, editable by admins.\n*   `/pages/{pageId}/contentSections/{contentSectionId}`: Content sections of a page, editable by admins.\n*   `/products/{productId}`: Products for sale, editable by admins.\n*   `/collections/{collectionId}`: Collections of products, editable by admins.\n*   `/categories/{categoryId}`: Categories of products, editable by admins."
+    "reasoning": "The data structure is designed to store AboutPage and TeamMember entities in Firestore. AboutPage entities are stored in a top-level collection named 'aboutPages'. TeamMember entities are stored in a subcollection named 'teamMembers' under each AboutPage document. This structure reflects the one-to-many relationship between AboutPage and TeamMember. Each about page will only have associated team members. The schema enforces Authorization Independence using path-based ownership. This structure also supports QAPs, as listing operations are naturally scoped within each about page. Also, all the documents inside of the collection, follow the same access control, simplifying the security rules."
   }
 }
