@@ -3,14 +3,15 @@
 
 import { useState, useEffect } from "react";
 import { useAuth, useUser } from "@/firebase";
-import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Lock, Mail, Key, ShieldCheck } from "lucide-react";
+import { Lock, Mail, Key, ShieldCheck, UserPlus, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { toast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
   useScrollReveal();
@@ -19,17 +20,51 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Redirect to admin if already logged in
   useEffect(() => {
     if (user && !isUserLoading) {
       router.push("/admin");
     }
   }, [user, isUserLoading, router]);
 
-  const handleEmailLogin = (e: React.FormEvent) => {
+  const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    initiateEmailSignIn(auth, email, password);
+    setIsLoading(true);
+
+    try {
+      if (isSignUp) {
+        await createUserWithEmailAndPassword(auth, email, password);
+        toast({
+          title: "Account Created",
+          description: "Your studio administrative account is now active.",
+        });
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+        toast({
+          title: "Session Authenticated",
+          description: "Welcome back to the Yaso management suite.",
+        });
+      }
+    } catch (error: any) {
+      let message = "An authentication error occurred.";
+      if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password" || error.code === "auth/invalid-credential") {
+        message = "The credentials provided do not match our studio records.";
+      } else if (error.code === "auth/email-already-in-use") {
+        message = "This email is already associated with a studio account.";
+      } else if (error.code === "auth/weak-password") {
+        message = "The password provided is not architecturally sound. Please use a stronger one.";
+      }
+
+      toast({
+        variant: "destructive",
+        title: "Authentication Failed",
+        description: message,
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -43,13 +78,15 @@ export default function LoginPage() {
               <Lock className="w-6 h-6 text-primary" />
             </div>
             <h1 className="font-headline text-4xl uppercase tracking-tighter mb-2">Management Portal</h1>
-            <p className="text-muted-foreground text-[10px] uppercase tracking-[0.4em] font-headline">Studio Authentication Required</p>
+            <p className="text-muted-foreground text-[10px] uppercase tracking-[0.4em] font-headline">
+              {isSignUp ? "Register Studio Credentials" : "Studio Authentication Required"}
+            </p>
           </div>
 
           <div className="bg-card border border-white/10 p-10 shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-primary" />
             
-            <form onSubmit={handleEmailLogin} className="space-y-8">
+            <form onSubmit={handleAuth} className="space-y-8">
               <div className="space-y-3">
                 <Label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
                   <Mail className="w-3 h-3" /> Email Address
@@ -76,14 +113,36 @@ export default function LoginPage() {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full bg-white text-black hover:bg-primary hover:text-white h-14 rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all duration-500 mt-4">
-                Authenticate Session
-              </Button>
+              
+              <div className="space-y-4 pt-4">
+                <Button 
+                  type="submit" 
+                  disabled={isLoading}
+                  className="w-full bg-white text-black hover:bg-primary hover:text-white h-14 rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all duration-500"
+                >
+                  {isLoading ? "Authenticating..." : isSignUp ? "Create Studio Account" : "Authenticate Session"}
+                </Button>
+
+                <Button 
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setIsSignUp(!isSignUp)}
+                  className="w-full text-[9px] uppercase tracking-widest text-muted-foreground hover:text-white"
+                >
+                  {isSignUp ? (
+                    <><LogIn className="w-3 h-3 mr-2" /> Back to Sign In</>
+                  ) : (
+                    <><UserPlus className="w-3 h-3 mr-2" /> First time? Create Studio Account</>
+                  )}
+                </Button>
+              </div>
             </form>
 
             <div className="mt-8 pt-8 border-t border-white/5 text-center">
               <p className="text-[9px] text-muted-foreground uppercase tracking-widest leading-relaxed">
-                Enter your studio credentials to begin an administrative session.
+                {isSignUp 
+                  ? "Establish your administrative access to the Yaso digital boutique." 
+                  : "Enter your studio credentials to begin an administrative session."}
               </p>
             </div>
           </div>
