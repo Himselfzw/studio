@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Save, Globe, Instagram, Linkedin, Facebook, Mail, Phone, MapPin, Clock, Lock, Unlock } from "lucide-react";
+import { Save, Globe, Instagram, Linkedin, Facebook, Mail, Phone, MapPin, Clock, Lock, Unlock, MessageCircle } from "lucide-react";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
@@ -40,6 +40,7 @@ export default function SettingsAdmin() {
 
   const [form, setForm] = useState({
     footerAbout: "",
+    whatsappNumber: "",
     instagram: "",
     pinterest: "",
     linkedin: "",
@@ -54,6 +55,7 @@ export default function SettingsAdmin() {
     if (config) {
       setForm({
         footerAbout: config.footerAbout || "",
+        whatsappNumber: config.whatsappNumber || "",
         instagram: config.instagram || "",
         pinterest: config.pinterest || "",
         linkedin: config.linkedin || "",
@@ -129,6 +131,26 @@ export default function SettingsAdmin() {
                   placeholder="The short brand description that appears in your footer."
                   className="bg-transparent border-white/10 min-h-[100px]"
                 />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card border-white/10">
+            <CardHeader>
+              <CardTitle className="text-sm uppercase tracking-[0.3em] flex items-center gap-2">
+                <MessageCircle className="w-4 h-4 text-primary" /> Studio Integration
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+               <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">WhatsApp Business Number</label>
+                <Input 
+                  value={form.whatsappNumber} 
+                  onChange={(e) => setForm({...form, whatsappNumber: e.target.value.replace(/\D/g, '')})}
+                  placeholder="e.g., 442079460123 (Digits only, including country code)"
+                  className="bg-transparent border-white/10 h-12"
+                />
+                <p className="text-[9px] text-muted-foreground uppercase tracking-widest">This number receives the curated catalogues from customers.</p>
               </div>
             </CardContent>
           </Card>

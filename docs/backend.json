@@ -37,6 +37,7 @@
         "heroTitle": { "type": "string" },
         "heroSubtitle": { "type": "string" },
         "footerAbout": { "type": "string" },
+        "whatsappNumber": { "type": "string", "description": "Phone number for catalog inquiries (digits only)" },
         "instagram": { "type": "string" },
         "pinterest": { "type": "string" },
         "linkedin": { "type": "string" },

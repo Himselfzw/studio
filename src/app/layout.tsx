@@ -2,6 +2,9 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { CartProvider } from '@/context/cart-context';
+import { CartDrawer } from '@/components/cart-drawer';
+import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'Yaso Jewellery Designs and Accessories',
@@ -22,7 +25,11 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased bg-black text-foreground">
         <FirebaseClientProvider>
-          {children}
+          <CartProvider>
+            {children}
+            <CartDrawer />
+            <Toaster />
+          </CartProvider>
         </FirebaseClientProvider>
       </body>
     </html>

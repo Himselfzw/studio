@@ -6,10 +6,12 @@ import { Search, ShoppingBag, Menu, Lock } from "lucide-react";
 import { useState } from "react";
 import { SearchOverlay } from "@/components/search-overlay";
 import { useUser } from "@/firebase";
+import { useCart } from "@/context/cart-context";
 
 export function Navigation() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { user } = useUser();
+  const { setIsCartOpen, totalItems } = useCart();
 
   return (
     <>
@@ -38,8 +40,17 @@ export function Navigation() {
           <Link href="/login" className={`p-1 transition-colors ${user ? 'text-primary' : 'hover:text-primary'}`} aria-label="Portal">
             <Lock className="w-5 h-5" />
           </Link>
-          <button className="p-1 hover:text-primary transition-colors" aria-label="Cart">
+          <button 
+            onClick={() => setIsCartOpen(true)}
+            className="p-1 hover:text-primary transition-colors relative" 
+            aria-label="Cart"
+          >
             <ShoppingBag className="w-5 h-5" />
+            {totalItems > 0 && (
+              <span className="absolute -top-1 -right-1 bg-primary text-black text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                {totalItems}
+              </span>
+            )}
           </button>
           <button className="p-1 md:hidden hover:text-primary transition-colors" aria-label="Menu">
             <Menu className="w-5 h-5" />

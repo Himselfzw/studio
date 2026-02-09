@@ -13,11 +13,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ShoppingBag, ChevronRight, ShieldCheck, Truck } from "lucide-react";
 import Link from "next/link";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { useCart } from "@/context/cart-context";
+import { toast } from "@/hooks/use-toast";
 
 export default function ProductDetailPage() {
   useScrollReveal();
   const { id } = useParams();
   const db = useFirestore();
+  const { addToCart } = useCart();
+
   const productRef = useMemoFirebase(() => doc(db, "products", id as string), [db, id]);
   const { data: product, isLoading } = useDoc(productRef);
 
@@ -51,6 +55,19 @@ export default function ProductDetailPage() {
 
   const libImage = PlaceHolderImages.find(i => i.id === product.imageId);
   const displayImageUrl = product.imageUrl || libImage?.imageUrl || "https://picsum.photos/seed/product/600/600";
+
+  const handleAddToCollection = () => {
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      imageUrl: displayImageUrl
+    });
+    toast({
+      title: "Added to Selection",
+      description: `${product.name} is now in your curated list.`
+    });
+  };
 
   return (
     <main className="min-h-screen bg-black text-foreground">
@@ -93,7 +110,10 @@ export default function ProductDetailPage() {
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 pt-6">
-                <Button className="h-14 flex-1 bg-white text-black hover:bg-primary hover:text-white rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all">
+                <Button 
+                  onClick={handleAddToCollection}
+                  className="h-14 flex-1 bg-white text-black hover:bg-primary hover:text-white rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all"
+                >
                   <ShoppingBag className="w-4 h-4 mr-2" /> Add to Collection
                 </Button>
                 <Link href="/contact" className="flex-1">
