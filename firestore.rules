@@ -7,39 +7,41 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    match /aboutPages/{aboutPageId} {
-      allow get, list: if true;
+    // Publicly readable content across the studio
+    match /products/{productId} {
+      allow read: if true;
       allow write: if isSignedIn();
-      match /teamMembers/{teamMemberId} {
-        allow get, list: if true;
+    }
+
+    match /collections/{collectionId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /config/{document} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /aboutPages/{pageId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+      match /teamMembers/{memberId} {
+        allow read: if true;
         allow write: if isSignedIn();
       }
     }
 
     match /bespokePages/{pageId} {
-      allow get, list: if true;
+      allow read: if true;
       allow write: if isSignedIn();
       match /steps/{stepId} {
-        allow get, list: if true;
+        allow read: if true;
         allow write: if isSignedIn();
       }
     }
-
-    match /products/{productId} {
-      allow get, list: if true;
-      allow write: if isSignedIn();
-    }
-
-    match /collections/{collectionId} {
-      allow get, list: if true;
-      allow write: if isSignedIn();
-    }
-
-    match /config/{document} {
-      allow get, list: if true;
-      allow write: if isSignedIn();
-    }
     
+    // Deny all other access
     match /{path=**} {
       allow read, write: if false;
     }

@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser, useAuth } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
@@ -10,14 +10,19 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, Plus, ImageIcon, Link as LinkIcon, Package } from "lucide-react";
+import { Trash2, Plus, ImageIcon, Link as LinkIcon, Package, Lock, Unlock } from "lucide-react";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+import { toast } from "@/hooks/use-toast";
 
 const CATEGORIES = ["Rings", "Necklaces", "Earrings", "Bracelets"];
 
 export default function ProductsAdmin() {
   const db = useFirestore();
+  const auth = useAuth();
+  const { user } = useUser();
+  
   const productsRef = useMemoFirebase(() => collection(db, "products"), [db]);
   const { data: products } = useCollection(productsRef);
 
@@ -31,8 +36,13 @@ export default function ProductsAdmin() {
   });
 
   const handleAddProduct = () => {
+    if (!user) {
+      toast({ variant: "destructive", title: "Authentication Required", description: "Please start an admin session to save." });
+      return;
+    }
     if (!newProduct.name) return;
     addDocumentNonBlocking(productsRef, newProduct);
+    toast({ title: "Product Added", description: `${newProduct.name} is now in the catalog.` });
     setNewProduct({
       name: "",
       price: 0,
@@ -43,10 +53,34 @@ export default function ProductsAdmin() {
     });
   };
 
+  const handleLogin = () => {
+    initiateAnonymousSignIn(auth);
+  };
+
   return (
     <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-24">
       <Navigation />
       <div className="max-w-6xl mx-auto space-y-12">
+        
+        {!user && (
+          <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Lock className="w-5 h-5 text-primary" />
+              <p className="text-sm font-headline uppercase tracking-widest">Admin session required to save changes</p>
+            </div>
+            <Button onClick={handleLogin} className="bg-white text-black hover:bg-primary hover:text-white uppercase text-[10px] tracking-widest h-10 px-6">
+              Start Session
+            </Button>
+          </div>
+        )}
+
+        {user && (
+           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4">
+            <Unlock className="w-3 h-3" />
+            <span>Authenticated Catalog Management Active</span>
+          </div>
+        )}
+
         <header className="flex justify-between items-end">
           <div>
             <h1 className="font-headline text-3xl uppercase">Catalog Manager</h1>
@@ -138,7 +172,7 @@ export default function ProductsAdmin() {
             <Card key={product.id} className="bg-card border-white/10 overflow-hidden">
               <CardContent className="p-0 flex flex-col md:flex-row">
                 <div className="w-full md:w-32 aspect-square bg-muted relative overflow-hidden group">
-                  {product.imageUrl || product.imageId ? (
+                  {(product.imageUrl || product.imageId) ? (
                     <img 
                       src={product.imageUrl || PlaceHolderImages.find(i => i.id === product.imageId)?.imageUrl} 
                       className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110" 
@@ -152,7 +186,10 @@ export default function ProductsAdmin() {
                   <div className="md:col-span-4">
                     <Input 
                       value={product.name} 
-                      onChange={(e) => setDocumentNonBlocking(doc(db, "products", product.id), { name: e.target.value }, { merge: true })}
+                      onChange={(e) => {
+                        if (!user) return;
+                        setDocumentNonBlocking(doc(db, "products", product.id), { name: e.target.value }, { merge: true });
+                      }}
                       className="bg-transparent border-white/5 font-headline uppercase"
                     />
                   </div>
@@ -160,14 +197,20 @@ export default function ProductsAdmin() {
                     <Input 
                       type="number"
                       value={product.price} 
-                      onChange={(e) => setDocumentNonBlocking(doc(db, "products", product.id), { price: Number(e.target.value) }, { merge: true })}
+                      onChange={(e) => {
+                        if (!user) return;
+                        setDocumentNonBlocking(doc(db, "products", product.id), { price: Number(e.target.value) }, { merge: true });
+                      }}
                       className="bg-transparent border-white/5"
                     />
                   </div>
                   <div className="md:col-span-3">
                     <Select 
                       value={product.category} 
-                      onValueChange={(v) => setDocumentNonBlocking(doc(db, "products", product.id), { category: v }, { merge: true })}
+                      onValueChange={(v) => {
+                        if (!user) return;
+                        setDocumentNonBlocking(doc(db, "products", product.id), { category: v }, { merge: true });
+                      }}
                     >
                       <SelectTrigger className="bg-transparent border-white/5">
                         <SelectValue />
@@ -181,7 +224,12 @@ export default function ProductsAdmin() {
                     <Button 
                       variant="destructive" 
                       size="icon" 
-                      onClick={() => deleteDocumentNonBlocking(doc(db, "products", product.id))}
+                      onClick={() => {
+                        if (!user) return;
+                        if(confirm("Remove this product?")) {
+                          deleteDocumentNonBlocking(doc(db, "products", product.id));
+                        }
+                      }}
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>

@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trash2, Plus, Save, Lock, Unlock } from "lucide-react";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+import { toast } from "@/hooks/use-toast";
 
 export default function AboutAdmin() {
   const db = useFirestore();
@@ -32,21 +33,28 @@ export default function AboutAdmin() {
   });
 
   useEffect(() => {
-    if (aboutData) {
-      setForm({
-        title: aboutData.title || "",
-        content: aboutData.content || "",
-        missionStatement: aboutData.missionStatement || "",
-        imageUrl: aboutData.imageUrl || ""
-      });
-    }
+    setForm({
+      title: aboutData?.title || "",
+      content: aboutData?.content || "",
+      missionStatement: aboutData?.missionStatement || "",
+      imageUrl: aboutData?.imageUrl || ""
+    });
   }, [aboutData]);
 
   const handleSaveAbout = () => {
+    if (!user) {
+      toast({ variant: "destructive", title: "Authentication Required", description: "Please start an admin session to save changes." });
+      return;
+    }
     setDocumentNonBlocking(aboutDocRef, { ...form }, { merge: true });
+    toast({ title: "Changes Committed", description: "Your studio story has been updated." });
   };
 
   const handleAddMember = () => {
+    if (!user) {
+      toast({ variant: "destructive", title: "Authentication Required", description: "Please start an admin session to add team members." });
+      return;
+    }
     addDocumentNonBlocking(teamRef, {
       name: "New Team Member",
       title: "Design Specialist",
@@ -57,12 +65,14 @@ export default function AboutAdmin() {
   };
 
   const handleDeleteMember = (id: string) => {
+    if (!user) return;
     if (confirm("Permanently remove this team member from the studio collective?")) {
       deleteDocumentNonBlocking(doc(db, "aboutPages", "main", "teamMembers", id));
     }
   };
 
   const handleUpdateMember = (id: string, field: string, value: any) => {
+    if (!user) return;
     setDocumentNonBlocking(doc(db, "aboutPages", "main", "teamMembers", id), { [field]: value }, { merge: true });
   };
 
@@ -76,7 +86,7 @@ export default function AboutAdmin() {
       <div className="max-w-4xl mx-auto space-y-12">
         
         {!user && (
-          <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between">
+          <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between reveal-on-scroll">
             <div className="flex items-center gap-3">
               <Lock className="w-5 h-5 text-primary" />
               <p className="text-sm font-headline uppercase tracking-widest">Admin session required to save changes</p>
