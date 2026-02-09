@@ -3,14 +3,12 @@
 
 import { useState, useEffect } from "react";
 import { useAuth, useUser } from "@/firebase";
-import { initiateEmailSignIn, initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Lock, Mail, Key, UserCircle, ArrowRight, ShieldCheck } from "lucide-react";
+import { Lock, Mail, Key, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
@@ -21,7 +19,6 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<'email' | 'anonymous'>('email');
 
   // Redirect to admin if already logged in
   useEffect(() => {
@@ -33,10 +30,6 @@ export default function LoginPage() {
   const handleEmailLogin = (e: React.FormEvent) => {
     e.preventDefault();
     initiateEmailSignIn(auth, email, password);
-  };
-
-  const handleAnonymousLogin = () => {
-    initiateAnonymousSignIn(auth);
   };
 
   return (
@@ -53,75 +46,47 @@ export default function LoginPage() {
             <p className="text-muted-foreground text-[10px] uppercase tracking-[0.4em] font-headline">Studio Authentication Required</p>
           </div>
 
-          <Card className="bg-card border-white/10 rounded-none shadow-2xl overflow-hidden">
-            <CardHeader className="p-0 border-b border-white/5">
-              <div className="flex">
-                <button 
-                  onClick={() => setMode('email')}
-                  className={`flex-1 py-6 text-[10px] uppercase tracking-[0.3em] font-headline transition-all relative ${mode === 'email' ? 'text-primary' : 'text-muted-foreground hover:text-white bg-white/5'}`}
-                >
-                  Credentials
-                  {mode === 'email' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
-                </button>
-                <button 
-                  onClick={() => setMode('anonymous')}
-                  className={`flex-1 py-6 text-[10px] uppercase tracking-[0.3em] font-headline transition-all relative ${mode === 'anonymous' ? 'text-primary' : 'text-muted-foreground hover:text-white bg-white/5'}`}
-                >
-                  Quick Access
-                  {mode === 'anonymous' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />}
-                </button>
+          <div className="bg-card border border-white/10 p-10 shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-primary" />
+            
+            <form onSubmit={handleEmailLogin} className="space-y-8">
+              <div className="space-y-3">
+                <Label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
+                  <Mail className="w-3 h-3" /> Email Address
+                </Label>
+                <input 
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@yaso.studio"
+                  className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
+                  required
+                />
               </div>
-            </CardHeader>
-            <CardContent className="pt-10 pb-12 px-10">
-              {mode === 'email' ? (
-                <form onSubmit={handleEmailLogin} className="space-y-8">
-                  <div className="space-y-3">
-                    <Label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-                      <Mail className="w-3 h-3" /> Email Address
-                    </Label>
-                    <input 
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="admin@yaso.studio"
-                      className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-3">
-                    <Label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-                      <Key className="w-3 h-3" /> Secure Key
-                    </Label>
-                    <input 
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
-                      required
-                    />
-                  </div>
-                  <Button type="submit" className="w-full bg-white text-black hover:bg-primary hover:text-white h-14 rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all duration-500 mt-4">
-                    Authenticate Session
-                  </Button>
-                </form>
-              ) : (
-                <div className="space-y-8 py-4">
-                  <div className="text-center space-y-6">
-                    <div className="w-16 h-16 bg-primary/5 rounded-full flex items-center justify-center mx-auto border border-primary/10">
-                       <UserCircle className="w-8 h-8 text-primary/40" />
-                    </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed font-body max-w-[240px] mx-auto">
-                      Initialize an anonymous session for rapid content updates and workshop management.
-                    </p>
-                  </div>
-                  <Button onClick={handleAnonymousLogin} className="w-full bg-transparent border border-white/20 text-white hover:bg-white hover:text-black h-14 rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all duration-500">
-                    Start Guest Session <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              <div className="space-y-3">
+                <Label className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
+                  <Key className="w-3 h-3" /> Studio Password
+                </Label>
+                <input 
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full bg-white text-black hover:bg-primary hover:text-white h-14 rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all duration-500 mt-4">
+                Authenticate Session
+              </Button>
+            </form>
+
+            <div className="mt-8 pt-8 border-t border-white/5 text-center">
+              <p className="text-[9px] text-muted-foreground uppercase tracking-widest leading-relaxed">
+                Contact the studio director if you have forgotten your credentials.
+              </p>
+            </div>
+          </div>
 
           <div className="mt-16 flex items-center justify-center gap-8 text-[9px] uppercase tracking-[0.4em] text-white/10 font-headline">
             <div className="flex items-center gap-2">

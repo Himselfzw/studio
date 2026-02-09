@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useFirestore, useDoc, useCollection, useMemoFirebase, useUser, useAuth } from "@/firebase";
+import { useFirestore, useDoc, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { doc, collection } from "firebase/firestore";
 import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
@@ -11,14 +11,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trash2, Plus, Save, Lock, Unlock, Upload } from "lucide-react";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import Link from "next/link";
 
 export default function AboutAdmin() {
   useScrollReveal();
   const db = useFirestore();
-  const auth = useAuth();
   const { user } = useUser();
   
   const aboutDocRef = useMemoFirebase(() => doc(db, "aboutPages", "main"), [db]);
@@ -64,7 +63,7 @@ export default function AboutAdmin() {
 
   const handleSaveAbout = () => {
     if (!user) {
-      toast({ variant: "destructive", title: "Authentication Required", description: "Please start an admin session to save changes." });
+      toast({ variant: "destructive", title: "Authentication Required", description: "Please log in to save changes." });
       return;
     }
     setDocumentNonBlocking(aboutDocRef, { ...form }, { merge: true });
@@ -73,7 +72,7 @@ export default function AboutAdmin() {
 
   const handleAddMember = () => {
     if (!user) {
-      toast({ variant: "destructive", title: "Authentication Required", description: "Please start an admin session to add team members." });
+      toast({ variant: "destructive", title: "Authentication Required", description: "Please log in to add team members." });
       return;
     }
     addDocumentNonBlocking(teamRef, {
@@ -99,10 +98,6 @@ export default function AboutAdmin() {
     updateDocumentNonBlocking(doc(db, "aboutPages", "main", "teamMembers", id), { [field]: value });
   };
 
-  const handleLogin = () => {
-    initiateAnonymousSignIn(auth);
-  };
-
   const sortedMembers = teamMembers ? [...teamMembers].sort((a, b) => 
     (a.createdAt || "").localeCompare(b.createdAt || "")
   ) : [];
@@ -116,11 +111,13 @@ export default function AboutAdmin() {
           <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between reveal-on-scroll">
             <div className="flex items-center gap-3">
               <Lock className="w-5 h-5 text-primary" />
-              <p className="text-sm font-headline uppercase tracking-widest">Admin session required to save changes</p>
+              <p className="text-sm font-headline uppercase tracking-widest">Authentication Required</p>
             </div>
-            <Button onClick={handleLogin} className="bg-white text-black hover:bg-primary hover:text-white uppercase text-[10px] tracking-widest h-10 px-6">
-              Start Session
-            </Button>
+            <Link href="/login">
+              <Button className="bg-white text-black hover:bg-primary hover:text-white uppercase text-[10px] tracking-widest h-10 px-6">
+                Go to Portal
+              </Button>
+            </Link>
           </div>
         )}
 
@@ -136,7 +133,7 @@ export default function AboutAdmin() {
             <h1 className="font-headline text-3xl md:text-5xl uppercase tracking-tighter">Edit Studio Story</h1>
             <p className="text-muted-foreground text-sm mt-2">Control the narrative of Yaso's architectural journey.</p>
           </div>
-          <Button onClick={handleSaveAbout} className="bg-primary text-white font-headline text-xs uppercase tracking-widest h-12 px-8">
+          <Button onClick={handleSaveAbout} disabled={!user} className="bg-primary text-white font-headline text-xs uppercase tracking-widest h-12 px-8">
             <Save className="w-4 h-4 mr-2" /> Commit Changes
           </Button>
         </header>
@@ -199,7 +196,7 @@ export default function AboutAdmin() {
                 <h2 className="font-headline text-2xl uppercase tracking-tight">The Collective</h2>
                 <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">Manage team profiles.</p>
               </div>
-              <Button onClick={handleAddMember} variant="outline" className="border-white/10 uppercase text-[10px] tracking-widest h-10 px-6">
+              <Button onClick={handleAddMember} disabled={!user} variant="outline" className="border-white/10 uppercase text-[10px] tracking-widest h-10 px-6">
                 <Plus className="w-4 h-4 mr-2" /> Add Member
               </Button>
             </div>
@@ -211,8 +208,8 @@ export default function AboutAdmin() {
                     <div className="flex flex-col md:flex-row gap-8">
                       <div className="w-full md:w-48 aspect-[3/4] bg-muted relative overflow-hidden group">
                         <img src={member.imageUrl || "https://picsum.photos/seed/member/400/600"} className="object-cover w-full h-full" alt={member.name} />
-                        <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                           <Button variant="secondary" size="sm" className="mb-2 relative">
+                        <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-4">
+                           <Button variant="secondary" size="sm" className="mb-2 relative" disabled={!user}>
                               <Upload className="w-3 h-3 mr-2" /> Device Photo
                               <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleFileUpload(e, 'member', member.id)} />
                            </Button>
@@ -220,7 +217,7 @@ export default function AboutAdmin() {
                             placeholder="Or URL"
                             value={member.imageUrl || ""}
                             onChange={(e) => handleUpdateMember(member.id, 'imageUrl', e.target.value)}
-                            className="w-3/4 bg-black/80 border-white/20 text-[10px] h-8"
+                            className="w-full bg-black/80 border-white/20 text-[10px] h-8"
                            />
                         </div>
                       </div>
@@ -255,6 +252,7 @@ export default function AboutAdmin() {
                           <Button 
                             variant="destructive" 
                             size="sm" 
+                            disabled={!user}
                             className="bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white uppercase text-[9px] tracking-[0.2em]"
                             onClick={() => handleDeleteMember(member.id)}
                           >

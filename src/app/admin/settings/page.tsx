@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useFirestore, useDoc, useMemoFirebase, useUser, useAuth } from "@/firebase";
+import { useFirestore, useDoc, useMemoFirebase, useUser } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Save, Globe, Instagram, Linkedin, Facebook, Mail, Phone, MapPin, Clock, Lock, Unlock, MessageCircle } from "lucide-react";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import Link from "next/link";
 
 // Custom Pinterest SVG
 const PinterestIcon = (props: any) => (
@@ -33,7 +33,6 @@ const PinterestIcon = (props: any) => (
 export default function SettingsAdmin() {
   useScrollReveal();
   const db = useFirestore();
-  const auth = useAuth();
   const { user } = useUser();
   const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
   const { data: config } = useDoc(configRef);
@@ -70,15 +69,11 @@ export default function SettingsAdmin() {
 
   const handleSave = () => {
     if (!user) {
-      toast({ variant: "destructive", title: "Authentication Required", description: "Please start an admin session to save settings." });
+      toast({ variant: "destructive", title: "Authentication Required", description: "Please log in to save settings." });
       return;
     }
     setDocumentNonBlocking(configRef, form, { merge: true });
     toast({ title: "Settings Saved", description: "Global configuration has been updated." });
-  };
-
-  const handleLogin = () => {
-    initiateAnonymousSignIn(auth);
   };
 
   return (
@@ -90,11 +85,13 @@ export default function SettingsAdmin() {
           <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between reveal-on-scroll">
             <div className="flex items-center gap-3">
               <Lock className="w-5 h-5 text-primary" />
-              <p className="text-sm font-headline uppercase tracking-widest">Admin session required to save changes</p>
+              <p className="text-sm font-headline uppercase tracking-widest">Authentication Required</p>
             </div>
-            <Button onClick={handleLogin} className="bg-white text-black hover:bg-primary hover:text-white uppercase text-[10px] tracking-widest h-10 px-6">
-              Start Session
-            </Button>
+            <Link href="/login">
+              <Button className="bg-white text-black hover:bg-primary hover:text-white uppercase text-[10px] tracking-widest h-10 px-6">
+                Go to Portal
+              </Button>
+            </Link>
           </div>
         )}
 
@@ -108,9 +105,9 @@ export default function SettingsAdmin() {
         <header className="flex justify-between items-end reveal-on-scroll">
           <div>
             <h1 className="font-headline text-3xl uppercase tracking-tight">Global Settings</h1>
-            <p className="text-muted-foreground text-sm">Manage site-wide info, social links, and brand messaging.</p>
+            <p className="text-muted-foreground text-sm">Manage site-wide info and social links.</p>
           </div>
-          <Button onClick={handleSave} className="bg-primary text-white font-headline text-xs uppercase tracking-widest h-12 px-8">
+          <Button onClick={handleSave} disabled={!user} className="bg-primary text-white font-headline text-xs uppercase tracking-widest h-12 px-8">
             <Save className="w-4 h-4 mr-2" /> Commit Settings
           </Button>
         </header>
@@ -128,7 +125,7 @@ export default function SettingsAdmin() {
                 <Textarea 
                   value={form.footerAbout} 
                   onChange={(e) => setForm({...form, footerAbout: e.target.value})}
-                  placeholder="The short brand description that appears in your footer."
+                  placeholder="Short brand description."
                   className="bg-transparent border-white/10 min-h-[100px]"
                 />
               </div>
@@ -147,10 +144,9 @@ export default function SettingsAdmin() {
                 <Input 
                   value={form.whatsappNumber} 
                   onChange={(e) => setForm({...form, whatsappNumber: e.target.value.replace(/\D/g, '')})}
-                  placeholder="e.g., 442079460123 (Digits only, including country code)"
+                  placeholder="e.g., 442079460123"
                   className="bg-transparent border-white/10 h-12"
                 />
-                <p className="text-[9px] text-muted-foreground uppercase tracking-widest">This number receives the curated catalogues from customers.</p>
               </div>
             </CardContent>
           </Card>
@@ -227,26 +223,6 @@ export default function SettingsAdmin() {
                 <Input 
                   value={form.pinterest} 
                   onChange={(e) => setForm({...form, pinterest: e.target.value})}
-                  className="bg-transparent border-white/10"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                  <Linkedin className="w-3 h-3" /> LinkedIn
-                </label>
-                <Input 
-                  value={form.linkedin} 
-                  onChange={(e) => setForm({...form, linkedin: e.target.value})}
-                  className="bg-transparent border-white/10"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                  <Facebook className="w-3 h-3" /> Facebook
-                </label>
-                <Input 
-                  value={form.facebook} 
-                  onChange={(e) => setForm({...form, facebook: e.target.value})}
                   className="bg-transparent border-white/10"
                 />
               </div>

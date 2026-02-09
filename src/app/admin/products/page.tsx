@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useFirestore, useCollection, useMemoFirebase, useUser, useAuth } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
@@ -13,14 +13,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Trash2, Plus, ImageIcon, Link as LinkIcon, Package, Lock, Unlock, Upload, Loader2 } from "lucide-react";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import Link from "next/link";
 
 export default function ProductsAdmin() {
   useScrollReveal();
   const db = useFirestore();
-  const auth = useAuth();
   const { user } = useUser();
   
   const productsRef = useMemoFirebase(() => collection(db, "products"), [db]);
@@ -57,11 +56,11 @@ export default function ProductsAdmin() {
           setDocumentNonBlocking(doc(db, "products", id), { imageUrl: base64String, imageId: "" }, { merge: true });
         }
         setIsProcessingImage(false);
-        toast({ title: "Image Prepared", description: "The visual has been processed and committed to the studio database." });
+        toast({ title: "Image Prepared", description: "The visual has been processed and committed." });
       };
       reader.onerror = () => {
         setIsProcessingImage(false);
-        toast({ variant: "destructive", title: "Upload Failed", description: "There was an error processing the image file." });
+        toast({ variant: "destructive", title: "Upload Failed", description: "There was an error processing the image." });
       };
       reader.readAsDataURL(file);
     }
@@ -69,14 +68,14 @@ export default function ProductsAdmin() {
 
   const handleAddProduct = () => {
     if (!user) {
-      toast({ variant: "destructive", title: "Authentication Required", description: "Please start an admin session to save changes." });
+      toast({ variant: "destructive", title: "Authentication Required", description: "Please log in to add products." });
       return;
     }
     
     const categoryToSave = customCategory.trim() || newProduct.category;
     
     if (!newProduct.name || !categoryToSave) {
-      toast({ variant: "destructive", title: "Missing Data", description: "A product name and category are required for the catalog." });
+      toast({ variant: "destructive", title: "Missing Data", description: "Name and category are required." });
       return;
     }
 
@@ -86,7 +85,7 @@ export default function ProductsAdmin() {
       createdAt: new Date().toISOString()
     });
     
-    toast({ title: "Product Added", description: `${newProduct.name} has been successfully added to the ${categoryToSave} series.` });
+    toast({ title: "Product Added", description: `${newProduct.name} has been added to the catalogue.` });
     
     setNewProduct({
       name: "",
@@ -99,10 +98,6 @@ export default function ProductsAdmin() {
     setCustomCategory("");
   };
 
-  const handleLogin = () => {
-    initiateAnonymousSignIn(auth);
-  };
-
   return (
     <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-24">
       <Navigation />
@@ -112,25 +107,27 @@ export default function ProductsAdmin() {
           <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between reveal-on-scroll">
             <div className="flex items-center gap-3">
               <Lock className="w-5 h-5 text-primary" />
-              <p className="text-sm font-headline uppercase tracking-widest">Admin session required to save changes</p>
+              <p className="text-sm font-headline uppercase tracking-widest">Authentication Required</p>
             </div>
-            <Button onClick={handleLogin} className="bg-white text-black hover:bg-primary hover:text-white uppercase text-[10px] tracking-widest h-10 px-6">
-              Start Session
-            </Button>
+            <Link href="/login">
+              <Button className="bg-white text-black hover:bg-primary hover:text-white uppercase text-[10px] tracking-widest h-10 px-6">
+                Go to Portal
+              </Button>
+            </Link>
           </div>
         )}
 
         {user && (
            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
             <Unlock className="w-3 h-3" />
-            <span>Authenticated Catalog Management Active</span>
+            <span>Authenticated Catalogue Management Active</span>
           </div>
         )}
 
         <header className="flex justify-between items-end reveal-on-scroll">
           <div>
-            <h1 className="font-headline text-3xl uppercase tracking-tight">Catalog Manager</h1>
-            <p className="text-muted-foreground text-sm mt-1">Add, edit, and curate your studio's available pieces.</p>
+            <h1 className="font-headline text-3xl uppercase tracking-tight">Catalogue Manager</h1>
+            <p className="text-muted-foreground text-sm mt-1">Add, edit, and curate your studio's collection.</p>
           </div>
         </header>
 
@@ -185,7 +182,7 @@ export default function ProductsAdmin() {
                   type="file" 
                   accept="image/*"
                   onChange={(e) => handleFileUpload(e, true)}
-                  disabled={isProcessingImage}
+                  disabled={isProcessingImage || !user}
                   className="bg-transparent border-white/10 cursor-pointer pt-2 h-12"
                 />
                 {isProcessingImage && (
@@ -236,8 +233,8 @@ export default function ProductsAdmin() {
                 className="bg-transparent border-white/10 min-h-[120px]"
               />
             </div>
-            <Button onClick={handleAddProduct} className="md:col-span-4 bg-primary text-white uppercase tracking-[0.3em] text-[10px] h-14 hover:scale-[1.01] transition-transform">
-              <Plus className="w-4 h-4 mr-2" /> Add Piece to Catalog
+            <Button onClick={handleAddProduct} disabled={!user} className="md:col-span-4 bg-primary text-white uppercase tracking-[0.3em] text-[10px] h-14 hover:scale-[1.01] transition-transform">
+              <Plus className="w-4 h-4 mr-2" /> Add Piece to Catalogue
             </Button>
           </CardContent>
         </Card>
@@ -259,9 +256,9 @@ export default function ProductsAdmin() {
                       <Package className="w-8 h-8 absolute inset-0 m-auto text-white/10" />
                     )}
                     <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-4">
-                      <label className="cursor-pointer bg-white text-black p-2 rounded-full mb-2 hover:bg-primary hover:text-white transition-colors">
+                      <label className={`cursor-pointer bg-white text-black p-2 rounded-full mb-2 hover:bg-primary hover:text-white transition-colors ${!user && 'opacity-50 cursor-not-allowed'}`}>
                         <Upload className="w-4 h-4" />
-                        <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, false, product.id)} />
+                        <input type="file" className="hidden" accept="image/*" disabled={!user} onChange={(e) => handleFileUpload(e, false, product.id)} />
                       </label>
                       <span className="text-[8px] uppercase tracking-widest text-white">Update Photo</span>
                     </div>
@@ -305,12 +302,13 @@ export default function ProductsAdmin() {
                       <Button 
                         variant="destructive" 
                         size="icon" 
+                        disabled={!user}
                         className="bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white border-none"
                         onClick={() => {
                           if (!user) return;
-                          if(confirm(`Permanently remove ${product.name} from the catalog?`)) {
+                          if(confirm(`Permanently remove ${product.name}?`)) {
                             deleteDocumentNonBlocking(doc(db, "products", product.id));
-                            toast({ title: "Product Removed", description: "The piece has been deleted from your database." });
+                            toast({ title: "Product Removed", description: "The piece has been deleted." });
                           }
                         }}
                       >
