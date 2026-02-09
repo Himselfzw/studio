@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * CORE PHILOSOPHY
+     * This ruleset implements an administrative-control model. Authorization is centralized 
+     * around an "admin" role defined by the presence of a user's UID within the `/admins` collection.
+     * 
+     * DATA STRUCTURE
+     * - /admins/{uid}: Control collection for identifying administrative users.
+     * - /pages/{pageId}: Top-level website pages accessible to the public.
+     * - /pages/{pageId}/contentSections/{id}: Nested content blocks for specific pages.
+     * - /products, /collections, /categories: Merchandise data accessible to the public.
+     * 
+     * KEY SECURITY DECISIONS
+     * - Public Read Access: All website content (pages, products, categories) is publicly 
+     *   readable to ensure the site is visible to non-authenticated visitors.
+     * - Admin-Only Writes: All mutation operations (create, update, delete) across all 
+     *   content collections are strictly restricted to users verified as administrators.
+     * - Relational Integrity: Nested content sections are forced to maintain a link 
+     *   to their parent page ID to prevent data orphaned from the hierarchy.
+     */
+
+    // --- Helper Functions ---
+
+    /**
+     * @description Checks if the request is from an authenticated user.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Determines if the authenticated user has administrative privileges.
+     * Checks for the existence of a document in the /admins collection matching the user's UID.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    /**
+     * @description Combines admin check with a verification that the target document exists.
+     * Used for update and delete operations to prevent acting on non-existent data.
+     */
+    function isExistingAdmin() {
+      return isAdmin() && resource != null;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Administrative UID collection. Existence grants site-wide write access.
+     * @path /admins/{uid}
+     * @allow get: if isSignedIn();
+     * @deny list, create, update, delete: if true; (Managed via Admin SDK or bootstrap)
+     * @principle Restricts access to the privilege-granting collection.
+     */
+    match /admins/{uid} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Website pages. Publicly readable, admin-editable.
+     * @path /pages/{pageId}
+     * @allow get, list: if true; (Public website)
+     * @allow create: if isAdmin();
+     * @deny update, delete: if not an admin or document does not exist.
+     * @principle Public read with admin-only writes.
+     */
+    match /pages/{pageId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+
+      /**
+       * @description Sections of content within a page (text, images, etc.).
+       * @path /pages/{pageId}/contentSections/{contentSectionId}
+       * @allow create: if isAdmin() && request.resource.data.pageId == pageId;
+       * @deny update: if the pageId relationship is being altered.
+       * @principle Enforces relational integrity between sections and their parent pages.
+       */
+      match /contentSections/{contentSectionId} {
+        allow get, list: if true;
+        allow create: if isAdmin() && request.resource.data.pageId == pageId;
+        allow update: if isExistingAdmin() && request.resource.data.pageId == resource.data.pageId;
+        allow delete: if isExistingAdmin();
+      }
+    }
+
+    /**
+     * @description Products available for sale.
+     * @path /products/{productId}
+     * @allow get, list: if true;
+     * @allow create: if isAdmin();
+     * @allow update, delete: if isExistingAdmin();
+     * @principle Ensures only authorized admins can manage merchandise.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Product collections (groups of products).
+     * @path /collections/{collectionId}
+     * @allow get, list: if true;
+     * @allow create: if isAdmin();
+     * @allow update, delete: if isExistingAdmin();
+     * @principle Admin-controlled store organization.
+     */
+    match /collections/{collectionId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Product categories.
+     * @path /categories/{categoryId}
+     * @allow get, list: if true;
+     * @allow create: if isAdmin();
+     * @allow update, delete: if isExistingAdmin();
+     * @principle Admin-controlled store categorization.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+  }
+}

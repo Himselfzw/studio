@@ -1,0 +1,353 @@
+{
+  "entities": {
+    "Page": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Page",
+      "type": "object",
+      "description": "Represents a page on the website with editable content sections.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Page entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the page."
+        },
+        "slug": {
+          "type": "string",
+          "description": "URL-friendly slug for the page."
+        },
+        "contentSectionIds": {
+          "type": "array",
+          "description": "References to ContentSection entities. (Relationship: Page 1:N ContentSection)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the page was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the page was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "slug",
+        "contentSectionIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContentSection": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContentSection",
+      "type": "object",
+      "description": "Represents a section of content on a page, which can contain text, images, etc.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ContentSection entity."
+        },
+        "pageId": {
+          "type": "string",
+          "description": "Reference to Page. (Relationship: Page 1:N ContentSection)"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of content section (e.g., 'text', 'image', 'video')."
+        },
+        "content": {
+          "type": "string",
+          "description": "The actual content of the section (e.g., text, image URL)."
+        },
+        "order": {
+          "type": "number",
+          "description": "The order in which the section appears on the page."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the content section was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the content section was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "pageId",
+        "type",
+        "content",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product available for sale.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the product."
+        },
+        "imageUrls": {
+          "type": "array",
+          "description": "URLs of images associated with the product.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "collectionId": {
+          "type": "string",
+          "description": "Reference to Collection. (Relationship: Collection 1:N Product)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the product was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the product was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "imageUrls",
+        "collectionId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Collection": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Collection",
+      "type": "object",
+      "description": "Represents a collection of products.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Collection entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the collection."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the collection."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image associated with the collection."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the collection was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the collection was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "imageUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a category of products.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the category."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the category."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image associated with the category."
+        },
+        "productIds": {
+          "type": "array",
+          "description": "References to Product entities. (Relationship: Category N:N Product)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the category was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the category was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "productIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/admins/{uid}",
+        "definition": {
+          "entityName": "admin",
+          "schema": {
+            "$ref": "#/backend/entities/admin"
+          },
+          "description": "Collection of administrator UIDs.  Existence of a document with a UID grants admin privileges.",
+          "params": [
+            {
+              "name": "uid",
+              "description": "The Firebase Auth UID of the administrator."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/pages/{pageId}",
+        "definition": {
+          "entityName": "Page",
+          "schema": {
+            "$ref": "#/backend/entities/Page"
+          },
+          "description": "Collection of website pages. Only admins can create, update, or delete pages.",
+          "params": [
+            {
+              "name": "pageId",
+              "description": "Unique identifier for the page."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/pages/{pageId}/contentSections/{contentSectionId}",
+        "definition": {
+          "entityName": "ContentSection",
+          "schema": {
+            "$ref": "#/backend/entities/ContentSection"
+          },
+          "description": "Subcollection of content sections for each page. Only admins can create, update, or delete content sections.",
+          "params": [
+            {
+              "name": "pageId",
+              "description": "Unique identifier for the page."
+            },
+            {
+              "name": "contentSectionId",
+              "description": "Unique identifier for the content section."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Collection of products. Only admins can create, update, or delete products.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "Unique identifier for the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/collections/{collectionId}",
+        "definition": {
+          "entityName": "Collection",
+          "schema": {
+            "$ref": "#/backend/entities/Collection"
+          },
+          "description": "Collection of product collections. Only admins can create, update, or delete collections.",
+          "params": [
+            {
+              "name": "collectionId",
+              "description": "Unique identifier for the collection."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Collection of product categories. Only admins can create, update, or delete categories.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "Unique identifier for the category."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to provide the administrator with complete control over the website's content and merchandise, enabling easy editing, deletion, and addition of content. The structure leverages path-based ownership for administrative data and separates content into distinct collections to simplify security rules and ensure authorization independence.\n\n*   **Authorization Independence:** Administrative access is determined by the presence of the user's UID in the `/admins/{uid}` collection.  All write operations are permitted if the user's UID exists in that location. This eliminates any need for `get()` calls within security rules.\n*   **QAPs:** The structure supports secure `list` operations via structural segregation. The separation of administrative content from potentially user-generated content is crucial. For example, editing pages and products is limited to admins. Collections and Categories are also admin-controlled.\n\nAccess is modeled as follows:\n\n*   `/admins/{uid}`:  Global roles are managed via document existence.\n*   `/pages/{pageId}`: Website pages, editable by admins.\n*   `/pages/{pageId}/contentSections/{contentSectionId}`: Content sections of a page, editable by admins.\n*   `/products/{productId}`: Products for sale, editable by admins.\n*   `/collections/{collectionId}`: Collections of products, editable by admins.\n*   `/categories/{categoryId}`: Categories of products, editable by admins."
+  }
+}
