@@ -71,7 +71,7 @@ export default function LoginPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="y@s0zaGr8"
                   className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
                   required
                 />
@@ -83,7 +83,7 @@ export default function LoginPage() {
 
             <div className="mt-8 pt-8 border-t border-white/5 text-center">
               <p className="text-[9px] text-muted-foreground uppercase tracking-widest leading-relaxed">
-                Contact the studio director if you have forgotten your credentials.
+                Enter your studio credentials to begin an administrative session.
               </p>
             </div>
           </div>
