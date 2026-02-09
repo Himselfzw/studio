@@ -8,7 +8,7 @@ import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Lock, Mail, Key, ShieldCheck, UserPlus, LogIn } from "lucide-react";
+import { Lock, Mail, Key, ShieldCheck, UserPlus, LogIn, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { toast } from "@/hooks/use-toast";
@@ -21,50 +21,52 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
+    // Redirect once authenticated
     if (user && !isUserLoading) {
       router.push("/admin");
     }
   }, [user, isUserLoading, router]);
 
-  const handleAuth = async (e: React.FormEvent) => {
+  const handleAuth = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    if (!email || !password) return;
 
-    try {
-      if (isSignUp) {
-        await createUserWithEmailAndPassword(auth, email, password);
-        toast({
-          title: "Account Created",
-          description: "Your studio administrative account is now active.",
-        });
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-        toast({
-          title: "Session Authenticated",
-          description: "Welcome back to the Yaso management suite.",
-        });
-      }
-    } catch (error: any) {
-      let message = "An authentication error occurred.";
-      if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password" || error.code === "auth/invalid-credential") {
-        message = "The credentials provided do not match our studio records.";
-      } else if (error.code === "auth/email-already-in-use") {
-        message = "This email is already associated with a studio account.";
-      } else if (error.code === "auth/weak-password") {
-        message = "The password provided is not architecturally sound. Please use a stronger one.";
-      }
+    setIsProcessing(true);
 
-      toast({
-        variant: "destructive",
-        title: "Authentication Failed",
-        description: message,
+    const authPromise = isSignUp 
+      ? createUserWithEmailAndPassword(auth, email, password)
+      : signInWithEmailAndPassword(auth, email, password);
+
+    // Non-blocking: We don't 'await' here. 
+    // The redirect is handled by the useEffect watching the 'user' state.
+    authPromise
+      .then(() => {
+        toast({
+          title: isSignUp ? "Account Established" : "Session Verified",
+          description: "Transitioning to studio management suite...",
+        });
+      })
+      .catch((error: any) => {
+        setIsProcessing(false);
+        let message = "The studio was unable to verify your credentials.";
+        
+        if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password" || error.code === "auth/invalid-credential") {
+          message = "Invalid credentials. If this is your first session, please use the 'Create Account' option.";
+        } else if (error.code === "auth/email-already-in-use") {
+          message = "This email is already registered. Please sign in instead.";
+        } else if (error.code === "auth/weak-password") {
+          message = "Password requirements not met. Please use a stronger sequence.";
+        }
+
+        toast({
+          variant: "destructive",
+          title: "Authentication Fault",
+          description: message,
+        });
       });
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   return (
@@ -75,7 +77,11 @@ export default function LoginPage() {
         <div className="w-full max-w-md reveal-on-scroll">
           <div className="text-center mb-12">
             <div className="inline-flex p-3 bg-primary/10 rounded-full mb-6 border border-primary/20">
-              <Lock className="w-6 h-6 text-primary" />
+              {isProcessing ? (
+                <Loader2 className="w-6 h-6 text-primary animate-spin" />
+              ) : (
+                <Lock className="w-6 h-6 text-primary" />
+              )}
             </div>
             <h1 className="font-headline text-4xl uppercase tracking-tighter mb-2">Management Portal</h1>
             <p className="text-muted-foreground text-[10px] uppercase tracking-[0.4em] font-headline">
@@ -117,10 +123,17 @@ export default function LoginPage() {
               <div className="space-y-4 pt-4">
                 <Button 
                   type="submit" 
-                  disabled={isLoading}
+                  disabled={isProcessing}
                   className="w-full bg-white text-black hover:bg-primary hover:text-white h-14 rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all duration-500"
                 >
-                  {isLoading ? "Authenticating..." : isSignUp ? "Create Studio Account" : "Authenticate Session"}
+                  {isProcessing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Authenticating...
+                    </>
+                  ) : (
+                    isSignUp ? "Establish Studio Account" : "Authenticate Session"
+                  )}
                 </Button>
 
                 <Button 
@@ -130,9 +143,9 @@ export default function LoginPage() {
                   className="w-full text-[9px] uppercase tracking-widest text-muted-foreground hover:text-white"
                 >
                   {isSignUp ? (
-                    <><LogIn className="w-3 h-3 mr-2" /> Back to Sign In</>
+                    <><LogIn className="w-3 h-3 mr-2" /> Return to Sign In</>
                   ) : (
-                    <><UserPlus className="w-3 h-3 mr-2" /> First time? Create Studio Account</>
+                    <><UserPlus className="w-3 h-3 mr-2" /> First time? Create Account</>
                   )}
                 </Button>
               </div>
@@ -141,8 +154,8 @@ export default function LoginPage() {
             <div className="mt-8 pt-8 border-t border-white/5 text-center">
               <p className="text-[9px] text-muted-foreground uppercase tracking-widest leading-relaxed">
                 {isSignUp 
-                  ? "Establish your administrative access to the Yaso digital boutique." 
-                  : "Enter your studio credentials to begin an administrative session."}
+                  ? "Register your studio credentials to begin management." 
+                  : "Enter your authorized credentials to unlock administrative access."}
               </p>
             </div>
           </div>
