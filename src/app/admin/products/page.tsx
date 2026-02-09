@@ -10,13 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, Plus, ImageIcon, Link as LinkIcon, Package, Lock, Unlock } from "lucide-react";
+import { Trash2, Plus, ImageIcon, Link as LinkIcon, Package, Lock, Unlock, Upload } from "lucide-react";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
-
-const CATEGORIES = ["Rings", "Necklaces", "Earrings", "Bracelets"];
 
 export default function ProductsAdmin() {
   const db = useFirestore();
@@ -25,6 +23,9 @@ export default function ProductsAdmin() {
   
   const productsRef = useMemoFirebase(() => collection(db, "products"), [db]);
   const { data: products } = useCollection(productsRef);
+
+  // Derive unique existing categories for the dropdown
+  const existingCategories = Array.from(new Set(products?.map(p => p.category) || ["Rings", "Necklaces", "Earrings", "Bracelets"]));
 
   const [newProduct, setNewProduct] = useState({
     name: "",
@@ -35,13 +36,37 @@ export default function ProductsAdmin() {
     imageId: "product-ring-1"
   });
 
+  const [customCategory, setCustomCategory] = useState("");
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, isNew: boolean, id?: string) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        if (isNew) {
+          setNewProduct({ ...newProduct, imageUrl: base64String, imageId: "" });
+        } else if (id) {
+          setDocumentNonBlocking(doc(db, "products", id), { imageUrl: base64String, imageId: "" }, { merge: true });
+        }
+        toast({ title: "Image Prepared", description: "The visual has been processed for upload." });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleAddProduct = () => {
     if (!user) {
       toast({ variant: "destructive", title: "Authentication Required", description: "Please start an admin session to save." });
       return;
     }
-    if (!newProduct.name) return;
-    addDocumentNonBlocking(productsRef, newProduct);
+    const categoryToSave = customCategory || newProduct.category;
+    if (!newProduct.name || !categoryToSave) {
+      toast({ variant: "destructive", title: "Missing Data", description: "Please provide at least a name and category." });
+      return;
+    }
+
+    addDocumentNonBlocking(productsRef, { ...newProduct, category: categoryToSave });
     toast({ title: "Product Added", description: `${newProduct.name} is now in the catalog.` });
     setNewProduct({
       name: "",
@@ -51,6 +76,7 @@ export default function ProductsAdmin() {
       imageUrl: "",
       imageId: "product-ring-1"
     });
+    setCustomCategory("");
   };
 
   const handleLogin = () => {
@@ -88,7 +114,6 @@ export default function ProductsAdmin() {
           </div>
         </header>
 
-        {/* Add New Product */}
         <Card className="bg-card border-white/10">
           <CardContent className="p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="md:col-span-2 space-y-2">
@@ -110,20 +135,42 @@ export default function ProductsAdmin() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Category</label>
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Category Selection</label>
               <Select value={newProduct.category} onValueChange={(v) => setNewProduct({...newProduct, category: v})}>
                 <SelectTrigger className="bg-transparent border-white/10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  {existingCategories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="md:col-span-2 space-y-2">
+              <label className="text-[10px] uppercase tracking-widest text-primary font-bold">Or Add New Category</label>
+              <Input 
+                value={customCategory} 
+                onChange={(e) => setCustomCategory(e.target.value)}
+                placeholder="e.g. Heirloom, Anniversary"
+                className="bg-primary/5 border-primary/20"
+              />
+            </div>
+
+            <div className="md:col-span-2 space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                <LinkIcon className="w-3 h-3" /> Image URL (Direct Link)
+                <Upload className="w-3 h-3" /> Upload From Device
+              </label>
+              <Input 
+                type="file" 
+                accept="image/*"
+                onChange={(e) => handleFileUpload(e, true)}
+                className="bg-transparent border-white/10 cursor-pointer pt-2"
+              />
+            </div>
+
+            <div className="md:col-span-2 space-y-2">
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                <LinkIcon className="w-3 h-3" /> Or Direct Image URL
               </label>
               <Input 
                 value={newProduct.imageUrl} 
@@ -135,14 +182,14 @@ export default function ProductsAdmin() {
 
             <div className="md:col-span-2 space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                <ImageIcon className="w-3 h-3" /> Or Select From Library
+                <ImageIcon className="w-3 h-3" /> Or Studio Library
               </label>
               <Select 
                 value={newProduct.imageId} 
                 onValueChange={(v) => setNewProduct({...newProduct, imageId: v, imageUrl: ""})}
               >
                 <SelectTrigger className="bg-transparent border-white/10">
-                  <SelectValue placeholder="Choose a studio placeholder" />
+                  <SelectValue placeholder="Choose a placeholder" />
                 </SelectTrigger>
                 <SelectContent>
                   {PlaceHolderImages.filter(img => img.id.startsWith('product-')).map(img => (
@@ -166,21 +213,27 @@ export default function ProductsAdmin() {
           </CardContent>
         </Card>
 
-        {/* Existing Products List */}
         <div className="grid grid-cols-1 gap-4">
           {products?.map((product) => (
             <Card key={product.id} className="bg-card border-white/10 overflow-hidden">
               <CardContent className="p-0 flex flex-col md:flex-row">
-                <div className="w-full md:w-32 aspect-square bg-muted relative overflow-hidden group">
+                <div className="w-full md:w-40 aspect-square bg-muted relative overflow-hidden group">
                   {(product.imageUrl || product.imageId) ? (
                     <img 
                       src={product.imageUrl || PlaceHolderImages.find(i => i.id === product.imageId)?.imageUrl} 
-                      className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110" 
+                      className="object-cover w-full h-full" 
                       alt={product.name}
                     />
                   ) : (
                     <Package className="w-8 h-8 absolute inset-0 m-auto text-white/10" />
                   )}
+                  <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-4">
+                    <label className="cursor-pointer bg-white text-black p-2 rounded-full mb-2">
+                      <Upload className="w-4 h-4" />
+                      <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, false, product.id)} />
+                    </label>
+                    <span className="text-[8px] uppercase tracking-widest">Update Photo</span>
+                  </div>
                 </div>
                 <div className="flex-1 p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                   <div className="md:col-span-4">
@@ -205,20 +258,14 @@ export default function ProductsAdmin() {
                     />
                   </div>
                   <div className="md:col-span-3">
-                    <Select 
+                    <Input 
                       value={product.category} 
-                      onValueChange={(v) => {
+                      onChange={(e) => {
                         if (!user) return;
-                        setDocumentNonBlocking(doc(db, "products", product.id), { category: v }, { merge: true });
+                        setDocumentNonBlocking(doc(db, "products", product.id), { category: e.target.value }, { merge: true });
                       }}
-                    >
-                      <SelectTrigger className="bg-transparent border-white/5">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
+                      className="bg-transparent border-white/5 uppercase text-[10px] tracking-widest text-primary"
+                    />
                   </div>
                   <div className="md:col-span-3 flex justify-end gap-2">
                     <Button 

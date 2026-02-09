@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, Plus, Save, Lock, Unlock } from "lucide-react";
+import { Trash2, Plus, Save, Lock, Unlock, Upload } from "lucide-react";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
@@ -45,6 +45,23 @@ export default function AboutAdmin() {
     }
   }, [aboutData]);
 
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, type: 'hero' | 'member', memberId?: string) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        if (type === 'hero') {
+          setForm({ ...form, imageUrl: base64String });
+        } else if (memberId) {
+          handleUpdateMember(memberId, 'imageUrl', base64String);
+        }
+        toast({ title: "Image Uploaded", description: "The visual has been updated via local selection." });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSaveAbout = () => {
     if (!user) {
       toast({ variant: "destructive", title: "Authentication Required", description: "Please start an admin session to save changes." });
@@ -71,9 +88,9 @@ export default function AboutAdmin() {
 
   const handleDeleteMember = (id: string) => {
     if (!user) return;
-    if (confirm("Permanently remove this team member from the studio collective?")) {
+    if (confirm("Permanently remove this team member?")) {
       deleteDocumentNonBlocking(doc(db, "aboutPages", "main", "teamMembers", id));
-      toast({ title: "Member Removed", description: "The profile has been deleted from the registry." });
+      toast({ title: "Member Removed", description: "The profile has been deleted." });
     }
   };
 
@@ -86,7 +103,6 @@ export default function AboutAdmin() {
     initiateAnonymousSignIn(auth);
   };
 
-  // Sort by createdAt without mutating the original snapshot array
   const sortedMembers = teamMembers ? [...teamMembers].sort((a, b) => 
     (a.createdAt || "").localeCompare(b.createdAt || "")
   ) : [];
@@ -140,12 +156,23 @@ export default function AboutAdmin() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Hero Image (Landscape URL)</label>
-                <Input 
-                  value={form.imageUrl} 
-                  onChange={(e) => setForm({...form, imageUrl: e.target.value})}
-                  className="bg-transparent border-white/10"
-                />
+                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Hero Image</label>
+                <div className="flex gap-4">
+                   <div className="flex-1">
+                      <Input 
+                        placeholder="Image URL"
+                        value={form.imageUrl} 
+                        onChange={(e) => setForm({...form, imageUrl: e.target.value})}
+                        className="bg-transparent border-white/10 mb-2"
+                      />
+                   </div>
+                   <div className="relative">
+                      <Button variant="outline" className="h-10 border-white/10">
+                        <Upload className="w-4 h-4 mr-2" /> Select From Device
+                        <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleFileUpload(e, 'hero')} />
+                      </Button>
+                   </div>
+                </div>
               </div>
               <div className="space-y-2">
                 <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Story Narrative</label>
@@ -170,7 +197,7 @@ export default function AboutAdmin() {
             <div className="flex justify-between items-center mb-8">
               <div>
                 <h2 className="font-headline text-2xl uppercase tracking-tight">The Collective</h2>
-                <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">Manage team profiles and bios.</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-widest mt-1">Manage team profiles.</p>
               </div>
               <Button onClick={handleAddMember} variant="outline" className="border-white/10 uppercase text-[10px] tracking-widest h-10 px-6">
                 <Plus className="w-4 h-4 mr-2" /> Add Member
@@ -184,12 +211,16 @@ export default function AboutAdmin() {
                     <div className="flex flex-col md:flex-row gap-8">
                       <div className="w-full md:w-48 aspect-[3/4] bg-muted relative overflow-hidden group">
                         <img src={member.imageUrl || "https://picsum.photos/seed/member/400/600"} className="object-cover w-full h-full" alt={member.name} />
-                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                           <Button variant="secondary" size="sm" className="mb-2 relative">
+                              <Upload className="w-3 h-3 mr-2" /> Device Photo
+                              <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleFileUpload(e, 'member', member.id)} />
+                           </Button>
                            <Input 
-                            placeholder="Image URL"
+                            placeholder="Or URL"
                             value={member.imageUrl || ""}
                             onChange={(e) => handleUpdateMember(member.id, 'imageUrl', e.target.value)}
-                            className="w-3/4 bg-black/80 border-white/20 text-[10px]"
+                            className="w-3/4 bg-black/80 border-white/20 text-[10px] h-8"
                            />
                         </div>
                       </div>
@@ -235,11 +266,6 @@ export default function AboutAdmin() {
                   </CardContent>
                 </Card>
               ))}
-              {(!teamMembers || teamMembers.length === 0) && (
-                <div className="py-20 text-center border border-dashed border-white/10">
-                  <p className="text-muted-foreground font-body italic">No team members added. Start your collective.</p>
-                </div>
-              )}
             </div>
           </div>
         </section>

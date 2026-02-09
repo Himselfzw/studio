@@ -4,75 +4,46 @@
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
 import Link from "next/link";
 import Image from "next/image";
-import { Circle, Gem, Droplets, Link as LinkIcon, ArrowRight } from "lucide-react";
+import { Circle, Gem, Droplets, Link as LinkIcon, ArrowRight, Package } from "lucide-react";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
-const mainCollections = [
-  {
-    id: "rings",
-    name: "RINGS",
-    icon: Circle,
-    description: "Architectural bands and solitaire signatures.",
-    imageId: "cat-rings",
-    subcategories: [
-      "Engagement Rings",
-      "Wedding Bands",
-      "Statement Rings",
-      "Signet Rings",
-      "Stackable Rings"
-    ]
-  },
-  {
-    id: "necklaces",
-    name: "NECKLACES",
-    icon: Gem,
-    description: "Sculptural pendants and refined chains.",
-    imageId: "cat-necklaces",
-    subcategories: [
-      "Pendants",
-      "Chains",
-      "Chokers",
-      "Lariats",
-      "Statement Necklaces",
-      "Pearl Strands"
-    ]
-  },
-  {
-    id: "earrings",
-    name: "EARRINGS",
-    icon: Droplets,
-    description: "Minimalist studs and dimensional drops.",
-    imageId: "cat-earrings",
-    subcategories: [
-      "Studs",
-      "Hoops",
-      "Drop & Dangle",
-      "Huggies",
-      "Threader Earrings",
-      "Ear Cuffs & Climbers"
-    ]
-  },
-  {
-    id: "bracelets",
-    name: "BRACELETS",
-    icon: LinkIcon,
-    description: "Fluid links and structural cuffs.",
-    imageId: "cat-bracelets",
-    subcategories: [
-      "Bangles",
-      "Cuffs",
-      "Chain Bracelets",
-      "Tennis Bracelets",
-      "Charm Bracelets",
-      "Beaded Bracelets"
-    ]
-  }
-];
+// Default icons mapping for dynamic categories
+const ICON_MAP: Record<string, any> = {
+  "Rings": Circle,
+  "Necklaces": Gem,
+  "Earrings": Droplets,
+  "Bracelets": LinkIcon,
+  "Default": Package
+};
 
 export default function CollectionsPage() {
   useScrollReveal();
+  const db = useFirestore();
+
+  // Fetch all products to derive categories dynamically
+  const productsRef = useMemoFirebase(() => collection(db, "products"), [db]);
+  const { data: products } = useCollection(productsRef);
+
+  // Group products by category
+  const categoriesMap = products?.reduce((acc, product) => {
+    const cat = product.category || "Uncategorized";
+    if (!acc[cat]) {
+      acc[cat] = {
+        name: cat.toUpperCase(),
+        id: cat.toLowerCase(),
+        items: [],
+        firstImage: product.imageUrl || PlaceHolderImages.find(i => i.id === product.imageId)?.imageUrl
+      };
+    }
+    acc[cat].items.push(product);
+    return acc;
+  }, {} as Record<string, any>) || {};
+
+  const collections = Object.values(categoriesMap);
 
   return (
     <main className="min-h-screen bg-black text-foreground">
@@ -89,65 +60,59 @@ export default function CollectionsPage() {
       </section>
 
       <section className="pb-32 px-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-32">
-          {mainCollections.map((collection) => {
-            const Icon = collection.icon;
-            const img = PlaceHolderImages.find(i => i.id === collection.imageId);
+        {collections.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-32">
+            {collections.map((collection: any) => {
+              const Icon = ICON_MAP[collection.name.charAt(0) + collection.name.slice(1).toLowerCase()] || ICON_MAP.Default;
+              const displayImg = collection.firstImage || "https://picsum.photos/seed/cat/800/1000";
 
-            return (
-              <div key={collection.id} className="reveal-on-scroll group flex flex-col">
-                <div className="relative aspect-[3/4] w-full max-w-md mx-auto mb-12 overflow-hidden bg-[#0a0a0a] border border-white/5 p-4">
-                  <div className="relative w-full h-full overflow-hidden">
-                    {img && (
+              return (
+                <div key={collection.id} className="reveal-on-scroll group flex flex-col">
+                  <div className="relative aspect-[3/4] w-full max-w-md mx-auto mb-12 overflow-hidden bg-[#0a0a0a] border border-white/5 p-4">
+                    <div className="relative w-full h-full overflow-hidden">
                       <Image 
-                        src={img.imageUrl} 
+                        src={displayImg} 
                         alt={collection.name} 
                         fill 
                         className="object-cover opacity-40 grayscale group-hover:grayscale-0 group-hover:scale-105 group-hover:opacity-60 transition-all duration-[2s] ease-out"
-                        data-ai-hint={img.imageHint}
                       />
-                    )}
-                  </div>
-                  <div className="absolute top-8 right-8 text-white/10 group-hover:text-primary/20 transition-colors duration-700">
-                    <Icon className="w-12 h-12 stroke-[0.5px]" />
-                  </div>
-                </div>
-
-                <div className="flex flex-col items-center text-center">
-                  <div className="mb-8">
-                    <h2 className="font-headline text-3xl md:text-4xl uppercase tracking-tighter mb-2 group-hover:text-primary transition-colors duration-500">
-                      {collection.name}
-                    </h2>
-                    <p className="font-body text-xs text-muted-foreground uppercase tracking-[0.2em]">
-                      {collection.description}
-                    </p>
+                    </div>
+                    <div className="absolute top-8 right-8 text-white/10 group-hover:text-primary/20 transition-colors duration-700">
+                      <Icon className="w-12 h-12 stroke-[0.5px]" />
+                    </div>
                   </div>
 
-                  <div className="w-full max-w-xs space-y-1">
-                    {collection.subcategories.slice(0, 3).map((sub) => (
+                  <div className="flex flex-col items-center text-center">
+                    <div className="mb-8">
+                      <h2 className="font-headline text-3xl md:text-4xl uppercase tracking-tighter mb-2 group-hover:text-primary transition-colors duration-500">
+                        {collection.name}
+                      </h2>
+                      <p className="font-body text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                        {collection.items.length} ARCHITECTURAL PIECES
+                      </p>
+                    </div>
+
+                    <div className="w-full max-w-xs space-y-1">
                       <Link 
-                        key={sub} 
                         href={`/collections/${collection.id}`}
-                        className="flex justify-between items-center py-3 border-b border-white/5 hover:border-primary/30 transition-colors group/link"
+                        className="flex justify-between items-center py-4 border-b border-white/5 hover:border-primary/30 transition-colors group/link"
                       >
                         <span className="font-headline text-[10px] uppercase tracking-widest text-muted-foreground group-hover/link:text-foreground transition-colors">
-                          {sub}
+                          View Full Series
                         </span>
                         <ArrowRight className="w-3 h-3 text-white/10 group-hover/link:text-primary transition-colors" />
                       </Link>
-                    ))}
-                    <Link 
-                      href={`/collections/${collection.id}`}
-                      className="inline-block mt-8 font-headline text-[9px] uppercase tracking-[0.4em] text-primary hover:text-white transition-colors border-b border-primary/20 pb-1"
-                    >
-                      View Full Series
-                    </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="py-40 text-center border border-dashed border-white/10">
+            <p className="text-muted-foreground font-body italic">The catalog is currently being indexed. Visit the admin panel to populate the series.</p>
+          </div>
+        )}
       </section>
 
       <section className="py-40 px-8 bg-[#030303] border-t border-white/5">
