@@ -61,44 +61,44 @@ export default function CollectionsPage() {
 
       <section className="pb-32 px-8 max-w-7xl mx-auto">
         {collections.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-32">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-24 gap-y-32">
             {collections.map((collection: any) => {
               const Icon = ICON_MAP[collection.name] || ICON_MAP.Default;
-              const displayImg = collection.firstImage || "https://picsum.photos/seed/cat/800/1000";
+              const displayImg = collection.firstImage || "https://picsum.photos/seed/cat/600/600";
 
               return (
-                <div key={collection.id} className="reveal-on-scroll group flex flex-col">
-                  <div className="relative aspect-[3/4] w-full max-w-md mx-auto mb-12 overflow-hidden bg-[#0a0a0a] border border-white/5 p-4">
+                <div key={collection.id} className="reveal-on-scroll group flex flex-col items-center">
+                  <div className="relative aspect-square w-full max-w-xs mb-12 overflow-hidden bg-[#0a0a0a] border border-white/5 p-6">
                     <div className="relative w-full h-full overflow-hidden">
                       <Image 
                         src={displayImg} 
                         alt={collection.name} 
                         fill 
-                        className="object-cover opacity-40 grayscale group-hover:grayscale-0 group-hover:scale-105 group-hover:opacity-60 transition-all duration-[2s] ease-out"
+                        className="object-cover opacity-30 grayscale group-hover:grayscale-0 group-hover:scale-110 group-hover:opacity-50 transition-all duration-[2s] ease-out"
                       />
                     </div>
-                    <div className="absolute top-8 right-8 text-white/10 group-hover:text-primary/20 transition-colors duration-700">
-                      <Icon className="w-12 h-12 stroke-[0.5px]" />
+                    <div className="absolute top-6 right-6 text-white/5 group-hover:text-primary/20 transition-colors duration-700">
+                      <Icon className="w-10 h-10 stroke-[0.5px]" />
                     </div>
                   </div>
 
                   <div className="flex flex-col items-center text-center">
-                    <div className="mb-8">
-                      <h2 className="font-headline text-3xl md:text-4xl uppercase tracking-tighter mb-2 group-hover:text-primary transition-colors duration-500">
+                    <div className="mb-6">
+                      <h2 className="font-headline text-2xl md:text-3xl uppercase tracking-tight mb-2 group-hover:text-primary transition-colors duration-500">
                         {collection.name}
                       </h2>
-                      <p className="font-body text-xs text-muted-foreground uppercase tracking-[0.2em]">
-                        {collection.items.length} ARCHITECTURAL PIECES
+                      <p className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.3em]">
+                        {collection.items.length} PIECES
                       </p>
                     </div>
 
-                    <div className="w-full max-w-xs space-y-1">
+                    <div className="w-full max-w-[200px]">
                       <Link 
                         href={`/collections/${collection.id}`}
-                        className="flex justify-between items-center py-4 border-b border-white/5 hover:border-primary/30 transition-colors group/link"
+                        className="flex justify-between items-center py-3 border-b border-white/5 hover:border-primary/30 transition-colors group/link"
                       >
-                        <span className="font-headline text-[10px] uppercase tracking-widest text-muted-foreground group-hover/link:text-foreground transition-colors">
-                          View Full Series
+                        <span className="font-headline text-[9px] uppercase tracking-widest text-muted-foreground group-hover/link:text-foreground transition-colors">
+                          Enter Gallery
                         </span>
                         <ArrowRight className="w-3 h-3 text-white/10 group-hover/link:text-primary transition-colors" />
                       </Link>
@@ -110,7 +110,7 @@ export default function CollectionsPage() {
           </div>
         ) : (
           <div className="py-40 text-center border border-dashed border-white/10">
-            <p className="text-muted-foreground font-body italic">The catalog is currently being indexed. Visit the admin panel to populate the series.</p>
+            <p className="text-muted-foreground font-body italic text-sm">The catalog is currently being indexed.</p>
           </div>
         )}
       </section>
@@ -120,7 +120,7 @@ export default function CollectionsPage() {
           <h2 className="font-headline text-3xl md:text-5xl uppercase tracking-tighter mb-12 leading-tight">
             Infinite <span className="italic text-muted-foreground font-light">Possibilities</span>
           </h2>
-          <p className="font-body text-muted-foreground mb-16 max-w-lg mx-auto leading-relaxed">
+          <p className="font-body text-muted-foreground mb-16 max-w-lg mx-auto leading-relaxed text-sm">
             For visions that transcend our curated collections, our master artisans are available for private bespoke commissions.
           </p>
           <Link 

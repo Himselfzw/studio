@@ -12,8 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShoppingBag, ChevronRight, ShieldCheck, Truck } from "lucide-react";
 import Link from "next/link";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export default function ProductDetailPage() {
+  useScrollReveal();
   const { id } = useParams();
   const db = useFirestore();
   const productRef = useMemoFirebase(() => doc(db, "products", id as string), [db, id]);
@@ -48,70 +50,74 @@ export default function ProductDetailPage() {
   }
 
   const libImage = PlaceHolderImages.find(i => i.id === product.imageId);
-  const displayImageUrl = product.imageUrl || libImage?.imageUrl || "https://picsum.photos/seed/product/800/1000";
+  const displayImageUrl = product.imageUrl || libImage?.imageUrl || "https://picsum.photos/seed/product/600/600";
 
   return (
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
       
       <div className="pt-32 pb-24 px-8 max-w-7xl mx-auto">
-        <nav className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted-foreground mb-12">
+        <nav className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-muted-foreground mb-16 reveal-on-scroll">
           <Link href="/collections" className="hover:text-primary transition-colors">Catalog</Link>
           <ChevronRight className="w-3 h-3" />
-          <Link href={`/collections/${product.category?.toLowerCase()}`} className="hover:text-white transition-colors">{product.category}</Link>
+          <Link href={`/collections/${encodeURIComponent(product.category)}`} className="hover:text-white transition-colors">{product.category}</Link>
           <ChevronRight className="w-3 h-3" />
           <span className="text-white">{product.name}</span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="aspect-[4/5] relative bg-card border border-white/5 overflow-hidden">
-              <Image 
-                src={displayImageUrl} 
-                alt={product.name} 
-                fill 
-                className="object-cover"
-                priority
-              />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-center">
+          <div className="lg:col-span-6 space-y-6 reveal-on-scroll">
+            <div className="aspect-square relative bg-[#0a0a0a] border border-white/5 overflow-hidden p-12">
+              <div className="relative w-full h-full">
+                <Image 
+                  src={displayImageUrl} 
+                  alt={product.name} 
+                  fill 
+                  className="object-cover opacity-90"
+                  priority
+                />
+              </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5 space-y-12 lg:sticky lg:top-32">
-            <div>
-              <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-4 block">{product.category}</span>
-              <h1 className="font-headline text-4xl md:text-5xl uppercase tracking-tighter mb-4 leading-none">{product.name}</h1>
-              <p className="font-body text-2xl text-white/90">${product.price?.toLocaleString()}</p>
+          <div className="lg:col-span-6 space-y-12 reveal-on-scroll">
+            <div className="space-y-4">
+              <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] block">{product.category}</span>
+              <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter leading-none">{product.name}</h1>
+              <p className="font-body text-2xl text-white/60 tracking-tight">${product.price?.toLocaleString()}</p>
             </div>
 
-            <div className="space-y-6">
-              <p className="font-body text-muted-foreground leading-relaxed">
+            <div className="space-y-8">
+              <p className="font-body text-sm text-muted-foreground leading-relaxed max-w-md">
                 {product.description || "A masterfully crafted piece from our signature series, blending architectural precision with the timeless brilliance of hand-selected materials."}
               </p>
               
-              <div className="flex flex-col gap-4 pt-6">
-                <Button className="h-14 bg-white text-black hover:bg-primary hover:text-white rounded-none font-headline text-xs uppercase tracking-[0.3em] transition-all">
+              <div className="flex flex-col sm:flex-row gap-4 pt-6">
+                <Button className="h-14 flex-1 bg-white text-black hover:bg-primary hover:text-white rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all">
                   <ShoppingBag className="w-4 h-4 mr-2" /> Add to Collection
                 </Button>
-                <Button variant="outline" className="h-14 border-white/10 text-white rounded-none font-headline text-xs uppercase tracking-[0.3em] hover:bg-white/5">
-                  Bespoke Adjustment
-                </Button>
+                <Link href="/contact" className="flex-1">
+                  <Button variant="outline" className="w-full h-14 border-white/10 text-white rounded-none font-headline text-[10px] uppercase tracking-[0.4em] hover:bg-white/5">
+                    Private Inquiry
+                  </Button>
+                </Link>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-8 pt-12 border-t border-white/5">
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <div className="flex items-center gap-2 text-primary">
-                  <Truck className="w-4 h-4" />
-                  <span className="font-headline text-[10px] uppercase tracking-widest">Global Shipping</span>
+                  <Truck className="w-3 h-3" />
+                  <span className="font-headline text-[9px] uppercase tracking-widest">Global Shipping</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">Secure, insured delivery worldwide within 7-14 business days.</p>
+                <p className="text-[9px] text-muted-foreground leading-relaxed">Secure, insured delivery worldwide.</p>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <div className="flex items-center gap-2 text-primary">
-                  <ShieldCheck className="w-4 h-4" />
-                  <span className="font-headline text-[10px] uppercase tracking-widest">Lifetime Warranty</span>
+                  <ShieldCheck className="w-3 h-3" />
+                  <span className="font-headline text-[9px] uppercase tracking-widest">Studio Warranty</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">Complimentary professional cleaning and stone inspection for life.</p>
+                <p className="text-[9px] text-muted-foreground leading-relaxed">Lifetime care and inspection.</p>
               </div>
             </div>
           </div>
