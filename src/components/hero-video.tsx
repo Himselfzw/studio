@@ -11,8 +11,12 @@ export function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero-video-alt');
 
+  // Placeholder video URL - set to null to avoid empty src console errors.
+  // In a production app, this would be a link to a high-end luxury brand video asset.
+  const videoUrl = null;
+
   const togglePlay = () => {
-    if (videoRef.current) {
+    if (videoRef.current && videoUrl) {
       if (isPlaying) {
         videoRef.current.pause();
       } else {
@@ -26,25 +30,28 @@ export function HeroVideo() {
     <section className="relative h-screen w-full overflow-hidden bg-black">
       {/* Editorial Video / Image Fallback */}
       <div className="absolute inset-0 z-0">
-        <video
-          ref={videoRef}
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="h-full w-full object-cover opacity-60"
-        >
-          {/* In a real app, this would be a high-end luxury video file */}
-          <source src="" type="video/mp4" />
-        </video>
-        {!videoRef.current?.src && heroImage && (
-          <Image
-            src={heroImage.imageUrl}
-            alt={heroImage.description}
-            fill
-            className="object-cover opacity-50"
-            data-ai-hint={heroImage.imageHint}
-          />
+        {videoUrl ? (
+          <video
+            ref={videoRef}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="h-full w-full object-cover opacity-60"
+          >
+            <source src={videoUrl} type="video/mp4" />
+          </video>
+        ) : (
+          heroImage && (
+            <Image
+              src={heroImage.imageUrl}
+              alt={heroImage.description}
+              fill
+              className="object-cover opacity-50"
+              data-ai-hint={heroImage.imageHint}
+              priority
+            />
+          )
         )}
       </div>
 
@@ -63,17 +70,19 @@ export function HeroVideo() {
         </div>
       </div>
 
-      {/* Video Control */}
-      <button 
-        onClick={togglePlay}
-        className="absolute bottom-12 right-12 z-20 p-4 border border-white/20 rounded-full hover:bg-white/10 transition-colors group"
-      >
-        {isPlaying ? (
-          <Pause className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
-        ) : (
-          <Play className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
-        )}
-      </button>
+      {/* Video Control - Only shown if a video source exists */}
+      {videoUrl && (
+        <button 
+          onClick={togglePlay}
+          className="absolute bottom-12 right-12 z-20 p-4 border border-white/20 rounded-full hover:bg-white/10 transition-colors group"
+        >
+          {isPlaying ? (
+            <Pause className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
+          ) : (
+            <Play className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
+          )}
+        </button>
+      )}
 
       {/* Scroll Indicator */}
       <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4">
