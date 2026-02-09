@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Save, Globe, Instagram, Linkedin, Facebook, Pointer as Pinterest } from "lucide-react";
+import { Save, Globe, Instagram, Linkedin, Facebook, Pointer as Pinterest, Mail, Phone, MapPin, Clock } from "lucide-react";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 export default function SettingsAdmin() {
@@ -22,7 +22,11 @@ export default function SettingsAdmin() {
     instagram: "",
     pinterest: "",
     linkedin: "",
-    facebook: ""
+    facebook: "",
+    studioEmail: "",
+    studioPhone: "",
+    studioAddress: "",
+    studioHours: ""
   });
 
   useEffect(() => {
@@ -32,7 +36,11 @@ export default function SettingsAdmin() {
         instagram: config.instagram || "",
         pinterest: config.pinterest || "",
         linkedin: config.linkedin || "",
-        facebook: config.facebook || ""
+        facebook: config.facebook || "",
+        studioEmail: config.studioEmail || "",
+        studioPhone: config.studioPhone || "",
+        studioAddress: config.studioAddress || "",
+        studioHours: config.studioHours || ""
       });
     }
   }, [config]);
@@ -56,6 +64,7 @@ export default function SettingsAdmin() {
         </header>
 
         <section className="space-y-8">
+          {/* Brand & Footer */}
           <Card className="bg-card border-white/10">
             <CardHeader>
               <CardTitle className="text-sm uppercase tracking-[0.3em] flex items-center gap-2">
@@ -75,6 +84,62 @@ export default function SettingsAdmin() {
             </CardContent>
           </Card>
 
+          {/* Contact Details */}
+          <Card className="bg-card border-white/10">
+            <CardHeader>
+              <CardTitle className="text-sm uppercase tracking-[0.3em] flex items-center gap-2">
+                <Mail className="w-4 h-4 text-primary" /> Contact Information
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                  <Mail className="w-3 h-3" /> Public Email
+                </label>
+                <Input 
+                  value={form.studioEmail} 
+                  onChange={(e) => setForm({...form, studioEmail: e.target.value})}
+                  placeholder="studio@yaso.com"
+                  className="bg-transparent border-white/10"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                  <Phone className="w-3 h-3" /> Studio Phone
+                </label>
+                <Input 
+                  value={form.studioPhone} 
+                  onChange={(e) => setForm({...form, studioPhone: e.target.value})}
+                  placeholder="+44 20 1234 5678"
+                  className="bg-transparent border-white/10"
+                />
+              </div>
+              <div className="md:col-span-2 space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                  <MapPin className="w-3 h-3" /> Studio Address
+                </label>
+                <Input 
+                  value={form.studioAddress} 
+                  onChange={(e) => setForm({...form, studioAddress: e.target.value})}
+                  placeholder="123 Architectural Lane, London, UK"
+                  className="bg-transparent border-white/10"
+                />
+              </div>
+              <div className="md:col-span-2 space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                  <Clock className="w-3 h-3" /> Opening Hours
+                </label>
+                <Input 
+                  value={form.studioHours} 
+                  onChange={(e) => setForm({...form, studioHours: e.target.value})}
+                  placeholder="Mon-Fri: 10am - 6pm, Sat: By Appointment"
+                  className="bg-transparent border-white/10"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Social Links */}
           <Card className="bg-card border-white/10">
             <CardHeader>
               <CardTitle className="text-sm uppercase tracking-[0.3em]">Social Media Profiles</CardTitle>
