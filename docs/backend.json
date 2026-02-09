@@ -1,137 +1,92 @@
 {
   "entities": {
     "AboutPage": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "AboutPage",
       "type": "object",
-      "description": "Represents the About Page content and structure for the Jewellery Designs and Accessories application.",
+      "description": "Represents the About Page content.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the About Page entity."
-        },
-        "title": {
-          "type": "string",
-          "description": "The title of the About Page."
-        },
-        "content": {
-          "type": "string",
-          "description": "The main textual content of the About Page. Supports rich text formatting."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL to an image associated with the About Page, to provide visual context.",
-          "format": "uri"
-        },
-        "videoUrl": {
-          "type": "string",
-          "description": "URL to a video to accompany the About Page content. Enables a richer, more engaging introduction.",
-          "format": "uri"
-        },
-        "missionStatement": {
-          "type": "string",
-          "description": "The mission statement of the Jewellery Designs and Accessories brand."
-        },
-        "teamMemberIds": {
-          "type": "array",
-          "description": "References to TeamMember entities. (Relationship: AboutPage 1:N TeamMember)",
-          "items": {
-            "type": "string"
-          }
-        }
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "missionStatement": { "type": "string" }
       },
-      "required": [
-        "id",
-        "title",
-        "content"
-      ]
+      "required": ["id", "title", "content"]
     },
     "TeamMember": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "TeamMember",
       "type": "object",
-      "description": "Represents a team member featured on the About Page.",
+      "description": "A member of the jewellery studio team.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Team Member entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the team member."
-        },
-        "title": {
-          "type": "string",
-          "description": "The job title of the team member."
-        },
-        "bio": {
-          "type": "string",
-          "description": "A brief biography of the team member."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL to a profile picture of the team member.",
-          "format": "uri"
-        },
-        "aboutPageId": {
-          "type": "string",
-          "description": "Reference to AboutPage. (Relationship: AboutPage 1:N TeamMember)"
-        }
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "bio": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "aboutPageId": { "type": "string" }
       },
-      "required": [
-        "id",
-        "name",
-        "title",
-        "bio",
-        "imageUrl"
-      ]
+      "required": ["id", "name", "title", "bio", "imageUrl"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A luxury jewellery item",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "imageId": { "type": "string" },
+        "collectionId": { "type": "string" }
+      },
+      "required": ["name", "price", "category", "imageId"]
+    },
+    "Collection": {
+      "title": "Collection",
+      "description": "A curated grouping of pieces",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "group": { "type": "string" },
+        "imageId": { "type": "string" }
+      },
+      "required": ["name", "group", "imageId"]
+    },
+    "SiteConfig": {
+      "title": "Site Configuration",
+      "description": "Global site text and settings",
+      "type": "object",
+      "properties": {
+        "heroTitle": { "type": "string" },
+        "heroSubtitle": { "type": "string" },
+        "footerAbout": { "type": "string" }
+      }
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/aboutPages/{aboutPageId}",
-        "definition": {
-          "entityName": "AboutPage",
-          "schema": {
-            "$ref": "#/backend/entities/AboutPage"
-          },
-          "description": "Stores AboutPage entities. Includes the following fields: id, title, content, imageUrl, videoUrl, missionStatement and teamMemberIds.",
-          "params": [
-            {
-              "name": "aboutPageId",
-              "description": "The unique identifier for the AboutPage document."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/aboutPages/{aboutPageId}/teamMembers/{teamMemberId}",
-        "definition": {
-          "entityName": "TeamMember",
-          "schema": {
-            "$ref": "#/backend/entities/TeamMember"
-          },
-          "description": "Stores TeamMember entities associated with an AboutPage. Includes the following fields: id, name, title, bio, imageUrl, and aboutPageId.",
-          "params": [
-            {
-              "name": "aboutPageId",
-              "description": "The unique identifier for the AboutPage document."
-            },
-            {
-              "name": "teamMemberId",
-              "description": "The unique identifier for the TeamMember document."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The data structure is designed to store AboutPage and TeamMember entities in Firestore. AboutPage entities are stored in a top-level collection named 'aboutPages'. TeamMember entities are stored in a subcollection named 'teamMembers' under each AboutPage document. This structure reflects the one-to-many relationship between AboutPage and TeamMember. Each about page will only have associated team members. The schema enforces Authorization Independence using path-based ownership. This structure also supports QAPs, as listing operations are naturally scoped within each about page. Also, all the documents inside of the collection, follow the same access control, simplifying the security rules."
+    "/aboutPages/{aboutPageId}": {
+      "schema": "AboutPage",
+      "description": "About page details"
+    },
+    "/aboutPages/{aboutPageId}/teamMembers/{teamMemberId}": {
+      "schema": "TeamMember",
+      "description": "Studio team members"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Merchandise catalog"
+    },
+    "/collections/{collectionId}": {
+      "schema": "Collection",
+      "description": "Thematic collections"
+    },
+    "/config/site": {
+      "schema": "SiteConfig",
+      "description": "Global site text"
+    }
   }
 }

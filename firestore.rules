@@ -6,28 +6,8 @@ service cloud.firestore {
      * SECURITY RULES DOCUMENTATION
      * 
      * Core Philosophy: 
-     * This ruleset implements a Public-Read, Owner-Write model for the Jewellery application's 
-     * About Page content. It assumes that About Pages are managed by specific authorized 
-     * identifiers (using path-based ownership) while being accessible to all visitors.
-     * 
-     * Data Structure:
-     * - /aboutPages/{aboutPageId}: Top-level collection for About Page content.
-     * - /aboutPages/{aboutPageId}/teamMembers/{teamMemberId}: Subcollection for team 
-     *   members associated with a specific About Page.
-     * 
-     * Key Security Decisions:
-     * 1. Public Visibility: Anyone (including anonymous users) can read About Page details 
-     *    and Team Member profiles.
-     * 2. Path-Based Ownership: Write operations are restricted based on the document's path. 
-     *    The rules assume the {aboutPageId} correlates to the authorized owner's UID.
-     * 3. Subcollection Integrity: Access to create or modify team members is governed by 
-     *    ownership of the parent About Page document.
-     * 
-     * Denormalization for Authorization:
-     * - The 'id' field within documents is used to verify relational integrity against 
-     *   the Firestore path, ensuring clients cannot misplace data.
-     * - Parent document lookups are used for subcollection writes to ensure only the 
-     *   rightful owner of an About Page can manage its team members.
+     * Public-Read, Authenticated-Write for catalog and configuration.
+     * Path-based ownership for specific profile pages like About.
      */
 
     // --- Global Helper Functions ---
@@ -42,25 +22,10 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** @description Verifies ownership of an existing document before allowing modification/deletion. */
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
-    /** @description Verifies if the user owns the parent AboutPage document. */
-    function isParentOwner(aboutPageId) {
-      return get(/databases/$(database)/documents/aboutPages/$(aboutPageId)).data.id == request.auth.uid;
-    }
-
     // --- Collection Rules ---
 
     /**
      * @description Rules for the AboutPage collection. Public read, owner-only writes.
-     * @path /aboutPages/{aboutPageId}
-     * @allow (get) Any user can view the about page.
-     * @allow (create) User 'user_123' can create a document at /aboutPages/user_123.
-     * @deny (update) User 'user_456' cannot update /aboutPages/user_123.
-     * @principle Enforces path-based ownership for brand content management.
      */
     match /aboutPages/{aboutPageId} {
       allow get, list: if true;
@@ -68,35 +33,39 @@ service cloud.firestore {
       allow create: if isOwner(aboutPageId) 
                     && request.resource.data.id == aboutPageId;
 
-      allow update: if isExistingOwner(aboutPageId)
+      allow update: if isOwner(aboutPageId)
                     && request.resource.data.id == resource.data.id;
 
-      allow delete: if isExistingOwner(aboutPageId);
+      allow delete: if isOwner(aboutPageId);
 
-      /**
-       * @description Rules for Team Members belonging to an About Page.
-       * @path /aboutPages/{aboutPageId}/teamMembers/{teamMemberId}
-       * @allow (list) Any user can list team members for an about page.
-       * @allow (create) Owner of the parent aboutPage can add team members.
-       * @deny (delete) A user who does not own the parent aboutPage cannot delete members.
-       * @principle Uses parent document lookup to authorize subcollection management.
-       */
       match /teamMembers/{teamMemberId} {
         allow get, list: if true;
-
-        allow create: if isSignedIn() 
-                      && isParentOwner(aboutPageId)
-                      && request.resource.data.id == teamMemberId;
-
-        allow update: if isSignedIn()
-                      && isParentOwner(aboutPageId)
-                      && resource != null
-                      && request.resource.data.id == resource.data.id;
-
-        allow delete: if isSignedIn()
-                      && isParentOwner(aboutPageId)
-                      && resource != null;
+        allow write: if isOwner(aboutPageId);
       }
+    }
+
+    /**
+     * @description Rules for the Products collection. Public read, admin (authenticated) writes.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      allow write: if isSignedIn();
+    }
+
+    /**
+     * @description Rules for the Collections grouping. Public read, admin writes.
+     */
+    match /collections/{collectionId} {
+      allow get, list: if true;
+      allow write: if isSignedIn();
+    }
+
+    /**
+     * @description Rules for Site Configuration. Public read, admin writes.
+     */
+    match /config/{document} {
+      allow get, list: if true;
+      allow write: if isSignedIn();
     }
     
     // Default deny for any unmatched paths
