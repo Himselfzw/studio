@@ -1,16 +1,16 @@
-
 "use client";
 
-import { useDoc, useMemoFirebase, useFirestore } from "@/firebase";
-import { doc } from "firebase/firestore";
+import { useDoc, useMemoFirebase, useFirestore, useCollection } from "@/firebase";
+import { doc, collection, query, where, limit } from "firebase/firestore";
 import { useParams } from "next/navigation";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
+import { ProductCard } from "@/components/product-card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShoppingBag, ChevronRight, ShieldCheck, Truck } from "lucide-react";
+import { ShoppingBag, ChevronRight, ShieldCheck, Truck, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { useCart } from "@/context/cart-context";
@@ -24,6 +24,18 @@ export default function ProductDetailPage() {
 
   const productRef = useMemoFirebase(() => doc(db, "products", id as string), [db, id]);
   const { data: product, isLoading } = useDoc(productRef);
+
+  // Related products query
+  const relatedQuery = useMemoFirebase(() => {
+    if (!product?.category) return null;
+    return query(
+      collection(db, "products"),
+      where("category", "==", product.category),
+      limit(5) // Get 5, filter out current, display 4
+    );
+  }, [db, product?.category]);
+  
+  const { data: relatedProducts, isLoading: isRelatedLoading } = useCollection(relatedQuery);
 
   if (isLoading) {
     return (
@@ -68,6 +80,8 @@ export default function ProductDetailPage() {
       description: `${product.name} is now in your curated list.`
     });
   };
+
+  const filteredRelated = relatedProducts?.filter(p => p.id !== product.id).slice(0, 4) || [];
 
   return (
     <main className="min-h-screen bg-black text-foreground">
@@ -143,6 +157,46 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Related Pieces Section */}
+      <section className="py-24 px-8 border-t border-white/5 bg-[#050505]">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-end mb-16 reveal-on-scroll">
+            <div className="space-y-2">
+              <span className="text-primary font-headline text-[8px] uppercase tracking-[0.5em]">Curated Suggestion</span>
+              <h2 className="font-headline text-3xl uppercase tracking-tight">Similar <span className="italic text-muted-foreground">Pieces</span></h2>
+            </div>
+            <Link href={`/collections/${encodeURIComponent(product.category)}`} className="text-[10px] uppercase tracking-widest font-headline flex items-center gap-2 hover:text-primary transition-colors">
+              View All {product.category} <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {isRelatedLoading ? (
+              Array(4).fill(0).map((_, i) => <Skeleton key={i} className="aspect-square w-full" />)
+            ) : filteredRelated.length > 0 ? (
+              filteredRelated.map((p) => {
+                const pImg = PlaceHolderImages.find(i => i.id === p.imageId);
+                return (
+                  <ProductCard 
+                    key={p.id}
+                    id={p.id}
+                    name={p.name}
+                    category={p.category}
+                    price={`$${p.price?.toLocaleString()}`}
+                    imageUrl={p.imageUrl || pImg?.imageUrl || "https://picsum.photos/seed/rel/600/600"}
+                    imageHint={pImg?.imageHint || "luxury jewellery"}
+                  />
+                )
+              })
+            ) : (
+              <p className="col-span-full text-[10px] uppercase tracking-widest text-muted-foreground italic text-center py-12">
+                No similar pieces currently indexed in this series.
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
 
       <Footer />
     </main>
