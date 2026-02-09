@@ -1,0 +1,154 @@
+
+"use client";
+
+import { useState } from "react";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
+import { Navigation } from "@/components/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Trash2, Plus, Save, Package } from "lucide-react";
+import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+
+const CATEGORIES = ["Rings", "Necklaces", "Earrings", "Bracelets"];
+
+export default function ProductsAdmin() {
+  const db = useFirestore();
+  const productsRef = useMemoFirebase(() => collection(db, "products"), [db]);
+  const { data: products } = useCollection(productsRef);
+
+  const [newProduct, setNewProduct] = useState({
+    name: "",
+    price: 0,
+    category: "Rings",
+    description: "",
+    imageId: "product-ring-1"
+  });
+
+  const handleAddProduct = () => {
+    if (!newProduct.name) return;
+    addDocumentNonBlocking(productsRef, newProduct);
+    setNewProduct({
+      name: "",
+      price: 0,
+      category: "Rings",
+      description: "",
+      imageId: "product-ring-1"
+    });
+  };
+
+  return (
+    <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-24">
+      <Navigation />
+      <div className="max-w-6xl mx-auto space-y-12">
+        <header className="flex justify-between items-end">
+          <div>
+            <h1 className="font-headline text-3xl uppercase">Catalog Manager</h1>
+            <p className="text-muted-foreground text-sm">Add, edit, and curate your studio's available pieces.</p>
+          </div>
+        </header>
+
+        {/* Add New Product */}
+        <Card className="bg-card border-white/10">
+          <CardContent className="p-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="md:col-span-2">
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Name</label>
+              <Input 
+                value={newProduct.name} 
+                onChange={(e) => setNewProduct({...newProduct, name: e.target.value})}
+                placeholder="The Arch Ring"
+                className="bg-transparent border-white/10"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Price ($)</label>
+              <Input 
+                type="number"
+                value={newProduct.price} 
+                onChange={(e) => setNewProduct({...newProduct, price: Number(e.target.value)})}
+                className="bg-transparent border-white/10"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Category</label>
+              <Select value={newProduct.category} onValueChange={(v) => setNewProduct({...newProduct, category: v})}>
+                <SelectTrigger className="bg-transparent border-white/10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="md:col-span-4">
+              <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Description</label>
+              <Textarea 
+                value={newProduct.description}
+                onChange={(e) => setNewProduct({...newProduct, description: e.target.value})}
+                className="bg-transparent border-white/10 h-20"
+              />
+            </div>
+            <Button onClick={handleAddProduct} className="md:col-span-4 bg-primary text-white uppercase tracking-widest text-xs">
+              <Plus className="w-4 h-4 mr-2" /> Add Piece to Catalog
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Existing Products List */}
+        <div className="grid grid-cols-1 gap-4">
+          {products?.map((product) => (
+            <Card key={product.id} className="bg-card border-white/10 overflow-hidden">
+              <CardContent className="p-0 flex flex-col md:flex-row">
+                <div className="w-full md:w-32 aspect-square bg-muted relative">
+                  <Package className="w-8 h-8 absolute inset-0 m-auto text-white/10" />
+                </div>
+                <div className="flex-1 p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                  <div className="md:col-span-4">
+                    <Input 
+                      value={product.name} 
+                      onChange={(e) => setDocumentNonBlocking(doc(db, "products", product.id), { name: e.target.value }, { merge: true })}
+                      className="bg-transparent border-white/5 font-headline uppercase"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <Input 
+                      type="number"
+                      value={product.price} 
+                      onChange={(e) => setDocumentNonBlocking(doc(db, "products", product.id), { price: Number(e.target.value) }, { merge: true })}
+                      className="bg-transparent border-white/5"
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <Select 
+                      value={product.category} 
+                      onValueChange={(v) => setDocumentNonBlocking(doc(db, "products", product.id), { category: v }, { merge: true })}
+                    >
+                      <SelectTrigger className="bg-transparent border-white/5">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="md:col-span-3 flex justify-end gap-2">
+                    <Button 
+                      variant="destructive" 
+                      size="icon" 
+                      onClick={() => deleteDocumentNonBlocking(doc(db, "products", product.id))}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}
