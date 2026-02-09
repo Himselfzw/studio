@@ -11,11 +11,22 @@ import {
   Hammer, 
   Mail, 
   ArrowRight,
-  LayoutDashboard
+  LayoutDashboard,
+  Lock,
+  Unlock
 } from "lucide-react";
 import Link from "next/link";
+import { useUser, useAuth } from "@/firebase";
+import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 
 export default function AdminDashboard() {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+
+  const handleLogin = () => {
+    initiateAnonymousSignIn(auth);
+  };
+
   const adminSections = [
     {
       title: "Catalog Manager",
@@ -51,13 +62,39 @@ export default function AdminDashboard() {
     <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-24">
       <Navigation />
       <div className="max-w-5xl mx-auto space-y-12">
+        
+        {/* Auth Status Bar */}
+        {!isUserLoading && !user && (
+          <div className="bg-primary/10 border border-primary/20 p-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-primary/20 rounded-full">
+                <Lock className="w-6 h-6 text-primary" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="font-headline text-lg uppercase">Read-Only Mode</h3>
+                <p className="text-sm text-muted-foreground">You must start an admin session to save changes to the database.</p>
+              </div>
+            </div>
+            <Button onClick={handleLogin} className="bg-white text-black hover:bg-primary hover:text-white px-8 h-12 uppercase font-headline text-xs tracking-widest">
+              Start Admin Session
+            </Button>
+          </div>
+        )}
+
+        {user && (
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500">
+            <Unlock className="w-3 h-3" />
+            <span>Authenticated Management Session Active</span>
+          </div>
+        )}
+
         <header>
           <div className="flex items-center gap-3 text-primary mb-4">
             <LayoutDashboard className="w-6 h-6" />
             <span className="font-headline text-xs uppercase tracking-[0.4em]">Control Center</span>
           </div>
           <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter">Studio Dashboard</h1>
-          <p className="text-muted-foreground font-body mt-4 max-w-2xl">
+          <p className="text-muted-foreground font-body mt-4 max-w-2xl text-lg">
             Welcome to your management suite. From here, you can control every structural and textual element of the Yaso digital boutique.
           </p>
         </header>
@@ -66,19 +103,19 @@ export default function AdminDashboard() {
           {adminSections.map((section) => {
             const Icon = section.icon;
             return (
-              <Card key={section.href} className="bg-card border-white/10 hover:border-primary/50 transition-colors group">
+              <Card key={section.href} className="bg-card border-white/10 hover:border-primary/50 transition-all duration-500 group">
                 <CardHeader className="pb-2">
                   <div className="flex justify-between items-start">
-                    <div className={`p-3 rounded-lg bg-white/5 ${section.color}`}>
+                    <div className={`p-4 rounded-lg bg-white/5 ${section.color}`}>
                       <Icon className="w-6 h-6" />
                     </div>
                     <Link href={section.href}>
-                      <Button variant="ghost" size="icon" className="group-hover:text-primary">
+                      <Button variant="ghost" size="icon" className="group-hover:text-primary transition-colors">
                         <ArrowRight className="w-5 h-5" />
                       </Button>
                     </Link>
                   </div>
-                  <CardTitle className="font-headline text-xl uppercase tracking-tight mt-4">
+                  <CardTitle className="font-headline text-2xl uppercase tracking-tight mt-6">
                     {section.title}
                   </CardTitle>
                 </CardHeader>
@@ -86,9 +123,9 @@ export default function AdminDashboard() {
                   <p className="text-muted-foreground text-sm font-body leading-relaxed">
                     {section.description}
                   </p>
-                  <Link href={section.href} className="inline-block mt-6">
-                    <Button variant="outline" className="border-white/10 text-[10px] uppercase tracking-widest font-headline">
-                      Manage Section
+                  <Link href={section.href} className="inline-block mt-8 w-full">
+                    <Button variant="outline" className="w-full border-white/10 text-[10px] uppercase tracking-widest font-headline h-12 group-hover:border-primary/50">
+                      Open {section.title}
                     </Button>
                   </Link>
                 </CardContent>
@@ -98,14 +135,14 @@ export default function AdminDashboard() {
         </div>
 
         <section className="pt-12 border-t border-white/5">
-          <div className="bg-primary/5 border border-primary/20 p-8 flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="bg-white/5 p-8 flex flex-col md:flex-row justify-between items-center gap-8">
             <div className="space-y-2">
-              <h3 className="font-headline text-lg uppercase">Need help?</h3>
-              <p className="text-sm text-muted-foreground font-body">Changes made here are reflected on the live site instantly.</p>
+              <h3 className="font-headline text-lg uppercase">System Integrity</h3>
+              <p className="text-sm text-muted-foreground font-body">All changes are reflected on the live architectural site immediately upon commitment.</p>
             </div>
             <Link href="/contact">
-              <Button className="bg-white text-black hover:bg-primary hover:text-white transition-colors uppercase font-headline text-xs tracking-widest px-8 h-12">
-                <Mail className="w-4 h-4 mr-2" /> Support Inquiry
+              <Button className="bg-transparent border border-white/20 text-white hover:bg-white hover:text-black transition-all uppercase font-headline text-xs tracking-widest px-8 h-12">
+                <Mail className="w-4 h-4 mr-2" /> Technical Support
               </Button>
             </Link>
           </div>
