@@ -15,8 +15,10 @@ import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocki
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export default function ProductsAdmin() {
+  useScrollReveal();
   const db = useFirestore();
   const auth = useAuth();
   const { user } = useUser();
@@ -24,7 +26,6 @@ export default function ProductsAdmin() {
   const productsRef = useMemoFirebase(() => collection(db, "products"), [db]);
   const { data: products } = useCollection(productsRef);
 
-  // Derive unique existing categories for the dropdown, merging defaults with actual usage
   const existingCategories = useMemo(() => {
     const defaults = ["Rings", "Necklaces", "Earrings", "Bracelets"];
     const fromProducts = products?.map(p => p.category).filter(Boolean) || [];
@@ -90,7 +91,7 @@ export default function ProductsAdmin() {
     setNewProduct({
       name: "",
       price: 0,
-      category: categoryToSave, // Keep the last used category for convenience
+      category: categoryToSave,
       description: "",
       imageUrl: "",
       imageId: "product-ring-1"
@@ -173,7 +174,6 @@ export default function ProductsAdmin() {
                 placeholder="e.g., Anniversary, Limited Edition"
                 className="bg-primary/5 border-primary/20 h-12"
               />
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider italic">Adding a product with this name will save it to your selection list.</p>
             </div>
 
             <div className="md:col-span-2 space-y-2">
@@ -243,7 +243,7 @@ export default function ProductsAdmin() {
         </Card>
 
         <div className="space-y-4">
-           <h2 className="font-headline text-xs uppercase tracking-[0.5em] text-muted-foreground mb-8">Current Collection</h2>
+           <h2 className="font-headline text-xs uppercase tracking-[0.5em] text-muted-foreground mb-8 reveal-on-scroll">Current Collection</h2>
            <div className="grid grid-cols-1 gap-4">
             {products?.sort((a,b) => (b.createdAt || "").localeCompare(a.createdAt || "")).map((product) => (
               <Card key={product.id} className="bg-card border-white/10 overflow-hidden reveal-on-scroll">

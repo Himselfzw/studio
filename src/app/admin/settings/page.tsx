@@ -13,6 +13,7 @@ import { Save, Globe, Instagram, Linkedin, Facebook, Mail, Phone, MapPin, Clock,
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 // Custom Pinterest SVG
 const PinterestIcon = (props: any) => (
@@ -30,6 +31,7 @@ const PinterestIcon = (props: any) => (
 );
 
 export default function SettingsAdmin() {
+  useScrollReveal();
   const db = useFirestore();
   const auth = useAuth();
   const { user } = useUser();
@@ -83,7 +85,7 @@ export default function SettingsAdmin() {
       <div className="max-w-4xl mx-auto space-y-12">
         
         {!user && (
-          <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between">
+          <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between reveal-on-scroll">
             <div className="flex items-center gap-3">
               <Lock className="w-5 h-5 text-primary" />
               <p className="text-sm font-headline uppercase tracking-widest">Admin session required to save changes</p>
@@ -95,13 +97,13 @@ export default function SettingsAdmin() {
         )}
 
         {user && (
-           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4">
+           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
             <Unlock className="w-3 h-3" />
             <span>Authenticated System Management Active</span>
           </div>
         )}
 
-        <header className="flex justify-between items-end">
+        <header className="flex justify-between items-end reveal-on-scroll">
           <div>
             <h1 className="font-headline text-3xl uppercase tracking-tight">Global Settings</h1>
             <p className="text-muted-foreground text-sm">Manage site-wide info, social links, and brand messaging.</p>
@@ -111,7 +113,7 @@ export default function SettingsAdmin() {
           </Button>
         </header>
 
-        <section className="space-y-8">
+        <section className="space-y-8 reveal-on-scroll">
           <Card className="bg-card border-white/10">
             <CardHeader>
               <CardTitle className="text-sm uppercase tracking-[0.3em] flex items-center gap-2">

@@ -14,8 +14,10 @@ import Link from "next/link";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export default function BespokeAdmin() {
+  useScrollReveal();
   const db = useFirestore();
   const auth = useAuth();
   const { user } = useUser();
@@ -73,7 +75,7 @@ export default function BespokeAdmin() {
       <div className="max-w-4xl mx-auto space-y-12">
         
         {!user && (
-          <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between">
+          <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between reveal-on-scroll">
             <div className="flex items-center gap-3">
               <Lock className="w-5 h-5 text-primary" />
               <p className="text-sm font-headline uppercase tracking-widest">Admin session required to save changes</p>
@@ -85,13 +87,13 @@ export default function BespokeAdmin() {
         )}
 
         {user && (
-           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4">
+           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
             <Unlock className="w-3 h-3" />
             <span>Authenticated Management Session Active</span>
           </div>
         )}
 
-        <header className="flex justify-between items-end">
+        <header className="flex justify-between items-end reveal-on-scroll">
           <div className="space-y-2">
             <Link href="/admin" className="text-primary text-[10px] uppercase tracking-widest flex items-center gap-2 hover:opacity-70 transition-opacity">
               <ArrowLeft className="w-3 h-3" /> Back to Dashboard
@@ -104,7 +106,7 @@ export default function BespokeAdmin() {
           </Button>
         </header>
 
-        <section className="space-y-8">
+        <section className="space-y-8 reveal-on-scroll">
           <Card className="bg-card border-white/10">
             <CardHeader>
               <CardTitle className="text-sm uppercase tracking-widest">Page Header</CardTitle>
@@ -147,7 +149,7 @@ export default function BespokeAdmin() {
 
             <div className="grid grid-cols-1 gap-4">
               {steps?.sort((a,b) => a.order - b.order).map((step) => (
-                <Card key={step.id} className="bg-card border-white/10">
+                <Card key={step.id} className="bg-card border-white/10 reveal-on-scroll">
                   <CardContent className="p-6 space-y-4">
                     <div className="flex justify-between gap-4">
                        <Input 
