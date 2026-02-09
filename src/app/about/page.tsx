@@ -33,7 +33,7 @@ export default function AboutPage() {
 
   const content = aboutData || {
     title: "Our Story",
-    content: "Yaso was born from a desire to merge the discipline of architecture with the delicate art of fine jewellery. Founded in 2018, our London-based studio focuses on creating sculptural pieces that celebrate form, light, and the enduring strength of precious metals.\n\nEvery piece is a dialogue between the artisan and the material, hand-sculpted to capture a moment of fluid motion in permanent form.",
+    content: "Yaso is a proudly Zimbabwean-owned boutique born from a desire to merge the discipline of architecture with the delicate art of fine jewellery. Founded in 2018, our studio focuses on creating sculptural pieces that celebrate form, light, and the enduring strength of precious metals.\n\nEvery piece is a dialogue between the artisan and the material, hand-sculpted to capture a moment of fluid motion in permanent form, inspired by the rich cultural heritage and landscapes of our roots.",
     missionStatement: "To craft architectural legacies that transcend seasons and celebrate the wearer's unique narrative.",
     imageUrl: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1200&h=600&auto=format&fit=crop"
   };

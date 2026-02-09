@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -41,7 +42,7 @@ export function Footer() {
             <Logo variant="footer" className="items-start mb-6" />
           </Link>
           <p className="font-body text-xs text-muted-foreground leading-relaxed mt-6">
-            {config?.footerAbout || "Architectural excellence in every detail. Based in London, available globally."}
+            {config?.footerAbout || "Architectural excellence in every detail. Zimbabwean owned studio based in London, available globally."}
           </p>
         </div>
         <div>
@@ -76,7 +77,7 @@ export function Footer() {
       
       <div className="max-w-7xl mx-auto mt-24 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[9px] uppercase tracking-[0.3em] font-headline text-muted-foreground">
         <div className="flex flex-col items-center md:items-start gap-2">
-          <p>© 2026 Yaso Jewellery Designs. | Designed by PROGRESS FINIYASI</p>
+          <p>© 2026 Yaso Jewellery Designs. | Zimbabwean Owned | Designed by PROGRESS FINIYASI</p>
           <div className="flex items-center gap-4">
             <span className="text-primary font-bold">0778636520</span>
           </div>
