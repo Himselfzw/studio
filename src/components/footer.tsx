@@ -76,11 +76,14 @@ export function Footer() {
       </div>
       
       <div className="max-w-7xl mx-auto mt-24 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[9px] uppercase tracking-[0.3em] font-headline text-muted-foreground">
-        <div className="flex items-center gap-4">
-          <p>© 2024 Yaso Jewellery Designs.</p>
-          <Link href="/admin" className="flex items-center gap-1 hover:text-primary transition-colors">
-            <Lock className="w-2.5 h-2.5" /> Admin
-          </Link>
+        <div className="flex flex-col items-center md:items-start gap-2">
+          <p>© 2026 Yaso Jewellery Designs. | Designed by PROGRESS FINIYASI</p>
+          <div className="flex items-center gap-4">
+            <span className="text-primary font-bold">0778636520</span>
+            <Link href="/admin" className="flex items-center gap-1 hover:text-primary transition-colors">
+              <Lock className="w-2.5 h-2.5" /> Admin
+            </Link>
+          </div>
         </div>
         <div className="flex gap-8 items-center">
           {socialLinks.map((link) => (

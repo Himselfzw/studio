@@ -56,7 +56,7 @@ export default function ContactPage() {
                   <span className="font-headline text-[10px] uppercase tracking-widest">Phone Support</span>
                 </div>
                 <p className="font-body text-sm text-muted-foreground">
-                  {config?.studioPhone || "+44 20 7946 0123"}
+                  {config?.studioPhone || "0778636520"}
                 </p>
               </div>
 

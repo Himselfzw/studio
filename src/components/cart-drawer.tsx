@@ -18,7 +18,7 @@ export function CartDrawer() {
   const handleWhatsAppSend = () => {
     if (items.length === 0) return;
 
-    const whatsappNumber = config?.whatsappNumber || '442079460123';
+    const whatsappNumber = config?.whatsappNumber || '0778636520';
     const studioName = "Yaso Studio";
     
     let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your boutique and would like to discuss availability and commissioning details:\n\n`;
