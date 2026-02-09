@@ -12,6 +12,7 @@ import { Lock, Mail, Key, ShieldCheck, UserPlus, LogIn, Loader2 } from "lucide-r
 import { useRouter } from "next/navigation";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { toast } from "@/hooks/use-toast";
+import { Logo } from "@/components/logo";
 
 export default function LoginPage() {
   useScrollReveal();
@@ -73,14 +74,8 @@ export default function LoginPage() {
       <section className="pt-48 pb-32 px-8 flex items-center justify-center">
         <div className="w-full max-w-md reveal-on-scroll">
           <div className="text-center mb-12">
-            <div className="inline-flex p-3 bg-primary/10 rounded-full mb-6 border border-primary/20">
-              {isProcessing ? (
-                <Loader2 className="w-6 h-6 text-primary animate-spin" />
-              ) : (
-                <Lock className="w-6 h-6 text-primary" />
-              )}
-            </div>
-            <h1 className="font-headline text-4xl uppercase tracking-tighter mb-2">Management Portal</h1>
+            <Logo variant="hero" className="mb-8" />
+            <h1 className="font-headline text-3xl uppercase tracking-tighter mb-2">Management Portal</h1>
             <p className="text-muted-foreground text-[10px] uppercase tracking-[0.4em] font-headline">
               {isSignUp ? "Register Studio Credentials" : "Studio Authentication Required"}
             </p>
@@ -98,7 +93,7 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="EMAIL"
+                  placeholder="STUDIO EMAIL"
                   className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
                   required
                 />
@@ -111,7 +106,7 @@ export default function LoginPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="PASSWORD"
+                  placeholder="STUDIO PASSWORD"
                   className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
                   required
                 />
@@ -147,14 +142,6 @@ export default function LoginPage() {
                 </Button>
               </div>
             </form>
-
-            <div className="mt-8 pt-8 border-t border-white/5 text-center">
-              <p className="text-[9px] text-muted-foreground uppercase tracking-widest leading-relaxed">
-                {isSignUp 
-                  ? "Register your studio credentials to begin management." 
-                  : "Enter your authorized credentials to unlock administrative access."}
-              </p>
-            </div>
           </div>
 
           <div className="mt-16 flex items-center justify-center gap-8 text-[9px] uppercase tracking-[0.4em] text-white/10 font-headline">

@@ -2,12 +2,13 @@
 "use client";
 
 import Link from "next/link";
-import { Search, ShoppingBag, Menu, Lock, X } from "lucide-react";
+import { Search, ShoppingBag, Menu, Lock } from "lucide-react";
 import { useState } from "react";
 import { SearchOverlay } from "@/components/search-overlay";
 import { useUser } from "@/firebase";
 import { useCart } from "@/context/cart-context";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Logo } from "@/components/logo";
 
 export function Navigation() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -23,14 +24,14 @@ export function Navigation() {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-6 bg-gradient-to-b from-black/80 to-transparent backdrop-blur-sm">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="font-headline text-lg tracking-widest hover-underline uppercase">
-            Yaso
+      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4 bg-gradient-to-b from-black/80 to-transparent backdrop-blur-sm border-b border-white/5">
+        <div className="flex items-center">
+          <Link href="/" className="hover:opacity-70 transition-opacity">
+            <Logo variant="nav" className="flex-row items-center gap-2" />
           </Link>
         </div>
         
-        <div className="hidden md:flex items-center gap-12 text-sm uppercase tracking-widest font-headline">
+        <div className="hidden md:flex items-center gap-12 text-[10px] uppercase tracking-[0.3em] font-headline">
           {navLinks.map((link) => (
             <Link key={link.href} href={link.href} className="hover-underline">
               {link.label}
@@ -44,11 +45,11 @@ export function Navigation() {
             className="p-1 hover:text-primary transition-colors"
             aria-label="Search"
           >
-            <Search className="w-5 h-5" />
+            <Search className="w-4 h-4" />
           </button>
           
           <Link href="/login" className={`p-1 transition-colors ${user ? 'text-primary' : 'hover:text-primary'} hidden sm:block`} aria-label="Portal">
-            <Lock className="w-5 h-5" />
+            <Lock className="w-4 h-4" />
           </Link>
 
           <button 
@@ -56,9 +57,9 @@ export function Navigation() {
             className="p-1 hover:text-primary transition-colors relative" 
             aria-label="Cart"
           >
-            <ShoppingBag className="w-5 h-5" />
+            <ShoppingBag className="w-4 h-4" />
             {totalItems > 0 && (
-              <span className="absolute -top-1 -right-1 bg-primary text-black text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 bg-primary text-black text-[7px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center">
                 {totalItems}
               </span>
             )}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { Instagram, Linkedin, Facebook, Lock } from "lucide-react";
+import { Logo } from "@/components/logo";
 
 // Custom Pinterest SVG
 const PinterestIcon = (props: any) => (
@@ -37,51 +38,51 @@ export function Footer() {
     <footer className="py-24 px-8 border-t border-white/5 bg-black">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
         <div className="md:col-span-1">
-          <h3 className="font-headline text-2xl uppercase tracking-tighter mb-6">Yaso</h3>
-          <p className="font-body text-sm text-muted-foreground leading-relaxed">
-            {config?.footerAbout || "Timeless designs, sustainably crafted. Based in London, available globally."}
+          <Link href="/">
+            <Logo variant="footer" className="items-start mb-6" />
+          </Link>
+          <p className="font-body text-xs text-muted-foreground leading-relaxed mt-6">
+            {config?.footerAbout || "Architectural excellence in every detail. Based in London, available globally."}
           </p>
         </div>
         <div>
-          <h5 className="font-headline text-xs uppercase tracking-widest mb-6">Studio</h5>
-          <ul className="flex flex-col gap-4 text-sm font-body text-muted-foreground">
+          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-6 text-primary">Studio</h5>
+          <ul className="flex flex-col gap-4 text-xs font-headline uppercase tracking-widest text-muted-foreground">
             <li><Link href="/collections" className="hover:text-white transition-colors">Collections</Link></li>
-            <li><Link href="/about" className="hover:text-white transition-colors">About</Link></li>
-            <li><Link href="/bespoke" className="hover:text-white transition-colors">Bespoke</Link></li>
+            <li><Link href="/about" className="hover:text-white transition-colors">Our Story</Link></li>
+            <li><Link href="/bespoke" className="hover:text-white transition-colors">Workshop</Link></li>
           </ul>
         </div>
         <div>
-          <h5 className="font-headline text-xs uppercase tracking-widest mb-6">Inquiries</h5>
-          <ul className="flex flex-col gap-4 text-sm font-body text-muted-foreground">
+          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-6 text-primary">Inquiries</h5>
+          <ul className="flex flex-col gap-4 text-xs font-headline uppercase tracking-widest text-muted-foreground">
             <li><Link href="/contact" className="hover:text-white transition-colors">Contact</Link></li>
             <li><Link href="/shipping" className="hover:text-white transition-colors">Shipping</Link></li>
             <li><Link href="/returns" className="hover:text-white transition-colors">Returns</Link></li>
           </ul>
         </div>
         <div>
-          <h5 className="font-headline text-xs uppercase tracking-widest mb-6">Join Us</h5>
-          <p className="font-body text-xs text-muted-foreground mb-4">Sign up for editorial updates and early access.</p>
+          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-6 text-primary">Join Us</h5>
+          <p className="font-body text-[10px] text-muted-foreground mb-4 uppercase tracking-widest">Sign up for editorial updates.</p>
           <div className="flex gap-2">
             <input 
               type="email" 
-              placeholder="EMAIL ADDRESS" 
-              className="bg-transparent border-b border-white/20 py-2 text-xs font-headline w-full focus:outline-none focus:border-primary transition-colors"
+              placeholder="EMAIL" 
+              className="bg-transparent border-b border-white/20 py-2 text-[10px] font-headline w-full focus:outline-none focus:border-primary transition-colors"
             />
-            <button className="font-headline text-[10px] uppercase tracking-widest">Sign Up</button>
+            <button className="font-headline text-[10px] uppercase tracking-widest text-primary">Sign Up</button>
           </div>
         </div>
       </div>
       
-      <div className="max-w-7xl mx-auto mt-24 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] uppercase tracking-[0.2em] font-headline text-muted-foreground">
+      <div className="max-w-7xl mx-auto mt-24 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[9px] uppercase tracking-[0.3em] font-headline text-muted-foreground">
         <div className="flex items-center gap-4">
-          <p>© 2024 Yaso Jewellery Designs & Accessories.</p>
+          <p>© 2024 Yaso Jewellery Designs.</p>
           <Link href="/admin" className="flex items-center gap-1 hover:text-primary transition-colors">
-            <Lock className="w-2 h-2" /> Admin
+            <Lock className="w-2.5 h-2.5" /> Admin
           </Link>
         </div>
         <div className="flex gap-8 items-center">
-          <Link href="/privacy" className="hover:text-white">Privacy</Link>
-          <Link href="/terms" className="hover:text-white">Terms</Link>
           {socialLinks.map((link) => (
             <Link 
               key={link.id} 
