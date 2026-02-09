@@ -13,8 +13,10 @@ import { Trash2, Plus, Save, Lock, Unlock } from "lucide-react";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export default function AboutAdmin() {
+  useScrollReveal();
   const db = useFirestore();
   const auth = useAuth();
   const { user } = useUser();
@@ -107,13 +109,13 @@ export default function AboutAdmin() {
         )}
 
         {user && (
-           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4">
+           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
             <Unlock className="w-3 h-3" />
             <span>Authenticated Admin Session Active</span>
           </div>
         )}
 
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 reveal-on-scroll">
           <div>
             <h1 className="font-headline text-3xl md:text-5xl uppercase tracking-tighter">Edit Studio Story</h1>
             <p className="text-muted-foreground text-sm mt-2">Control the narrative of Yaso's architectural journey.</p>
@@ -123,7 +125,7 @@ export default function AboutAdmin() {
           </Button>
         </header>
 
-        <section className="space-y-6">
+        <section className="space-y-6 reveal-on-scroll">
           <Card className="bg-card border-white/10">
             <CardHeader>
               <CardTitle className="text-xs uppercase tracking-[0.3em] text-primary">Landing Hero</CardTitle>
@@ -177,7 +179,7 @@ export default function AboutAdmin() {
 
             <div className="grid grid-cols-1 gap-6">
               {sortedMembers.map((member) => (
-                <Card key={member.id} className="bg-card border-white/10 overflow-hidden">
+                <Card key={member.id} className="bg-card border-white/10 overflow-hidden reveal-on-scroll">
                   <CardContent className="p-6">
                     <div className="flex flex-col md:flex-row gap-8">
                       <div className="w-full md:w-48 aspect-[3/4] bg-muted relative overflow-hidden group">

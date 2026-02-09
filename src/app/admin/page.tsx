@@ -19,8 +19,10 @@ import {
 import Link from "next/link";
 import { useUser, useAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export default function AdminDashboard() {
+  useScrollReveal();
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
 
@@ -66,7 +68,7 @@ export default function AdminDashboard() {
         
         {/* Auth Status Bar */}
         {!isUserLoading && !user && (
-          <div className="bg-primary/10 border border-primary/20 p-8 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="bg-primary/10 border border-primary/20 p-8 flex flex-col md:flex-row justify-between items-center gap-6 reveal-on-scroll">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-primary/20 rounded-full">
                 <Lock className="w-6 h-6 text-primary" />
@@ -85,7 +87,7 @@ export default function AdminDashboard() {
         )}
 
         {user && (
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center reveal-on-scroll">
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500">
               <Unlock className="w-3 h-3" />
               <span>Authenticated Management Session Active</span>
@@ -96,7 +98,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <header>
+        <header className="reveal-on-scroll">
           <div className="flex items-center gap-3 text-primary mb-4">
             <LayoutDashboard className="w-6 h-6" />
             <span className="font-headline text-xs uppercase tracking-[0.4em]">Control Center</span>
@@ -111,7 +113,7 @@ export default function AdminDashboard() {
           {adminSections.map((section) => {
             const Icon = section.icon;
             return (
-              <Card key={section.href} className="bg-card border-white/10 hover:border-primary/50 transition-all duration-500 group">
+              <Card key={section.href} className="bg-card border-white/10 hover:border-primary/50 transition-all duration-500 group reveal-on-scroll">
                 <CardHeader className="pb-2">
                   <div className="flex justify-between items-start">
                     <div className={`p-4 rounded-lg bg-white/5 ${section.color}`}>
@@ -142,7 +144,7 @@ export default function AdminDashboard() {
           })}
         </div>
 
-        <section className="pt-12 border-t border-white/5">
+        <section className="pt-12 border-t border-white/5 reveal-on-scroll">
           <div className="bg-white/5 p-8 flex flex-col md:flex-row justify-between items-center gap-8">
             <div className="space-y-2">
               <h3 className="font-headline text-lg uppercase">System Integrity</h3>
