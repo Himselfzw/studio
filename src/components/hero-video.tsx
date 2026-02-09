@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef } from "react";
@@ -13,7 +12,6 @@ export function HeroVideo() {
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero-video-alt');
 
   // Placeholder video URL - set to null to avoid empty src console errors.
-  // In a production app, this would be a link to a high-end luxury brand video asset.
   const videoUrl = null;
 
   const togglePlay = () => {
@@ -57,16 +55,16 @@ export function HeroVideo() {
       </div>
 
       {/* Hero Content */}
-      <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
-        <h1 className="reveal-on-scroll font-headline text-5xl md:text-8xl font-light uppercase tracking-tighter mb-6 text-white">
-          Crafted For <span className="italic">Eternity</span>
+      <div className="relative z-10 flex h-full flex-col items-center justify-center px-4 sm:px-6 text-center">
+        <h1 className="reveal-on-scroll font-headline text-4xl sm:text-5xl md:text-8xl font-light uppercase tracking-tighter mb-6 text-white leading-none">
+          Crafted For <br className="sm:hidden" /><span className="italic">Eternity</span>
         </h1>
-        <p className="reveal-on-scroll font-body text-lg md:text-xl text-foreground/80 max-w-2xl mb-12">
+        <p className="reveal-on-scroll font-body text-base sm:text-lg md:text-xl text-foreground/80 max-w-2xl mb-12 px-4">
           Experience the intersection of traditional craftsmanship and modern architectural design.
         </p>
-        <div className="reveal-on-scroll flex gap-4">
+        <div className="reveal-on-scroll flex flex-col sm:flex-row gap-4">
           <Link href="/collections">
-            <button className="px-8 py-3 bg-white text-black font-headline text-sm uppercase tracking-widest hover:bg-primary hover:text-white transition-all duration-300">
+            <button className="w-full sm:w-auto px-10 py-4 bg-white text-black font-headline text-[10px] uppercase tracking-[0.3em] hover:bg-primary hover:text-white transition-all duration-300">
               Discover Collection
             </button>
           </Link>

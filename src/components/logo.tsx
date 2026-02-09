@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -21,7 +20,7 @@ export function Logo({ className, variant = 'nav' }: LogoProps) {
         xmlns="http://www.w3.org/2000/svg"
         className={cn(
           "w-auto transition-all duration-500",
-          isNav ? "h-8" : isHero ? "h-24 mb-4" : "h-16 mb-2"
+          isNav ? "h-6 sm:h-8" : isHero ? "h-16 sm:h-24 mb-4" : "h-12 sm:h-16 mb-2"
         )}
       >
         {/* Stylized Script Y */}
@@ -53,13 +52,13 @@ export function Logo({ className, variant = 'nav' }: LogoProps) {
         <div className="flex flex-col items-center text-center">
           <span className={cn(
             "font-headline uppercase tracking-[0.4em] leading-none",
-            isHero ? "text-4xl" : "text-xl"
+            isHero ? "text-2xl sm:text-4xl" : "text-base sm:text-xl"
           )}>
             Yaso
           </span>
           <span className={cn(
             "font-body uppercase tracking-[0.5em] opacity-40 mt-1",
-            isHero ? "text-[10px]" : "text-[8px]"
+            isHero ? "text-[8px] sm:text-[10px]" : "text-[7px] sm:text-[8px]"
           )}>
             Jewellery Designs
           </span>
@@ -67,7 +66,7 @@ export function Logo({ className, variant = 'nav' }: LogoProps) {
       )}
       
       {isNav && (
-        <span className="font-headline text-sm uppercase tracking-[0.3em] ml-2">Yaso</span>
+        <span className="font-headline text-xs sm:text-sm uppercase tracking-[0.3em] ml-2">Yaso</span>
       )}
     </div>
   );

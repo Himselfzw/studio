@@ -31,7 +31,7 @@
   * {
     @apply border-border;
   }
-  body {
+  html, body {
     @apply bg-background text-foreground font-body antialiased selection:bg-primary/30 overflow-x-hidden max-w-full;
   }
   h1, h2, h3, h4, h5, h6 {
