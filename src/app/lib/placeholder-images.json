@@ -54,6 +54,66 @@
       "description": "Jewellery Design Workshop",
       "imageUrl": "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=800&h=600&auto=format&fit=crop",
       "imageHint": "jewellery workshop"
+    },
+    {
+      "id": "coll-solitaire",
+      "description": "Minimal single-stone solitaire diamond ring",
+      "imageUrl": "https://picsum.photos/seed/solitaire/800/1000",
+      "imageHint": "solitaire diamond"
+    },
+    {
+      "id": "coll-geometric",
+      "description": "Bold angles and clean lines geometric bracelet",
+      "imageUrl": "https://picsum.photos/seed/geometric/800/1000",
+      "imageHint": "geometric jewellery"
+    },
+    {
+      "id": "coll-organic",
+      "description": "Nature-inspired fluid forms earrings",
+      "imageUrl": "https://picsum.photos/seed/organic/800/1000",
+      "imageHint": "organic jewellery"
+    },
+    {
+      "id": "coll-architectural",
+      "description": "Structural dimensional design necklace",
+      "imageUrl": "https://picsum.photos/seed/architectural/800/1000",
+      "imageHint": "architectural jewellery"
+    },
+    {
+      "id": "coll-heirloom",
+      "description": "Timeless legacy-worthy vintage style ring",
+      "imageUrl": "https://picsum.photos/seed/heirloom/800/1000",
+      "imageHint": "heirloom ring"
+    },
+    {
+      "id": "mat-platinum",
+      "description": "Platinum luxury band",
+      "imageUrl": "https://picsum.photos/seed/platinum/800/600",
+      "imageHint": "platinum metal"
+    },
+    {
+      "id": "mat-pearl",
+      "description": "Modern baroque pearl earrings",
+      "imageUrl": "https://picsum.photos/seed/pearl/800/600",
+      "imageHint": "pearl earrings"
+    },
+    {
+      "id": "occ-bridal",
+      "description": "Ethereal bridal engagement set",
+      "imageUrl": "https://picsum.photos/seed/bridal/800/1000",
+      "imageHint": "bridal jewellery"
+    },
+    {
+      "id": "occ-statement",
+      "description": "Bold statement makers necklace",
+      "imageUrl": "https://picsum.photos/seed/statement/800/1000",
+      "imageHint": "statement necklace"
+    },
+    {
+      "id": "occ-stackable",
+      "description": "Layered stackable rings",
+      "imageUrl": "https://picsum.photos/seed/stackable/800/1000",
+      "imageHint": "stackable rings"
     }
   ]
 }
