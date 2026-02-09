@@ -57,23 +57,28 @@ export function MaterialSection() {
           
           <div className="relative aspect-square reveal-on-scroll">
             <div className="absolute -inset-4 border border-white/5 animate-pulse" />
-            {materials.map((m) => (
-              <div 
-                key={m.id}
-                className={`absolute inset-0 transition-opacity duration-500 overflow-hidden ${
-                  activeMaterial.id === m.id ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                }`}
-              >
-                <Image
-                  src={PlaceHolderImages.find(img => img.id === m.imageId)?.imageUrl || ""}
-                  alt={m.name}
-                  fill
-                  className="object-cover transform scale-105 hover:scale-100 transition-transform duration-[2000ms]"
-                  data-ai-hint={PlaceHolderImages.find(img => img.id === m.imageId)?.imageHint}
-                />
-                <div className="absolute inset-0 bg-gradient-to-tr from-black/60 to-transparent" />
-              </div>
-            ))}
+            {materials.map((m) => {
+              const imgData = PlaceHolderImages.find(img => img.id === m.imageId);
+              if (!imgData?.imageUrl) return null;
+
+              return (
+                <div 
+                  key={m.id}
+                  className={`absolute inset-0 transition-opacity duration-500 overflow-hidden ${
+                    activeMaterial.id === m.id ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                  }`}
+                >
+                  <Image
+                    src={imgData.imageUrl}
+                    alt={m.name}
+                    fill
+                    className="object-cover transform scale-105 hover:scale-100 transition-transform duration-[2000ms]"
+                    data-ai-hint={imgData.imageHint}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-tr from-black/60 to-transparent" />
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

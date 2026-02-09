@@ -60,27 +60,45 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
           {/* Main Hero Card in Bento */}
           <div className="md:col-span-8 reveal-on-scroll h-full">
-            <ProductCard 
-              {...products[0]} 
-              imageUrl={PlaceHolderImages.find(img => img.id === products[0].imageId)?.imageUrl || ""}
-              imageHint={PlaceHolderImages.find(img => img.id === products[0].imageId)?.imageHint || ""}
-            />
+            {(() => {
+              const img = PlaceHolderImages.find(i => i.id === products[0].imageId);
+              if (!img) return null;
+              return (
+                <ProductCard 
+                  {...products[0]} 
+                  imageUrl={img.imageUrl}
+                  imageHint={img.imageHint}
+                />
+              );
+            })()}
           </div>
           
           <div className="md:col-span-4 flex flex-col gap-6">
             <div className="reveal-on-scroll flex-1">
-              <ProductCard 
-                {...products[1]} 
-                imageUrl={PlaceHolderImages.find(img => img.id === products[1].imageId)?.imageUrl || ""}
-                imageHint={PlaceHolderImages.find(img => img.id === products[1].imageId)?.imageHint || ""}
-              />
+              {(() => {
+                const img = PlaceHolderImages.find(i => i.id === products[1].imageId);
+                if (!img) return null;
+                return (
+                  <ProductCard 
+                    {...products[1]} 
+                    imageUrl={img.imageUrl}
+                    imageHint={img.imageHint}
+                  />
+                );
+              })()}
             </div>
             <div className="reveal-on-scroll flex-1">
-              <ProductCard 
-                {...products[2]} 
-                imageUrl={PlaceHolderImages.find(img => img.id === products[2].imageId)?.imageUrl || ""}
-                imageHint={PlaceHolderImages.find(img => img.id === products[2].imageId)?.imageHint || ""}
-              />
+              {(() => {
+                const img = PlaceHolderImages.find(i => i.id === products[2].imageId);
+                if (!img) return null;
+                return (
+                  <ProductCard 
+                    {...products[2]} 
+                    imageUrl={img.imageUrl}
+                    imageHint={img.imageHint}
+                  />
+                );
+              })()}
             </div>
           </div>
         </div>
@@ -125,14 +143,16 @@ export default function Home() {
             )}
           </div>
           <div className="reveal-on-scroll">
-            <ProductCard 
-              id="ring-2"
-              name="Solaris Band"
-              category="Rings"
-              price="$1,900"
-              imageUrl={solarisRing?.imageUrl || ""}
-              imageHint={solarisRing?.imageHint || ""}
-            />
+            {solarisRing && (
+              <ProductCard 
+                id="ring-2"
+                name="Solaris Band"
+                category="Rings"
+                price="$1,900"
+                imageUrl={solarisRing.imageUrl}
+                imageHint={solarisRing.imageHint}
+              />
+            )}
           </div>
           <div className="reveal-on-scroll">
             <div className="bg-primary/10 p-8 h-full flex flex-col justify-center items-center border border-primary/20">
