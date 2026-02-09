@@ -5,7 +5,7 @@ import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { useDoc, useCollection, useMemoFirebase, useFirestore } from "@/firebase";
-import { doc, collection } from "firebase/firestore";
+import { doc, collection, query, orderBy } from "firebase/firestore";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -16,7 +16,8 @@ export default function AboutPage() {
   const aboutDocRef = useMemoFirebase(() => doc(db, "aboutPages", "main"), [db]);
   const { data: aboutData, isLoading: isPageLoading } = useDoc(aboutDocRef);
 
-  const teamRef = useMemoFirebase(() => collection(db, "aboutPages", "main", "teamMembers"), [db]);
+  // Added explicit ordering to match Admin view
+  const teamRef = useMemoFirebase(() => query(collection(db, "aboutPages", "main", "teamMembers"), orderBy("createdAt", "asc")), [db]);
   const { data: teamMembers, isLoading: isTeamLoading } = useCollection(teamRef);
 
   if (isPageLoading) {
@@ -82,7 +83,7 @@ export default function AboutPage() {
             <div key={member.id} className="reveal-on-scroll group">
               <div className="aspect-[3/4] relative overflow-hidden mb-6 grayscale hover:grayscale-0 transition-all duration-700">
                 <Image 
-                  src={member.imageUrl} 
+                  src={member.imageUrl || "https://picsum.photos/seed/member/400/600"} 
                   alt={member.name} 
                   fill 
                   className="object-cover group-hover:scale-105 transition-transform duration-700"

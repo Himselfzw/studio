@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trash2, Plus, Save, Lock, Unlock } from "lucide-react";
-import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 import { toast } from "@/hooks/use-toast";
 
@@ -33,12 +33,14 @@ export default function AboutAdmin() {
   });
 
   useEffect(() => {
-    setForm({
-      title: aboutData?.title || "",
-      content: aboutData?.content || "",
-      missionStatement: aboutData?.missionStatement || "",
-      imageUrl: aboutData?.imageUrl || ""
-    });
+    if (aboutData) {
+      setForm({
+        title: aboutData.title || "",
+        content: aboutData.content || "",
+        missionStatement: aboutData.missionStatement || "",
+        imageUrl: aboutData.imageUrl || ""
+      });
+    }
   }, [aboutData]);
 
   const handleSaveAbout = () => {
@@ -62,23 +64,30 @@ export default function AboutAdmin() {
       imageUrl: "https://picsum.photos/seed/newmember/400/600",
       createdAt: new Date().toISOString()
     });
+    toast({ title: "Member Added", description: "A new placeholder has been added to the collective." });
   };
 
   const handleDeleteMember = (id: string) => {
     if (!user) return;
     if (confirm("Permanently remove this team member from the studio collective?")) {
       deleteDocumentNonBlocking(doc(db, "aboutPages", "main", "teamMembers", id));
+      toast({ title: "Member Removed", description: "The profile has been deleted from the registry." });
     }
   };
 
   const handleUpdateMember = (id: string, field: string, value: any) => {
     if (!user) return;
-    setDocumentNonBlocking(doc(db, "aboutPages", "main", "teamMembers", id), { [field]: value }, { merge: true });
+    updateDocumentNonBlocking(doc(db, "aboutPages", "main", "teamMembers", id), { [field]: value });
   };
 
   const handleLogin = () => {
     initiateAnonymousSignIn(auth);
   };
+
+  // Sort by createdAt without mutating the original snapshot array
+  const sortedMembers = teamMembers ? [...teamMembers].sort((a, b) => 
+    (a.createdAt || "").localeCompare(b.createdAt || "")
+  ) : [];
 
   return (
     <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-32">
@@ -167,16 +176,16 @@ export default function AboutAdmin() {
             </div>
 
             <div className="grid grid-cols-1 gap-6">
-              {teamMembers?.sort((a,b) => (a.createdAt || '').localeCompare(b.createdAt || '')).map((member) => (
+              {sortedMembers.map((member) => (
                 <Card key={member.id} className="bg-card border-white/10 overflow-hidden">
                   <CardContent className="p-6">
                     <div className="flex flex-col md:flex-row gap-8">
                       <div className="w-full md:w-48 aspect-[3/4] bg-muted relative overflow-hidden group">
-                        <img src={member.imageUrl} className="object-cover w-full h-full" alt={member.name} />
+                        <img src={member.imageUrl || "https://picsum.photos/seed/member/400/600"} className="object-cover w-full h-full" alt={member.name} />
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                            <Input 
                             placeholder="Image URL"
-                            value={member.imageUrl}
+                            value={member.imageUrl || ""}
                             onChange={(e) => handleUpdateMember(member.id, 'imageUrl', e.target.value)}
                             className="w-3/4 bg-black/80 border-white/20 text-[10px]"
                            />
@@ -187,7 +196,7 @@ export default function AboutAdmin() {
                           <div className="space-y-2">
                             <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Name</label>
                             <Input 
-                              value={member.name} 
+                              value={member.name || ""} 
                               onChange={(e) => handleUpdateMember(member.id, 'name', e.target.value)}
                               className="h-10 bg-transparent border-white/5 font-headline uppercase"
                             />
@@ -195,7 +204,7 @@ export default function AboutAdmin() {
                           <div className="space-y-2">
                             <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Title / Role</label>
                             <Input 
-                              value={member.title} 
+                              value={member.title || ""} 
                               onChange={(e) => handleUpdateMember(member.id, 'title', e.target.value)}
                               className="h-10 bg-transparent border-white/5 text-primary uppercase text-xs tracking-widest"
                             />
@@ -204,7 +213,7 @@ export default function AboutAdmin() {
                         <div className="space-y-2">
                           <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Bio</label>
                           <Textarea 
-                            value={member.bio} 
+                            value={member.bio || ""} 
                             onChange={(e) => handleUpdateMember(member.id, 'bio', e.target.value)}
                             className="bg-transparent border-white/5 min-h-[100px] text-sm"
                           />
