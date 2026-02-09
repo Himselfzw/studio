@@ -9,22 +9,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, Plus, Save, ArrowLeft, Lock, Unlock } from "lucide-react";
+import { Trash2, Plus, Save, ArrowLeft, Unlock, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { toast } from "@/hooks/use-toast";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { useRouter } from "next/navigation";
 
 export default function BespokeAdmin() {
   useScrollReveal();
   const db = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
   
   const bespokeRef = useMemoFirebase(() => doc(db, "bespokePages", "main"), [db]);
   const { data: bespokeData } = useDoc(bespokeRef);
   
   const stepsRef = useMemoFirebase(() => collection(db, "bespokePages", "main", "steps"), [db]);
   const { data: steps } = useCollection(stepsRef);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, isUserLoading, router]);
 
   const [form, setForm] = useState({
     heroTitle: "",
@@ -42,20 +50,20 @@ export default function BespokeAdmin() {
     }
   }, [bespokeData]);
 
+  if (isUserLoading || !user) {
+    return (
+      <main className="min-h-screen bg-black flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+      </main>
+    );
+  }
+
   const handleSaveMain = () => {
-    if (!user) {
-      toast({ variant: "destructive", title: "Authentication Required", description: "Please log in to save changes." });
-      return;
-    }
     setDocumentNonBlocking(bespokeRef, { ...form, id: "main" }, { merge: true });
     toast({ title: "Workshop Updated", description: "Your bespoke page content has been saved." });
   };
 
   const handleAddStep = () => {
-    if (!user) {
-      toast({ variant: "destructive", title: "Authentication Required", description: "Please log in to add steps." });
-      return;
-    }
     addDocumentNonBlocking(stepsRef, {
       title: "New Step",
       description: "Step description goes here...",
@@ -66,28 +74,12 @@ export default function BespokeAdmin() {
   return (
     <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-24">
       <Navigation />
-      <div className="max-w-4xl auto space-y-12">
+      <div className="max-w-4xl mx-auto space-y-12">
         
-        {!user && (
-          <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between reveal-on-scroll">
-            <div className="flex items-center gap-3">
-              <Lock className="w-5 h-5 text-primary" />
-              <p className="text-sm font-headline uppercase tracking-widest">Authentication Required</p>
-            </div>
-            <Link href="/login">
-              <Button className="bg-white text-black hover:bg-primary hover:text-white uppercase text-[10px] tracking-widest h-10 px-6">
-                Go to Portal
-              </Button>
-            </Link>
-          </div>
-        )}
-
-        {user && (
-           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
-            <Unlock className="w-3 h-3" />
-            <span>Authenticated Management Session Active</span>
-          </div>
-        )}
+        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
+          <Unlock className="w-3 h-3" />
+          <span>Authenticated Management Session Active</span>
+        </div>
 
         <header className="flex justify-between items-end reveal-on-scroll">
           <div className="space-y-2">
@@ -97,7 +89,7 @@ export default function BespokeAdmin() {
             <h1 className="font-headline text-3xl uppercase">Admin: Bespoke</h1>
             <p className="text-muted-foreground text-sm">Manage your custom commission process.</p>
           </div>
-          <Button onClick={handleSaveMain} disabled={!user} className="bg-primary text-white">
+          <Button onClick={handleSaveMain} className="bg-primary text-white">
             <Save className="w-4 h-4 mr-2" /> Save Content
           </Button>
         </header>
@@ -138,7 +130,7 @@ export default function BespokeAdmin() {
           <div className="space-y-6">
             <div className="flex justify-between items-center">
               <h2 className="font-headline text-xl uppercase">Design Process Steps</h2>
-              <Button onClick={handleAddStep} disabled={!user} variant="outline" className="border-white/10">
+              <Button onClick={handleAddStep} variant="outline" className="border-white/10">
                 <Plus className="w-4 h-4 mr-2" /> Add Step
               </Button>
             </div>
@@ -151,7 +143,6 @@ export default function BespokeAdmin() {
                        <Input 
                         value={step.title} 
                         onChange={(e) => {
-                          if (!user) return;
                           setDocumentNonBlocking(doc(db, "bespokePages", "main", "steps", step.id), { title: e.target.value }, { merge: true });
                         }}
                         className="h-10 text-lg font-headline uppercase bg-transparent border-white/5"
@@ -159,10 +150,8 @@ export default function BespokeAdmin() {
                       <Button 
                         variant="destructive" 
                         size="icon" 
-                        disabled={!user}
                         className="shrink-0"
                         onClick={() => {
-                          if (!user) return;
                           if(confirm("Remove this step?")) {
                             deleteDocumentNonBlocking(doc(db, "bespokePages", "main", "steps", step.id));
                           }
@@ -174,7 +163,6 @@ export default function BespokeAdmin() {
                     <Textarea 
                       value={step.description} 
                       onChange={(e) => {
-                        if (!user) return;
                         setDocumentNonBlocking(doc(db, "bespokePages", "main", "steps", step.id), { description: e.target.value }, { merge: true });
                       }}
                       className="bg-transparent border-white/5 min-h-[80px]"

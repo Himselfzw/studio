@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import { Navigation } from "@/components/navigation";
@@ -10,20 +10,28 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, Plus, ImageIcon, Link as LinkIcon, Package, Lock, Unlock, Upload, Loader2 } from "lucide-react";
+import { Trash2, Plus, ImageIcon, Link as LinkIcon, Package, Unlock, Upload, Loader2, ArrowLeft } from "lucide-react";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { toast } from "@/hooks/use-toast";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function ProductsAdmin() {
   useScrollReveal();
   const db = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
   
   const productsRef = useMemoFirebase(() => collection(db, "products"), [db]);
   const { data: products } = useCollection(productsRef);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, isUserLoading, router]);
 
   const existingCategories = useMemo(() => {
     const defaults = ["Rings", "Necklaces", "Earrings", "Bracelets"];
@@ -42,6 +50,14 @@ export default function ProductsAdmin() {
 
   const [customCategory, setCustomCategory] = useState("");
   const [isProcessingImage, setIsProcessingImage] = useState(false);
+
+  if (isUserLoading || !user) {
+    return (
+      <main className="min-h-screen bg-black flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+      </main>
+    );
+  }
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, isNew: boolean, id?: string) => {
     const file = e.target.files?.[0];
@@ -67,11 +83,6 @@ export default function ProductsAdmin() {
   };
 
   const handleAddProduct = () => {
-    if (!user) {
-      toast({ variant: "destructive", title: "Authentication Required", description: "Please log in to add products." });
-      return;
-    }
-    
     const categoryToSave = customCategory.trim() || newProduct.category;
     
     if (!newProduct.name || !categoryToSave) {
@@ -103,29 +114,16 @@ export default function ProductsAdmin() {
       <Navigation />
       <div className="max-w-6xl mx-auto space-y-12">
         
-        {!user && (
-          <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between reveal-on-scroll">
-            <div className="flex items-center gap-3">
-              <Lock className="w-5 h-5 text-primary" />
-              <p className="text-sm font-headline uppercase tracking-widest">Authentication Required</p>
-            </div>
-            <Link href="/login">
-              <Button className="bg-white text-black hover:bg-primary hover:text-white uppercase text-[10px] tracking-widest h-10 px-6">
-                Go to Portal
-              </Button>
-            </Link>
-          </div>
-        )}
-
-        {user && (
-           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
-            <Unlock className="w-3 h-3" />
-            <span>Authenticated Catalogue Management Active</span>
-          </div>
-        )}
+        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
+          <Unlock className="w-3 h-3" />
+          <span>Authenticated Catalogue Management Active</span>
+        </div>
 
         <header className="flex justify-between items-end reveal-on-scroll">
-          <div>
+          <div className="space-y-2">
+            <Link href="/admin" className="text-primary text-[10px] uppercase tracking-widest flex items-center gap-2 hover:opacity-70 transition-opacity">
+              <ArrowLeft className="w-3 h-3" /> Back to Dashboard
+            </Link>
             <h1 className="font-headline text-3xl uppercase tracking-tight">Catalogue Manager</h1>
             <p className="text-muted-foreground text-sm mt-1">Add, edit, and curate your studio's collection.</p>
           </div>
@@ -182,7 +180,7 @@ export default function ProductsAdmin() {
                   type="file" 
                   accept="image/*"
                   onChange={(e) => handleFileUpload(e, true)}
-                  disabled={isProcessingImage || !user}
+                  disabled={isProcessingImage}
                   className="bg-transparent border-white/10 cursor-pointer pt-2 h-12"
                 />
                 {isProcessingImage && (
@@ -233,7 +231,7 @@ export default function ProductsAdmin() {
                 className="bg-transparent border-white/10 min-h-[120px]"
               />
             </div>
-            <Button onClick={handleAddProduct} disabled={!user} className="md:col-span-4 bg-primary text-white uppercase tracking-[0.3em] text-[10px] h-14 hover:scale-[1.01] transition-transform">
+            <Button onClick={handleAddProduct} className="md:col-span-4 bg-primary text-white uppercase tracking-[0.3em] text-[10px] h-14 hover:scale-[1.01] transition-transform">
               <Plus className="w-4 h-4 mr-2" /> Add Piece to Catalogue
             </Button>
           </CardContent>
@@ -256,9 +254,9 @@ export default function ProductsAdmin() {
                       <Package className="w-8 h-8 absolute inset-0 m-auto text-white/10" />
                     )}
                     <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-4">
-                      <label className={`cursor-pointer bg-white text-black p-2 rounded-full mb-2 hover:bg-primary hover:text-white transition-colors ${!user && 'opacity-50 cursor-not-allowed'}`}>
+                      <label className={`cursor-pointer bg-white text-black p-2 rounded-full mb-2 hover:bg-primary hover:text-white transition-colors`}>
                         <Upload className="w-4 h-4" />
-                        <input type="file" className="hidden" accept="image/*" disabled={!user} onChange={(e) => handleFileUpload(e, false, product.id)} />
+                        <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, false, product.id)} />
                       </label>
                       <span className="text-[8px] uppercase tracking-widest text-white">Update Photo</span>
                     </div>
@@ -269,7 +267,6 @@ export default function ProductsAdmin() {
                       <Input 
                         value={product.name} 
                         onChange={(e) => {
-                          if (!user) return;
                           setDocumentNonBlocking(doc(db, "products", product.id), { name: e.target.value }, { merge: true });
                         }}
                         className="bg-transparent border-white/5 font-headline uppercase"
@@ -281,7 +278,6 @@ export default function ProductsAdmin() {
                         type="number"
                         value={product.price} 
                         onChange={(e) => {
-                          if (!user) return;
                           setDocumentNonBlocking(doc(db, "products", product.id), { price: Number(e.target.value) }, { merge: true });
                         }}
                         className="bg-transparent border-white/5"
@@ -292,7 +288,6 @@ export default function ProductsAdmin() {
                       <Input 
                         value={product.category} 
                         onChange={(e) => {
-                          if (!user) return;
                           setDocumentNonBlocking(doc(db, "products", product.id), { category: e.target.value }, { merge: true });
                         }}
                         className="bg-transparent border-white/5 uppercase text-[10px] tracking-widest text-primary font-bold"
@@ -302,10 +297,8 @@ export default function ProductsAdmin() {
                       <Button 
                         variant="destructive" 
                         size="icon" 
-                        disabled={!user}
                         className="bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white border-none"
                         onClick={() => {
-                          if (!user) return;
                           if(confirm(`Permanently remove ${product.name}?`)) {
                             deleteDocumentNonBlocking(doc(db, "products", product.id));
                             toast({ title: "Product Removed", description: "The piece has been deleted." });

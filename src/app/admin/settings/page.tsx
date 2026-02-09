@@ -9,11 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Save, Globe, Instagram, Linkedin, Facebook, Mail, Phone, MapPin, Clock, Lock, Unlock, MessageCircle } from "lucide-react";
+import { Save, Globe, Instagram, Linkedin, Facebook, Mail, Phone, MapPin, Clock, Unlock, MessageCircle, Loader2, ArrowLeft } from "lucide-react";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { toast } from "@/hooks/use-toast";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 // Custom Pinterest SVG
 const PinterestIcon = (props: any) => (
@@ -33,9 +34,16 @@ const PinterestIcon = (props: any) => (
 export default function SettingsAdmin() {
   useScrollReveal();
   const db = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
   const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
   const { data: config } = useDoc(configRef);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, isUserLoading, router]);
 
   const [form, setForm] = useState({
     footerAbout: "",
@@ -67,11 +75,15 @@ export default function SettingsAdmin() {
     }
   }, [config]);
 
+  if (isUserLoading || !user) {
+    return (
+      <main className="min-h-screen bg-black flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+      </main>
+    );
+  }
+
   const handleSave = () => {
-    if (!user) {
-      toast({ variant: "destructive", title: "Authentication Required", description: "Please log in to save settings." });
-      return;
-    }
     setDocumentNonBlocking(configRef, form, { merge: true });
     toast({ title: "Settings Saved", description: "Global configuration has been updated." });
   };
@@ -81,33 +93,20 @@ export default function SettingsAdmin() {
       <Navigation />
       <div className="max-w-4xl mx-auto space-y-12">
         
-        {!user && (
-          <div className="bg-primary/10 border border-primary/20 p-6 flex items-center justify-between reveal-on-scroll">
-            <div className="flex items-center gap-3">
-              <Lock className="w-5 h-5 text-primary" />
-              <p className="text-sm font-headline uppercase tracking-widest">Authentication Required</p>
-            </div>
-            <Link href="/login">
-              <Button className="bg-white text-black hover:bg-primary hover:text-white uppercase text-[10px] tracking-widest h-10 px-6">
-                Go to Portal
-              </Button>
-            </Link>
-          </div>
-        )}
-
-        {user && (
-           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
-            <Unlock className="w-3 h-3" />
-            <span>Authenticated System Management Active</span>
-          </div>
-        )}
+        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
+          <Unlock className="w-3 h-3" />
+          <span>Authenticated System Management Active</span>
+        </div>
 
         <header className="flex justify-between items-end reveal-on-scroll">
-          <div>
+          <div className="space-y-2">
+            <Link href="/admin" className="text-primary text-[10px] uppercase tracking-widest flex items-center gap-2 hover:opacity-70 transition-opacity">
+              <ArrowLeft className="w-3 h-3" /> Back to Dashboard
+            </Link>
             <h1 className="font-headline text-3xl uppercase tracking-tight">Global Settings</h1>
             <p className="text-muted-foreground text-sm">Manage site-wide info and social links.</p>
           </div>
-          <Button onClick={handleSave} disabled={!user} className="bg-primary text-white font-headline text-xs uppercase tracking-widest h-12 px-8">
+          <Button onClick={handleSave} className="bg-primary text-white font-headline text-xs uppercase tracking-widest h-12 px-8">
             <Save className="w-4 h-4 mr-2" /> Commit Settings
           </Button>
         </header>
@@ -144,7 +143,7 @@ export default function SettingsAdmin() {
                 <Input 
                   value={form.whatsappNumber} 
                   onChange={(e) => setForm({...form, whatsappNumber: e.target.value.replace(/\D/g, '')})}
-                  placeholder="e.g., 442079460123"
+                  placeholder="DIGITS ONLY"
                   className="bg-transparent border-white/10 h-12"
                 />
               </div>

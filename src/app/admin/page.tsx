@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect } from "react";
 import { Navigation } from "@/components/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,23 +13,39 @@ import {
   Mail, 
   ArrowRight,
   LayoutDashboard,
-  Lock,
   Unlock,
-  LogOut
+  LogOut,
+  Loader2
 } from "lucide-react";
 import Link from "next/link";
 import { useUser, useAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { useRouter } from "next/navigation";
 
 export default function AdminDashboard() {
   useScrollReveal();
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, isUserLoading, router]);
 
   const handleLogout = () => {
     signOut(auth);
   };
+
+  if (isUserLoading || !user) {
+    return (
+      <main className="min-h-screen bg-black flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+      </main>
+    );
+  }
 
   const adminSections = [
     {
@@ -66,37 +83,15 @@ export default function AdminDashboard() {
       <Navigation />
       <div className="max-w-5xl mx-auto space-y-12">
         
-        {/* Auth Status Bar */}
-        {!isUserLoading && !user && (
-          <div className="bg-primary/10 border border-primary/20 p-8 flex flex-col md:flex-row justify-between items-center gap-6 reveal-on-scroll">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary/20 rounded-full">
-                <Lock className="w-6 h-6 text-primary" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="font-headline text-lg uppercase">Read-Only Mode</h3>
-                <p className="text-sm text-muted-foreground">You must authenticate via the portal to save changes to the studio database.</p>
-              </div>
-            </div>
-            <Link href="/login">
-              <Button className="bg-white text-black hover:bg-primary hover:text-white px-8 h-12 uppercase font-headline text-xs tracking-widest">
-                Go to Portal
-              </Button>
-            </Link>
+        <div className="flex justify-between items-center reveal-on-scroll">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500">
+            <Unlock className="w-3 h-3" />
+            <span>Authenticated Management Session Active</span>
           </div>
-        )}
-
-        {user && (
-          <div className="flex justify-between items-center reveal-on-scroll">
-            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500">
-              <Unlock className="w-3 h-3" />
-              <span>Authenticated Management Session Active</span>
-            </div>
-            <Button onClick={handleLogout} variant="ghost" className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-red-500">
-              <LogOut className="w-3 h-3 mr-2" /> End Session
-            </Button>
-          </div>
-        )}
+          <Button onClick={handleLogout} variant="ghost" className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-red-500">
+            <LogOut className="w-3 h-3 mr-2" /> End Session
+          </Button>
+        </div>
 
         <header className="reveal-on-scroll">
           <div className="flex items-center gap-3 text-primary mb-4">
