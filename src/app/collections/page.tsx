@@ -2,6 +2,7 @@
 "use client";
 
 import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Link from "next/link";
@@ -77,7 +78,6 @@ export default function CollectionsPage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      {/* Hero Header */}
       <section className="pt-48 pb-32 px-8 text-center">
         <div className="max-w-4xl mx-auto reveal-on-scroll">
           <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-6 block">The Catalog</span>
@@ -88,7 +88,6 @@ export default function CollectionsPage() {
         </div>
       </section>
 
-      {/* Collections Grid */}
       <section className="pb-32 px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-32">
           {mainCollections.map((collection) => {
@@ -97,7 +96,6 @@ export default function CollectionsPage() {
 
             return (
               <div key={collection.id} className="reveal-on-scroll group flex flex-col">
-                {/* Image Container - Smaller & Aesthetic Frame */}
                 <div className="relative aspect-[3/4] w-full max-w-md mx-auto mb-12 overflow-hidden bg-[#0a0a0a] border border-white/5 p-4">
                   <div className="relative w-full h-full overflow-hidden">
                     {img && (
@@ -110,13 +108,11 @@ export default function CollectionsPage() {
                       />
                     )}
                   </div>
-                  {/* Decorative Elements */}
                   <div className="absolute top-8 right-8 text-white/10 group-hover:text-primary/20 transition-colors duration-700">
                     <Icon className="w-12 h-12 stroke-[0.5px]" />
                   </div>
                 </div>
 
-                {/* Content */}
                 <div className="flex flex-col items-center text-center">
                   <div className="mb-8">
                     <h2 className="font-headline text-3xl md:text-4xl uppercase tracking-tighter mb-2 group-hover:text-primary transition-colors duration-500">
@@ -154,7 +150,6 @@ export default function CollectionsPage() {
         </div>
       </section>
 
-      {/* Bespoke CTA Section */}
       <section className="py-40 px-8 bg-[#030303] border-t border-white/5">
         <div className="max-w-4xl mx-auto text-center reveal-on-scroll">
           <h2 className="font-headline text-3xl md:text-5xl uppercase tracking-tighter mb-12 leading-tight">
@@ -172,15 +167,7 @@ export default function CollectionsPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-24 px-8 border-t border-white/5 text-center bg-black">
-        <div className="max-w-7xl mx-auto">
-          <h3 className="font-headline text-2xl uppercase tracking-tighter mb-8">Yaso</h3>
-          <p className="font-body text-[9px] uppercase tracking-[0.4em] text-muted-foreground">
-            © 2024 Yaso Jewellery Designs & Accessories. Studio London.
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }

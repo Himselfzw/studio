@@ -2,6 +2,7 @@
 "use client";
 
 import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { useDoc, useCollection, useMemoFirebase, useFirestore } from "@/firebase";
 import { doc, collection, query, orderBy } from "firebase/firestore";
@@ -9,17 +10,16 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export default function BespokePage() {
   useScrollReveal();
   const db = useFirestore();
 
   const bespokeRef = useMemoFirebase(() => doc(db, "bespokePages", "main"), [db]);
-  const { data: bespokeData, isLoading: isPageLoading } = useDoc(bespokeRef);
+  const { data: bespokeData } = useDoc(bespokeRef);
 
   const stepsRef = useMemoFirebase(() => query(collection(db, "bespokePages", "main", "steps"), orderBy("order", "asc")), [db]);
-  const { data: steps, isLoading: isStepsLoading } = useCollection(stepsRef);
+  const { data: steps } = useCollection(stepsRef);
 
   const content = bespokeData || {
     heroTitle: "Bespoke Workshop",
@@ -39,7 +39,6 @@ export default function BespokePage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      {/* Hero Section */}
       <section className="pt-40 pb-20 px-8 border-b border-white/5">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div className="reveal-on-scroll">
@@ -63,7 +62,6 @@ export default function BespokePage() {
         </div>
       </section>
 
-      {/* Process Section */}
       <section className="py-32 px-8 bg-[#050505]">
         <div className="max-w-7xl mx-auto">
           <div className="mb-20 reveal-on-scroll">
@@ -89,7 +87,6 @@ export default function BespokePage() {
         </div>
       </section>
 
-      {/* Inquiry Form */}
       <section className="py-32 px-8 max-w-4xl mx-auto">
         <div className="text-center mb-16 reveal-on-scroll">
           <h2 className="font-headline text-2xl uppercase tracking-[0.3em] mb-4">Start Your Commission</h2>
@@ -117,14 +114,7 @@ export default function BespokePage() {
         </form>
       </section>
 
-      <footer className="py-24 px-8 border-t border-white/5 text-center">
-        <div className="max-w-7xl mx-auto">
-          <h3 className="font-headline text-2xl uppercase tracking-tighter mb-8">Yaso</h3>
-          <p className="font-body text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            © 2024 Yaso Jewellery Designs & Accessories.
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }

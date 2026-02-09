@@ -2,6 +2,7 @@
 "use client";
 
 import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
 import { ProductCard } from "@/components/product-card";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
@@ -15,7 +16,6 @@ export default function CategoryPage() {
   const { id } = useParams();
   const db = useFirestore();
 
-  // Standardize category name for query
   const categoryName = (id as string).charAt(0).toUpperCase() + (id as string).slice(1).toLowerCase();
 
   const productsQuery = useMemoFirebase(() => {
@@ -71,14 +71,7 @@ export default function CategoryPage() {
         )}
       </section>
 
-      <footer className="py-24 px-8 border-t border-white/5 text-center">
-        <div className="max-w-7xl mx-auto">
-          <h3 className="font-headline text-2xl uppercase tracking-tighter mb-8">Yaso</h3>
-          <p className="font-body text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            © 2024 Yaso Jewellery Designs & Accessories.
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }

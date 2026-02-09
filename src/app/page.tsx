@@ -5,6 +5,7 @@ import { Navigation } from "@/components/navigation";
 import { HeroVideo } from "@/components/hero-video";
 import { ProductCard } from "@/components/product-card";
 import { MaterialSection } from "@/components/material-section";
+import { Footer } from "@/components/footer";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export default function Home() {
       <section className="py-24 px-8 max-w-7xl mx-auto">
         <div className="flex justify-between items-end mb-16 reveal-on-scroll">
           <div>
-            <span className="text-primary font-headline text-xs uppercase tracking-[0.3em] mb-4 block">Curated</span>
+            <span className="text-primary font-headline text-xs uppercase tracking-tight mb-4 block">Curated</span>
             <h2 className="font-headline text-4xl md:text-5xl uppercase tracking-tight">The Sculptural <br/>Series</h2>
           </div>
           <Link href="/collections" className="font-headline text-xs uppercase tracking-widest border-b border-white/20 pb-1 hover:border-primary transition-colors">
@@ -58,7 +59,6 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          {/* Main Hero Card in Bento */}
           <div className="md:col-span-8 reveal-on-scroll h-full">
             {(() => {
               const img = PlaceHolderImages.find(i => i.id === products[0].imageId);
@@ -130,7 +130,7 @@ export default function Home() {
             <div className="p-12 h-full flex flex-col justify-end bg-gradient-to-t from-black/80 to-transparent relative z-10">
               <h4 className="font-headline text-2xl uppercase mb-2">Bespoke Design</h4>
               <p className="font-body text-sm text-muted-foreground max-w-xs mb-6">Create a piece that is uniquely yours. From sketch to final polish.</p>
-              <button className="w-fit text-primary font-headline text-xs uppercase tracking-widest hover-underline">Inquire</button>
+              <Link href="/bespoke" className="w-fit text-primary font-headline text-xs uppercase tracking-widest hover-underline">Inquire</Link>
             </div>
             {bespokeImage && (
               <Image 
@@ -164,53 +164,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-24 px-8 border-t border-white/5">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
-          <div className="md:col-span-1">
-            <h3 className="font-headline text-2xl uppercase tracking-tighter mb-6">Yaso</h3>
-            <p className="font-body text-sm text-muted-foreground leading-relaxed">
-              Timeless designs, sustainably crafted. <br/>Based in London, available globally.
-            </p>
-          </div>
-          <div>
-            <h5 className="font-headline text-xs uppercase tracking-widest mb-6">Studio</h5>
-            <ul className="flex flex-col gap-4 text-sm font-body text-muted-foreground">
-              <li><Link href="/collections" className="hover:text-white transition-colors">Collections</Link></li>
-              <li><Link href="/about" className="hover:text-white transition-colors">About</Link></li>
-              <li><Link href="/bespoke" className="hover:text-white transition-colors">Bespoke</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h5 className="font-headline text-xs uppercase tracking-widest mb-6">Inquiries</h5>
-            <ul className="flex flex-col gap-4 text-sm font-body text-muted-foreground">
-              <li><Link href="/shipping" className="hover:text-white transition-colors">Shipping</Link></li>
-              <li><Link href="/returns" className="hover:text-white transition-colors">Returns</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition-colors">Contact</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h5 className="font-headline text-xs uppercase tracking-widest mb-6">Join Us</h5>
-            <p className="font-body text-xs text-muted-foreground mb-4">Sign up for editorial updates and early access.</p>
-            <div className="flex gap-2">
-              <input 
-                type="email" 
-                placeholder="EMAIL ADDRESS" 
-                className="bg-transparent border-b border-white/20 py-2 text-xs font-headline w-full focus:outline-none focus:border-primary transition-colors"
-              />
-              <button className="font-headline text-[10px] uppercase tracking-widest">Sign Up</button>
-            </div>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto mt-24 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] uppercase tracking-[0.2em] font-headline text-muted-foreground">
-          <p>© 2024 Yaso Jewellery Designs & Accessories. All Rights Reserved.</p>
-          <div className="flex gap-8">
-            <Link href="/privacy" className="hover:text-white">Privacy</Link>
-            <Link href="/terms" className="hover:text-white">Terms</Link>
-            <Link href="https://instagram.com" className="hover:text-white">Instagram</Link>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }

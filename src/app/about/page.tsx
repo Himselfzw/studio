@@ -2,6 +2,7 @@
 "use client";
 
 import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { useDoc, useCollection, useMemoFirebase, useFirestore } from "@/firebase";
 import { doc, collection } from "firebase/firestore";
@@ -12,11 +13,9 @@ export default function AboutPage() {
   useScrollReveal();
   const db = useFirestore();
 
-  // Fetch the main about page content
   const aboutDocRef = useMemoFirebase(() => doc(db, "aboutPages", "main"), [db]);
   const { data: aboutData, isLoading: isPageLoading } = useDoc(aboutDocRef);
 
-  // Fetch team members
   const teamRef = useMemoFirebase(() => collection(db, "aboutPages", "main", "teamMembers"), [db]);
   const { data: teamMembers, isLoading: isTeamLoading } = useCollection(teamRef);
 
@@ -32,7 +31,6 @@ export default function AboutPage() {
     );
   }
 
-  // Fallback if no data exists yet
   const content = aboutData || {
     title: "Our Story",
     content: "Yaso was born from a desire to merge the discipline of architecture with the delicate art of fine jewellery. Founded in 2018, our London-based studio focuses on creating sculptural pieces that celebrate form, light, and the enduring strength of precious metals.\n\nEvery piece is a dialogue between the artisan and the material, hand-sculpted to capture a moment of fluid motion in permanent form.",
@@ -44,7 +42,6 @@ export default function AboutPage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      {/* Hero Section */}
       <section className="pt-40 pb-20 px-8 border-b border-white/5">
         <div className="max-w-4xl mx-auto reveal-on-scroll">
           <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-6 block">The Studio</span>
@@ -65,7 +62,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Mission Section */}
       <section className="py-24 px-8 bg-[#050505]">
         <div className="max-w-4xl mx-auto text-center reveal-on-scroll">
           <h2 className="font-headline text-xs uppercase tracking-[0.5em] text-primary mb-12">The Mission</h2>
@@ -75,7 +71,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Team Section */}
       <section className="py-24 px-8 max-w-7xl mx-auto">
         <div className="mb-16 reveal-on-scroll">
           <h2 className="font-headline text-2xl uppercase tracking-widest">The Collective</h2>
@@ -106,14 +101,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <footer className="py-24 px-8 border-t border-white/5 text-center">
-        <div className="max-w-7xl mx-auto">
-          <h3 className="font-headline text-2xl uppercase tracking-tighter mb-8">Yaso</h3>
-          <p className="font-body text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            © 2024 Yaso Jewellery Designs & Accessories.
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }

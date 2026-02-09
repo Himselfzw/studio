@@ -5,6 +5,7 @@ import { useDoc, useMemoFirebase, useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useParams } from "next/navigation";
 import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -62,7 +63,6 @@ export default function ProductDetailPage() {
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
-          {/* Image Gallery */}
           <div className="lg:col-span-7 space-y-6">
             <div className="aspect-[4/5] relative bg-card border border-white/5 overflow-hidden">
               {img && (
@@ -77,7 +77,6 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
-          {/* Product Details */}
           <div className="lg:col-span-5 space-y-12 lg:sticky lg:top-32">
             <div>
               <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-4 block">{product.category}</span>
@@ -120,14 +119,7 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
-      <footer className="py-24 px-8 border-t border-white/5 text-center">
-        <div className="max-w-7xl mx-auto">
-          <h3 className="font-headline text-2xl uppercase tracking-tighter mb-8">Yaso</h3>
-          <p className="font-body text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            © 2024 Yaso Jewellery Designs & Accessories. Studio London.
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }
