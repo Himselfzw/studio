@@ -5,6 +5,7 @@ import { useState, useRef } from "react";
 import { Play, Pause } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import Link from "next/link";
 
 export function HeroVideo() {
   const [isPlaying, setIsPlaying] = useState(true);
@@ -64,9 +65,11 @@ export function HeroVideo() {
           Experience the intersection of traditional craftsmanship and modern architectural design.
         </p>
         <div className="reveal-on-scroll flex gap-4">
-          <button className="px-8 py-3 bg-white text-black font-headline text-sm uppercase tracking-widest hover:bg-primary hover:text-white transition-all duration-300">
-            Discover Collection
-          </button>
+          <Link href="/collections">
+            <button className="px-8 py-3 bg-white text-black font-headline text-sm uppercase tracking-widest hover:bg-primary hover:text-white transition-all duration-300">
+              Discover Collection
+            </button>
+          </Link>
         </div>
       </div>
 
