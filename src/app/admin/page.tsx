@@ -13,18 +13,19 @@ import {
   ArrowRight,
   LayoutDashboard,
   Lock,
-  Unlock
+  Unlock,
+  LogOut
 } from "lucide-react";
 import Link from "next/link";
 import { useUser, useAuth } from "@/firebase";
-import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+import { signOut } from "firebase/auth";
 
 export default function AdminDashboard() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
 
-  const handleLogin = () => {
-    initiateAnonymousSignIn(auth);
+  const handleLogout = () => {
+    signOut(auth);
   };
 
   const adminSections = [
@@ -72,19 +73,26 @@ export default function AdminDashboard() {
               </div>
               <div className="space-y-1">
                 <h3 className="font-headline text-lg uppercase">Read-Only Mode</h3>
-                <p className="text-sm text-muted-foreground">You must start an admin session to save changes to the database.</p>
+                <p className="text-sm text-muted-foreground">You must authenticate via the portal to save changes to the studio database.</p>
               </div>
             </div>
-            <Button onClick={handleLogin} className="bg-white text-black hover:bg-primary hover:text-white px-8 h-12 uppercase font-headline text-xs tracking-widest">
-              Start Admin Session
-            </Button>
+            <Link href="/login">
+              <Button className="bg-white text-black hover:bg-primary hover:text-white px-8 h-12 uppercase font-headline text-xs tracking-widest">
+                Go to Portal
+              </Button>
+            </Link>
           </div>
         )}
 
         {user && (
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500">
-            <Unlock className="w-3 h-3" />
-            <span>Authenticated Management Session Active</span>
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500">
+              <Unlock className="w-3 h-3" />
+              <span>Authenticated Management Session Active</span>
+            </div>
+            <Button onClick={handleLogout} variant="ghost" className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-red-500">
+              <LogOut className="w-3 h-3 mr-2" /> End Session
+            </Button>
           </div>
         )}
 

@@ -2,12 +2,14 @@
 "use client";
 
 import Link from "next/link";
-import { Search, ShoppingBag, Menu, X } from "lucide-react";
+import { Search, ShoppingBag, Menu, Lock } from "lucide-react";
 import { useState } from "react";
 import { SearchOverlay } from "@/components/search-overlay";
+import { useUser } from "@/firebase";
 
 export function Navigation() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { user } = useUser();
 
   return (
     <>
@@ -22,6 +24,7 @@ export function Navigation() {
           <Link href="/collections" className="hover-underline">Collections</Link>
           <Link href="/about" className="hover-underline">About</Link>
           <Link href="/bespoke" className="hover-underline">Bespoke</Link>
+          <Link href="/contact" className="hover-underline">Contact</Link>
         </div>
 
         <div className="flex items-center gap-6">
@@ -32,6 +35,9 @@ export function Navigation() {
           >
             <Search className="w-5 h-5" />
           </button>
+          <Link href="/login" className={`p-1 transition-colors ${user ? 'text-primary' : 'hover:text-primary'}`} aria-label="Portal">
+            <Lock className="w-5 h-5" />
+          </Link>
           <button className="p-1 hover:text-primary transition-colors" aria-label="Cart">
             <ShoppingBag className="w-5 h-5" />
           </button>
