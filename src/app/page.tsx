@@ -7,109 +7,82 @@ import { ProductCard } from "@/components/product-card";
 import { MaterialSection } from "@/components/material-section";
 import { Footer } from "@/components/footer";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, limit } from "firebase/firestore";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Link from "next/link";
 import Image from "next/image";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
   useScrollReveal();
+  const db = useFirestore();
 
-  const products = [
-    {
-      id: "ring-1",
-      name: "The Arc Ring",
-      price: "$2,400",
-      category: "Rings",
-      imageId: "product-ring-1"
-    },
-    {
-      id: "necklace-1",
-      name: "Sapphire Drop",
-      price: "$4,800",
-      category: "Necklaces",
-      imageId: "product-necklace-1"
-    },
-    {
-      id: "earrings-1",
-      name: "Emerald Studs",
-      price: "$3,100",
-      category: "Earrings",
-      imageId: "product-earrings-1"
-    }
-  ];
+  // Fetch featured products from the real catalog
+  const featuredQuery = useMemoFirebase(() => query(collection(db, "products"), limit(4)), [db]);
+  const { data: products, isLoading } = useCollection(featuredQuery);
 
   const bespokeImage = PlaceHolderImages.find(img => img.id === 'bespoke-workshop');
-  const solarisRing = PlaceHolderImages.find(img => img.id === 'product-ring-2');
 
   return (
     <main className="min-h-screen bg-black">
       <Navigation />
       <HeroVideo />
 
-      {/* Featured Bento Grid */}
-      <section className="py-24 px-8 max-w-7xl mx-auto">
-        <div className="flex justify-between items-end mb-16 reveal-on-scroll">
-          <div>
-            <span className="text-primary font-headline text-xs uppercase tracking-tight mb-4 block">Curated</span>
-            <h2 className="font-headline text-4xl md:text-5xl uppercase tracking-tight">The Sculptural <br/>Series</h2>
+      {/* Featured Series - Refined Grid */}
+      <section className="py-32 px-8 max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row justify-between items-baseline mb-20 reveal-on-scroll">
+          <div className="max-w-xl">
+            <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-6 block">Featured Series</span>
+            <h2 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter leading-none">
+              Architectural <br/><span className="italic text-muted-foreground font-light">Elegance</span>
+            </h2>
           </div>
-          <Link href="/collections" className="font-headline text-xs uppercase tracking-widest border-b border-white/20 pb-1 hover:border-primary transition-colors">
-            View All Pieces
+          <Link href="/collections" className="mt-8 md:mt-0 font-headline text-[10px] uppercase tracking-[0.3em] border-b border-primary/30 pb-2 hover:border-primary transition-all duration-500">
+            Explore Full Catalog
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          <div className="md:col-span-8 reveal-on-scroll h-full">
-            {(() => {
-              const img = PlaceHolderImages.find(i => i.id === products[0].imageId);
-              if (!img) return null;
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {isLoading ? (
+            Array(4).fill(0).map((_, i) => (
+              <div key={i} className="space-y-4">
+                <Skeleton className="aspect-[4/5] w-full" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-1/4" />
+              </div>
+            ))
+          ) : (
+            products?.map((product) => {
+              const libImg = PlaceHolderImages.find(i => i.id === product.imageId);
               return (
-                <ProductCard 
-                  {...products[0]} 
-                  imageUrl={img.imageUrl}
-                  imageHint={img.imageHint}
-                />
+                <div key={product.id} className="reveal-on-scroll">
+                  <ProductCard 
+                    id={product.id}
+                    name={product.name}
+                    price={`$${product.price?.toLocaleString()}`}
+                    category={product.category}
+                    imageUrl={product.imageUrl || libImg?.imageUrl || "https://picsum.photos/seed/product/600/750"}
+                    imageHint={libImg?.imageHint || "luxury jewellery"}
+                  />
+                </div>
               );
-            })()}
-          </div>
-          
-          <div className="md:col-span-4 flex flex-col gap-6">
-            <div className="reveal-on-scroll flex-1">
-              {(() => {
-                const img = PlaceHolderImages.find(i => i.id === products[1].imageId);
-                if (!img) return null;
-                return (
-                  <ProductCard 
-                    {...products[1]} 
-                    imageUrl={img.imageUrl}
-                    imageHint={img.imageHint}
-                  />
-                );
-              })()}
-            </div>
-            <div className="reveal-on-scroll flex-1">
-              {(() => {
-                const img = PlaceHolderImages.find(i => i.id === products[2].imageId);
-                if (!img) return null;
-                return (
-                  <ProductCard 
-                    {...products[2]} 
-                    imageUrl={img.imageUrl}
-                    imageHint={img.imageHint}
-                  />
-                );
-              })()}
-            </div>
-          </div>
+            })
+          )}
+          {(!products || products.length === 0) && !isLoading && (
+             <div className="col-span-full py-20 text-center border border-dashed border-white/5">
+                <p className="text-muted-foreground font-body italic">The curated series is being prepared. Visit the admin panel to add pieces.</p>
+             </div>
+          )}
         </div>
       </section>
 
       <MaterialSection />
 
       {/* Philosophy Section */}
-      <section className="py-32 px-8 bg-[#050505] text-center overflow-hidden">
+      <section className="py-40 px-8 bg-[#050505] text-center overflow-hidden border-y border-white/5">
         <div className="max-w-4xl mx-auto reveal-on-scroll">
-          <span className="text-accent font-headline text-xs uppercase tracking-[0.4em] mb-12 block">Philosophy</span>
+          <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-12 block">Philosophy</span>
           <h2 className="font-headline text-3xl md:text-5xl uppercase tracking-tighter leading-tight mb-16 text-white/90">
             "Design is not just what it looks like and feels like. Design is how it <span className="text-primary italic">endures</span>."
           </h2>
@@ -117,49 +90,36 @@ export default function Home() {
             Yaso was founded on the belief that jewellery should be as enduring as the moments it commemorates. 
             Every piece is hand-sculpted in our studio, blending geometric precision with organic fluidity.
           </p>
-          <Link href="/about" className="inline-block px-12 py-4 border border-white/20 font-headline text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-500">
-            Our Story
+          <Link href="/about" className="inline-block px-12 py-4 border border-white/20 font-headline text-[10px] uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-700">
+            Discover Our Story
           </Link>
         </div>
       </section>
 
-      {/* Second Bento Row - Gallery Style */}
-      <section className="py-24 px-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div className="md:col-span-2 aspect-video bg-card overflow-hidden reveal-on-scroll relative">
-            <div className="p-12 h-full flex flex-col justify-end bg-gradient-to-t from-black/80 to-transparent relative z-10">
-              <h4 className="font-headline text-2xl uppercase mb-2">Bespoke Design</h4>
-              <p className="font-body text-sm text-muted-foreground max-w-xs mb-6">Create a piece that is uniquely yours. From sketch to final polish.</p>
-              <Link href="/bespoke" className="w-fit text-primary font-headline text-xs uppercase tracking-widest hover-underline">Inquire</Link>
+      {/* Workshop Call to Action */}
+      <section className="py-32 px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+          <div className="reveal-on-scroll order-2 md:order-1">
+            <div className="relative aspect-[16/10] overflow-hidden border border-white/10">
+              {bespokeImage && (
+                <Image 
+                  src={bespokeImage.imageUrl}
+                  alt="Bespoke Workshop"
+                  fill
+                  className="object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-1000"
+                />
+              )}
             </div>
-            {bespokeImage && (
-              <Image 
-                src={bespokeImage.imageUrl}
-                alt={bespokeImage.description}
-                fill
-                className="object-cover opacity-30 absolute inset-0"
-                data-ai-hint={bespokeImage.imageHint}
-              />
-            )}
           </div>
-          <div className="reveal-on-scroll">
-            {solarisRing && (
-              <ProductCard 
-                id="ring-2"
-                name="Solaris Band"
-                category="Rings"
-                price="$1,900"
-                imageUrl={solarisRing.imageUrl}
-                imageHint={solarisRing.imageHint}
-              />
-            )}
-          </div>
-          <div className="reveal-on-scroll">
-            <div className="bg-primary/10 p-8 h-full flex flex-col justify-center items-center border border-primary/20">
-              <span className="font-headline text-6xl text-primary opacity-20 mb-4">∞</span>
-              <h4 className="font-headline text-lg uppercase mb-2">Lifetime Care</h4>
-              <p className="font-body text-xs text-center text-muted-foreground">Complimentary resizing and cleaning for life.</p>
-            </div>
+          <div className="reveal-on-scroll order-1 md:order-2 space-y-8">
+            <span className="text-primary font-headline text-[10px] uppercase tracking-[0.4em]">The Workshop</span>
+            <h3 className="font-headline text-4xl uppercase tracking-tighter">Bespoke <br/>Commissioning</h3>
+            <p className="font-body text-muted-foreground leading-relaxed max-w-md">
+              For visions that transcend our curated collections, our master artisans are available for private bespoke commissions. We transform your concepts into architectural reality.
+            </p>
+            <Link href="/bespoke" className="inline-block font-headline text-[10px] uppercase tracking-[0.3em] text-primary hover:text-white transition-colors border-b border-primary/20 pb-1">
+              Start a Conversation
+            </Link>
           </div>
         </div>
       </section>
