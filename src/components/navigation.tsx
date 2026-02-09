@@ -2,16 +2,24 @@
 "use client";
 
 import Link from "next/link";
-import { Search, ShoppingBag, Menu, Lock } from "lucide-react";
+import { Search, ShoppingBag, Menu, Lock, X } from "lucide-react";
 import { useState } from "react";
 import { SearchOverlay } from "@/components/search-overlay";
 import { useUser } from "@/firebase";
 import { useCart } from "@/context/cart-context";
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 export function Navigation() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { user } = useUser();
   const { setIsCartOpen, totalItems } = useCart();
+
+  const navLinks = [
+    { href: "/collections", label: "Collections" },
+    { href: "/about", label: "About" },
+    { href: "/bespoke", label: "Bespoke" },
+    { href: "/contact", label: "Contact" },
+  ];
 
   return (
     <>
@@ -23,10 +31,11 @@ export function Navigation() {
         </div>
         
         <div className="hidden md:flex items-center gap-12 text-sm uppercase tracking-widest font-headline">
-          <Link href="/collections" className="hover-underline">Collections</Link>
-          <Link href="/about" className="hover-underline">About</Link>
-          <Link href="/bespoke" className="hover-underline">Bespoke</Link>
-          <Link href="/contact" className="hover-underline">Contact</Link>
+          {navLinks.map((link) => (
+            <Link key={link.href} href={link.href} className="hover-underline">
+              {link.label}
+            </Link>
+          ))}
         </div>
 
         <div className="flex items-center gap-6">
@@ -37,9 +46,11 @@ export function Navigation() {
           >
             <Search className="w-5 h-5" />
           </button>
-          <Link href="/login" className={`p-1 transition-colors ${user ? 'text-primary' : 'hover:text-primary'}`} aria-label="Portal">
+          
+          <Link href="/login" className={`p-1 transition-colors ${user ? 'text-primary' : 'hover:text-primary'} hidden sm:block`} aria-label="Portal">
             <Lock className="w-5 h-5" />
           </Link>
+
           <button 
             onClick={() => setIsCartOpen(true)}
             className="p-1 hover:text-primary transition-colors relative" 
@@ -52,9 +63,46 @@ export function Navigation() {
               </span>
             )}
           </button>
-          <button className="p-1 md:hidden hover:text-primary transition-colors" aria-label="Menu">
-            <Menu className="w-5 h-5" />
-          </button>
+
+          {/* Mobile Menu */}
+          <Sheet>
+            <SheetTrigger asChild>
+              <button className="p-1 md:hidden hover:text-primary transition-colors" aria-label="Menu">
+                <Menu className="w-5 h-5" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="right" className="bg-black border-l border-white/5 p-0 flex flex-col w-[300px]">
+              <SheetHeader className="p-8 border-b border-white/5 text-left">
+                <SheetTitle className="font-headline text-xl uppercase tracking-tighter text-white">
+                  Studio Menu
+                </SheetTitle>
+              </SheetHeader>
+              <div className="flex flex-col p-8 gap-8">
+                {navLinks.map((link) => (
+                  <SheetTrigger key={link.href} asChild>
+                    <Link 
+                      href={link.href} 
+                      className="font-headline text-lg uppercase tracking-[0.2em] hover:text-primary transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </SheetTrigger>
+                ))}
+              </div>
+              <div className="mt-auto p-8 border-t border-white/5 bg-zinc-950/50">
+                <SheetTrigger asChild>
+                  <Link href="/login" className="flex items-center justify-between group">
+                    <div className="flex items-center gap-3">
+                      <Lock className={`w-4 h-4 ${user ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <span className="font-headline text-[10px] uppercase tracking-[0.4em] text-muted-foreground group-hover:text-white transition-colors">
+                        {user ? 'Management Active' : 'Studio Portal'}
+                      </span>
+                    </div>
+                  </Link>
+                </SheetTrigger>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </nav>
 
