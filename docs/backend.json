@@ -29,6 +29,28 @@
       },
       "required": ["name", "group", "imageId"]
     },
+    "SharedSelection": {
+      "title": "Shared Selection",
+      "description": "A snapshot of a customer's curated cart for inquiry",
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "price": { "type": "number" },
+              "imageUrl": { "type": "string" },
+              "quantity": { "type": "number" }
+            }
+          }
+        },
+        "totalPrice": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "UserProfile": {
       "title": "User Profile",
       "description": "Administrative profile data",
@@ -71,6 +93,10 @@
     "/collections/{collectionId}": {
       "schema": "Collection",
       "description": "Thematic collections"
+    },
+    "/selections/{selectionId}": {
+      "schema": "SharedSelection",
+      "description": "Customer inquiry snapshots"
     },
     "/config/site": {
       "schema": "SiteConfig",

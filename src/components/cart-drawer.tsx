@@ -1,58 +1,75 @@
+
 'use client';
 
 import { useCart } from '@/context/cart-context';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Minus, Plus, Trash2, Send, ShoppingBag } from 'lucide-react';
+import { Minus, Plus, Trash2, Send, ShoppingBag, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, collection, addDoc } from 'firebase/firestore';
+import { useState } from 'react';
+import { toast } from '@/hooks/use-toast';
 
 export function CartDrawer() {
-  const { items, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, totalPrice, totalItems } = useCart();
+  const { items, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, totalPrice } = useCart();
+  const [isGeneratingLink, setIsGeneratingLink] = useState(false);
   const db = useFirestore();
   const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
   const { data: config } = useDoc(configRef);
 
-  const handleWhatsAppSend = () => {
+  const handleWhatsAppSend = async () => {
     if (items.length === 0) return;
 
-    // Standardize the WhatsApp number for the API
-    let rawNumber = config?.whatsappNumber || '0778636520';
-    let sanitizedNumber = rawNumber.replace(/\D/g, '');
-    
-    // Ensure Zimbabwe country code (263) is present
-    if (sanitizedNumber.startsWith('0') && sanitizedNumber.length === 10) {
-      sanitizedNumber = '263' + sanitizedNumber.substring(1);
-    } else if (sanitizedNumber.length === 9) {
-      sanitizedNumber = '263' + sanitizedNumber;
-    }
-    
-    const studioName = "Yaso Studio";
-    const websiteUrl = typeof window !== 'undefined' ? window.location.origin : '';
-    
-    let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your Zimbabwean studio and would like to discuss commissioning details:\n\n`;
-    
-    items.forEach((item, index) => {
-      message += `*${index + 1}. ${item.name.toUpperCase()}*\n`;
-      message += `Price: $${item.price.toLocaleString()}\n`;
-      message += `Quantity: ${item.quantity}\n`;
-      message += `Product Link: ${websiteUrl}/product/${item.id}\n`;
-      
-      // Include the direct image URL if it's not a local base64 upload
-      if (item.imageUrl && !item.imageUrl.startsWith('data:')) {
-        message += `Image Reference: ${item.imageUrl}\n`;
-      }
-      message += `\n`;
-    });
-    
-    message += `*Total Selection Value: $${totalPrice.toLocaleString()}*\n\n`;
-    message += `Sent from the Yaso Architectural Studio website.`;
+    setIsGeneratingLink(true);
 
-    const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/${sanitizedNumber}?text=${encodedMessage}`;
-    
-    window.open(whatsappUrl, '_blank');
+    try {
+      // Create a snapshot of the selection for sharing
+      const selectionRef = collection(db, 'selections');
+      const docRef = await addDoc(selectionRef, {
+        items: items.map(item => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          imageUrl: item.imageUrl.startsWith('data:') ? 'Custom Studio Upload' : item.imageUrl,
+          quantity: item.quantity
+        })),
+        totalPrice,
+        createdAt: new Date().toISOString()
+      });
+
+      // Standardize the WhatsApp number
+      let rawNumber = config?.whatsappNumber || '263778636520';
+      let sanitizedNumber = rawNumber.replace(/\D/g, '');
+      
+      const studioName = "Yaso Studio";
+      const websiteUrl = typeof window !== 'undefined' ? window.location.origin : '';
+      const shareUrl = `${websiteUrl}/selection/${docRef.id}`;
+      
+      let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your Zimbabwean studio and would like to discuss commissioning details.\n\n`;
+      message += `*View My Full Curated Selection:* \n${shareUrl}\n\n`;
+      message += `Selection Summary:\n`;
+      items.forEach((item, index) => {
+        message += `- ${item.name} (x${item.quantity})\n`;
+      });
+      message += `\n*Total Value: $${totalPrice.toLocaleString()}*\n\n`;
+      message += `Sent from the Yaso Architectural Studio website.`;
+
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappUrl = `https://wa.me/${sanitizedNumber}?text=${encodedMessage}`;
+      
+      window.open(whatsappUrl, '_blank');
+      setIsCartOpen(false);
+    } catch (error) {
+      console.error("Failed to generate selection link", error);
+      toast({
+        variant: "destructive",
+        title: "Inquiry Failed",
+        description: "We couldn't generate a secure link for your selection. Please try again."
+      });
+    } finally {
+      setIsGeneratingLink(false);
+    }
   };
 
   return (
@@ -124,15 +141,20 @@ export function CartDrawer() {
           </div>
           
           <Button 
-            disabled={items.length === 0}
+            disabled={items.length === 0 || isGeneratingLink}
             onClick={handleWhatsAppSend}
             className="w-full h-14 bg-white text-black hover:bg-primary hover:text-white rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all"
           >
-            <Send className="w-4 h-4 mr-2" /> Send Inquiry via WhatsApp
+            {isGeneratingLink ? (
+              <Loader2 className="w-4 h-4 animate-spin mr-2" />
+            ) : (
+              <Send className="w-4 h-4 mr-2" />
+            )}
+            Send Inquiry via WhatsApp
           </Button>
           
           <p className="text-[8px] uppercase tracking-widest text-center text-muted-foreground leading-relaxed">
-            Your selection will be sent as a formatted catalogue with links that lead back to the studio's website.
+            A secure link to your full curated selection will be generated and sent directly to the studio.
           </p>
         </SheetFooter>
       </SheetContent>
