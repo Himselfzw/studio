@@ -26,7 +26,7 @@ export function HeroVideo() {
   };
 
   return (
-    <section className="relative h-screen w-full overflow-hidden bg-black">
+    <section className="relative h-[85vh] sm:h-screen w-full overflow-hidden bg-black">
       {/* Editorial Video / Image Fallback */}
       <div className="absolute inset-0 z-0">
         {videoUrl ? (
@@ -55,15 +55,15 @@ export function HeroVideo() {
       </div>
 
       {/* Hero Content */}
-      <div className="relative z-10 flex h-full flex-col items-center justify-center px-4 sm:px-6 text-center">
-        <h1 className="reveal-on-scroll font-headline text-4xl sm:text-5xl md:text-8xl font-light uppercase tracking-tighter mb-6 text-white leading-none">
+      <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
+        <h1 className="reveal-on-scroll font-headline text-3xl sm:text-5xl md:text-8xl font-light uppercase tracking-tighter mb-6 text-white leading-none">
           Crafted For <br className="sm:hidden" /><span className="italic">Eternity</span>
         </h1>
-        <p className="reveal-on-scroll font-body text-base sm:text-lg md:text-xl text-foreground/80 max-w-2xl mb-12 px-4">
-          Experience the intersection of traditional craftsmanship and modern architectural design.
+        <p className="reveal-on-scroll font-body text-sm sm:text-lg md:text-xl text-foreground/80 max-w-2xl mb-12">
+          Experience the intersection of traditional Zimbabwean craftsmanship and modern architectural design.
         </p>
-        <div className="reveal-on-scroll flex flex-col sm:flex-row gap-4">
-          <Link href="/collections">
+        <div className="reveal-on-scroll flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+          <Link href="/collections" className="w-full sm:w-auto">
             <button className="w-full sm:w-auto px-10 py-4 bg-white text-black font-headline text-[10px] uppercase tracking-[0.3em] hover:bg-primary hover:text-white transition-all duration-300">
               Discover Collection
             </button>
@@ -86,7 +86,7 @@ export function HeroVideo() {
       )}
 
       {/* Scroll Indicator */}
-      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4">
+      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 hidden sm:flex">
         <span className="font-headline text-[10px] uppercase tracking-[0.4em] text-foreground/40">Scroll</span>
         <div className="w-px h-12 bg-gradient-to-b from-foreground/40 to-transparent" />
       </div>

@@ -24,7 +24,7 @@ export default function Home() {
   const bespokeImage = PlaceHolderImages.find(img => img.id === 'bespoke-workshop');
 
   return (
-    <main className="min-h-screen bg-black">
+    <main className="min-h-screen bg-black overflow-x-hidden">
       <Navigation />
       <HeroVideo />
 
@@ -33,7 +33,7 @@ export default function Home() {
         <div className="flex flex-col md:flex-row justify-between items-baseline mb-12 md:mb-20 reveal-on-scroll">
           <div className="max-w-xl">
             <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-4 md:mb-6 block">Featured Series</span>
-            <h2 className="font-headline text-3xl md:text-6xl uppercase tracking-tighter leading-tight">
+            <h2 className="font-headline text-3xl sm:text-4xl md:text-6xl uppercase tracking-tighter leading-tight">
               Architectural <br/><span className="italic text-muted-foreground font-light">Elegance</span>
             </h2>
           </div>
@@ -80,13 +80,13 @@ export default function Home() {
 
       {/* Philosophy Section */}
       <section className="py-24 md:py-40 px-4 sm:px-8 bg-[#050505] text-center overflow-hidden border-y border-white/5">
-        <div className="max-w-4xl mx-auto reveal-on-scroll">
+        <div className="max-w-4xl mx-auto reveal-on-scroll px-4">
           <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-8 md:mb-12 block">Philosophy</span>
-          <h2 className="font-headline text-2xl md:text-5xl uppercase tracking-tighter leading-tight mb-8 md:mb-16 text-white/90">
+          <h2 className="font-headline text-2xl sm:text-3xl md:text-5xl uppercase tracking-tighter leading-tight mb-8 md:mb-16 text-white/90">
             "Design is not just what it looks like and feels like. Design is how it <span className="text-primary italic">endures</span>."
           </h2>
-          <p className="font-body text-base md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8 md:mb-16">
-            Yaso was founded on the belief that jewellery should be as enduring as the moments it commemorates. 
+          <p className="font-body text-sm md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8 md:mb-16">
+            Yaso was founded on the belief that jewellery should be as enduring as the moments it commemorates. Hand-sculpted in Zimbabwe, our pieces merge architecture with fine art.
           </p>
           <Link href="/about" className="inline-block px-10 py-4 border border-white/20 font-headline text-[10px] uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-500">
             Discover Our Story
@@ -113,7 +113,7 @@ export default function Home() {
             <span className="text-primary font-headline text-[10px] uppercase tracking-[0.4em]">The Workshop</span>
             <h3 className="font-headline text-3xl md:text-4xl uppercase tracking-tighter">Bespoke <br/>Commissioning</h3>
             <p className="font-body text-sm md:text-base text-muted-foreground leading-relaxed max-w-md">
-              For visions that transcend our curated collections, our master artisans are available for private bespoke commissions.
+              For visions that transcend our curated collections, our master artisans in Zimbabwe are available for private bespoke commissions.
             </p>
             <Link href="/bespoke" className="inline-block font-headline text-[10px] uppercase tracking-[0.3em] text-primary hover:text-white transition-colors border-b border-primary/20 pb-1">
               Start a Conversation

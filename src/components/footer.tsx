@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -35,19 +34,19 @@ export function Footer() {
   ].filter(link => !!link.url);
 
   return (
-    <footer className="py-24 px-8 border-t border-white/5 bg-black">
+    <footer className="py-20 md:py-24 px-6 md:px-8 border-t border-white/5 bg-black">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
         <div className="md:col-span-1">
           <Link href="/">
             <Logo variant="footer" className="items-start mb-6" />
           </Link>
-          <p className="font-body text-xs text-muted-foreground leading-relaxed mt-6">
-            {config?.footerAbout || "Architectural excellence in every detail. Proudly Zimbabwean owned and based studio, available globally."}
+          <p className="font-body text-[10px] md:text-xs text-muted-foreground leading-relaxed mt-6">
+            {config?.footerAbout || "Architectural excellence in every detail. Proudly Zimbabwean owned and based studio, hand-sculpting fine jewellery legacies since 2018."}
           </p>
         </div>
         <div>
           <h5 className="font-headline text-[10px] uppercase tracking-widest mb-6 text-primary">Studio</h5>
-          <ul className="flex flex-col gap-4 text-xs font-headline uppercase tracking-widest text-muted-foreground">
+          <ul className="flex flex-col gap-4 text-[9px] md:text-xs font-headline uppercase tracking-widest text-muted-foreground">
             <li><Link href="/collections" className="hover:text-white transition-colors">Collections</Link></li>
             <li><Link href="/about" className="hover:text-white transition-colors">Our Story</Link></li>
             <li><Link href="/bespoke" className="hover:text-white transition-colors">Workshop</Link></li>
@@ -55,7 +54,7 @@ export function Footer() {
         </div>
         <div>
           <h5 className="font-headline text-[10px] uppercase tracking-widest mb-6 text-primary">Inquiries</h5>
-          <ul className="flex flex-col gap-4 text-xs font-headline uppercase tracking-widest text-muted-foreground">
+          <ul className="flex flex-col gap-4 text-[9px] md:text-xs font-headline uppercase tracking-widest text-muted-foreground">
             <li><Link href="/contact" className="hover:text-white transition-colors">Contact</Link></li>
             <li><Link href="/shipping" className="hover:text-white transition-colors">Shipping</Link></li>
             <li><Link href="/returns" className="hover:text-white transition-colors">Returns</Link></li>
@@ -63,7 +62,7 @@ export function Footer() {
         </div>
         <div>
           <h5 className="font-headline text-[10px] uppercase tracking-widest mb-6 text-primary">Join Us</h5>
-          <p className="font-body text-[10px] text-muted-foreground mb-4 uppercase tracking-widest">Sign up for editorial updates.</p>
+          <p className="font-body text-[9px] text-muted-foreground mb-4 uppercase tracking-widest">Sign up for editorial updates.</p>
           <div className="flex gap-2">
             <input 
               type="email" 
@@ -75,14 +74,14 @@ export function Footer() {
         </div>
       </div>
       
-      <div className="max-w-7xl mx-auto mt-24 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[9px] uppercase tracking-[0.3em] font-headline text-muted-foreground">
-        <div className="flex flex-col items-center md:items-start gap-2">
-          <p>© 2026 Yaso Jewellery Designs. | Zimbabwean Owned | Designed by PROGRESS FINIYASI</p>
+      <div className="max-w-7xl mx-auto mt-20 md:mt-24 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8 text-[9px] uppercase tracking-[0.3em] font-headline text-muted-foreground">
+        <div className="flex flex-col items-center md:items-start gap-4 text-center md:text-left">
+          <p>© 2026 Yaso Jewellery Designs. | Zimbabwean Owned & Based | Designed by PROGRESS FINIYASI</p>
           <div className="flex items-center gap-4">
-            <span className="text-primary font-bold">0778636520</span>
+            <span className="text-primary font-bold tracking-[0.4em]">0778636520</span>
           </div>
         </div>
-        <div className="flex gap-8 items-center">
+        <div className="flex gap-8 items-center flex-wrap justify-center">
           {socialLinks.map((link) => (
             <Link 
               key={link.id} 
