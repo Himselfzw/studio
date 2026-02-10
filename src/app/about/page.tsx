@@ -22,7 +22,7 @@ export default function AboutPage() {
     return (
       <main className="min-h-screen bg-black text-foreground">
         <Navigation />
-        <div className="pt-32 px-8 max-w-7xl mx-auto space-y-8">
+        <div className="pt-24 px-8 max-w-7xl mx-auto space-y-8">
           <Skeleton className="h-16 w-3/4" />
           <Skeleton className="h-[300px] w-full" />
         </div>
@@ -41,13 +41,13 @@ export default function AboutPage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      <section className="pt-32 pb-16 px-8 border-b border-white/5">
+      <section className="pt-24 pb-12 px-8 border-b border-white/5">
         <div className="max-w-4xl mx-auto reveal-on-scroll">
-          <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-4 block">The Studio</span>
-          <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter mb-8 leading-tight">
+          <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-3 block">The Studio</span>
+          <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter mb-6 leading-tight">
             {content.title}
           </h1>
-          <div className="aspect-[21/9] relative overflow-hidden mb-12 border border-white/5 p-4 bg-[#0a0a0a]">
+          <div className="aspect-[21/9] relative overflow-hidden mb-10 border border-white/5 p-3 bg-[#0a0a0a]">
             <div className="relative w-full h-full">
               <Image 
                 src={content.imageUrl || "https://picsum.photos/seed/about/1200/600"} 
@@ -63,25 +63,25 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="py-20 px-8 bg-[#050505]">
+      <section className="py-16 px-8 bg-[#050505]">
         <div className="max-w-4xl mx-auto text-center reveal-on-scroll">
-          <h2 className="font-headline text-[10px] uppercase tracking-[0.5em] text-primary mb-8">The Mission</h2>
+          <h2 className="font-headline text-[10px] uppercase tracking-[0.5em] text-primary mb-6">The Mission</h2>
           <blockquote className="font-headline text-2xl md:text-4xl italic tracking-tight text-white/80 leading-tight">
             "{content.missionStatement}"
           </blockquote>
         </div>
       </section>
 
-      <section className="py-20 px-8 max-w-7xl mx-auto">
-        <div className="mb-12 reveal-on-scroll">
+      <section className="py-16 px-8 max-w-7xl mx-auto">
+        <div className="mb-10 reveal-on-scroll">
           <h2 className="font-headline text-2xl uppercase tracking-[0.2em]">The Collective</h2>
           <p className="font-body text-[10px] text-muted-foreground mt-2 uppercase tracking-widest">Hand-sculpting the future of form.</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-10">
           {teamMembers?.map((member) => (
             <div key={member.id} className="reveal-on-scroll group">
-              <div className="aspect-[3/4] relative overflow-hidden mb-6 grayscale hover:grayscale-0 transition-all duration-1000 p-2 bg-[#0a0a0a] border border-white/5">
+              <div className="aspect-[3/4] relative overflow-hidden mb-5 grayscale hover:grayscale-0 transition-all duration-1000 p-2 bg-[#0a0a0a] border border-white/5">
                 <div className="relative w-full h-full overflow-hidden">
                   <Image 
                     src={member.imageUrl || "https://picsum.photos/seed/member/400/600"} 
@@ -92,7 +92,7 @@ export default function AboutPage() {
                 </div>
               </div>
               <h3 className="font-headline text-sm uppercase tracking-widest">{member.name}</h3>
-              <p className="text-primary font-headline text-[8px] uppercase tracking-[0.3em] mb-4">{member.title}</p>
+              <p className="text-primary font-headline text-[8px] uppercase tracking-[0.3em] mb-3">{member.title}</p>
               <p className="font-body text-[11px] text-muted-foreground leading-relaxed">
                 {member.bio}
               </p>

@@ -21,7 +21,7 @@ export default function ContactPage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      <section className="pt-32 pb-16 px-8 border-b border-white/5">
+      <section className="pt-24 pb-12 px-8 border-b border-white/5">
         <div className="max-w-7xl mx-auto text-center reveal-on-scroll">
           <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-4 block">Contact Us</span>
           <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter mb-6 leading-none">
@@ -33,12 +33,12 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="py-16 md:py-24 px-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
+      <section className="py-16 md:py-20 px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
           
           {/* Studio Info */}
-          <div className="space-y-12 reveal-on-scroll">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div className="space-y-10 reveal-on-scroll">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-3">
                 <div className="flex items-center gap-3 text-primary">
                   <Mail className="w-4 h-4" />
@@ -81,7 +81,6 @@ export default function ContactPage() {
             </div>
 
             <div className="aspect-video relative overflow-hidden border border-white/5 grayscale opacity-60">
-               {/* Simplified map placeholder */}
                <div className="absolute inset-0 bg-[#0a0a0a] flex items-center justify-center">
                   <span className="font-headline text-[10px] uppercase tracking-[0.5em] text-white/20">Studio Location Map</span>
                </div>
@@ -90,9 +89,9 @@ export default function ContactPage() {
 
           {/* Contact Form */}
           <div className="reveal-on-scroll">
-            <h2 className="font-headline text-2xl uppercase tracking-tight mb-8">Send a Message</h2>
-            <form className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <h2 className="font-headline text-2xl uppercase tracking-tight mb-6">Send a Message</h2>
+            <form className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-2">
                   <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Name</label>
                   <Input className="bg-transparent border-white/10 rounded-none h-12" placeholder="YOUR NAME" />

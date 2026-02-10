@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -48,7 +47,7 @@ export default function SettingsAdmin() {
   const [form, setForm] = useState({
     footerAbout: "",
     whatsappNumber: "",
-    instagram: "",
+    instagram: "https://www.instagram.com/yaso_jewellerydesigns?utm_source=qr&igsh=MW13NHE2eWg4cDE2Mg==",
     pinterest: "",
     linkedin: "",
     facebook: "",
@@ -63,7 +62,7 @@ export default function SettingsAdmin() {
       setForm({
         footerAbout: config.footerAbout || "",
         whatsappNumber: config.whatsappNumber || "",
-        instagram: config.instagram || "",
+        instagram: config.instagram || "https://www.instagram.com/yaso_jewellerydesigns?utm_source=qr&igsh=MW13NHE2eWg4cDE2Mg==",
         pinterest: config.pinterest || "",
         linkedin: config.linkedin || "",
         facebook: config.facebook || "",
@@ -89,11 +88,11 @@ export default function SettingsAdmin() {
   };
 
   return (
-    <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-24">
+    <main className="min-h-screen bg-black text-foreground pt-24 px-8 pb-16">
       <Navigation />
-      <div className="max-w-4xl mx-auto space-y-12">
+      <div className="max-w-4xl mx-auto space-y-10">
         
-        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-4 reveal-on-scroll">
+        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500 mb-2 reveal-on-scroll">
           <Unlock className="w-3 h-3" />
           <span>Authenticated System Management Active</span>
         </div>
@@ -111,9 +110,9 @@ export default function SettingsAdmin() {
           </Button>
         </header>
 
-        <section className="space-y-8 reveal-on-scroll">
+        <section className="space-y-6 reveal-on-scroll">
           <Card className="bg-card border-white/10">
-            <CardHeader>
+            <CardHeader className="py-4">
               <CardTitle className="text-sm uppercase tracking-[0.3em] flex items-center gap-2">
                 <Globe className="w-4 h-4 text-primary" /> Brand & Footer
               </CardTitle>
@@ -132,7 +131,7 @@ export default function SettingsAdmin() {
           </Card>
 
           <Card className="bg-card border-white/10">
-            <CardHeader>
+            <CardHeader className="py-4">
               <CardTitle className="text-sm uppercase tracking-[0.3em] flex items-center gap-2">
                 <MessageCircle className="w-4 h-4 text-primary" /> Studio Integration
               </CardTitle>
@@ -154,7 +153,7 @@ export default function SettingsAdmin() {
           </Card>
 
           <Card className="bg-card border-white/10">
-            <CardHeader>
+            <CardHeader className="py-4">
               <CardTitle className="text-sm uppercase tracking-[0.3em] flex items-center gap-2">
                 <Mail className="w-4 h-4 text-primary" /> Contact Information
               </CardTitle>
@@ -204,7 +203,7 @@ export default function SettingsAdmin() {
           </Card>
 
           <Card className="bg-card border-white/10">
-            <CardHeader>
+            <CardHeader className="py-4">
               <CardTitle className="text-sm uppercase tracking-[0.3em]">Social Media Profiles</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">

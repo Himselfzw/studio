@@ -26,43 +26,45 @@ export function Footer() {
   const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
   const { data: config } = useDoc(configRef);
 
+  const instagramUrl = config?.instagram || "https://www.instagram.com/yaso_jewellerydesigns?utm_source=qr&igsh=MW13NHE2eWg4cDE2Mg==";
+
   const socialLinks = [
-    { id: "instagram", icon: Instagram, url: config?.instagram, label: "Instagram" },
+    { id: "instagram", icon: Instagram, url: instagramUrl, label: "Instagram" },
     { id: "pinterest", icon: PinterestIcon, url: config?.pinterest, label: "Pinterest" },
     { id: "linkedin", icon: Linkedin, url: config?.linkedin, label: "LinkedIn" },
     { id: "facebook", icon: Facebook, url: config?.facebook, label: "Facebook" },
   ].filter(link => !!link.url);
 
   return (
-    <footer className="py-20 md:py-24 px-6 md:px-8 border-t border-white/5 bg-black">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+    <footer className="py-12 md:py-16 px-6 md:px-8 border-t border-white/5 bg-black">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10">
         <div className="md:col-span-1">
           <Link href="/">
             <Logo variant="footer" className="items-start mb-6" />
           </Link>
-          <p className="font-body text-[10px] md:text-xs text-muted-foreground leading-relaxed mt-6">
+          <p className="font-body text-[10px] md:text-xs text-muted-foreground leading-relaxed mt-4">
             {config?.footerAbout || "Architectural excellence in every detail. Proudly Zimbabwean owned and based studio, hand-sculpting fine jewellery legacies since 2018."}
           </p>
         </div>
         <div>
-          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-6 text-primary">Studio</h5>
-          <ul className="flex flex-col gap-4 text-[9px] md:text-xs font-headline uppercase tracking-widest text-muted-foreground">
+          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-4 text-primary">Studio</h5>
+          <ul className="flex flex-col gap-3 text-[9px] md:text-xs font-headline uppercase tracking-widest text-muted-foreground">
             <li><Link href="/collections" className="hover:text-white transition-colors">Collections</Link></li>
             <li><Link href="/about" className="hover:text-white transition-colors">Our Story</Link></li>
             <li><Link href="/bespoke" className="hover:text-white transition-colors">Workshop</Link></li>
           </ul>
         </div>
         <div>
-          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-6 text-primary">Inquiries</h5>
-          <ul className="flex flex-col gap-4 text-[9px] md:text-xs font-headline uppercase tracking-widest text-muted-foreground">
+          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-4 text-primary">Inquiries</h5>
+          <ul className="flex flex-col gap-3 text-[9px] md:text-xs font-headline uppercase tracking-widest text-muted-foreground">
             <li><Link href="/contact" className="hover:text-white transition-colors">Contact</Link></li>
             <li><Link href="/shipping" className="hover:text-white transition-colors">Shipping</Link></li>
             <li><Link href="/returns" className="hover:text-white transition-colors">Returns</Link></li>
           </ul>
         </div>
         <div>
-          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-6 text-primary">Join Us</h5>
-          <p className="font-body text-[9px] text-muted-foreground mb-4 uppercase tracking-widest">Sign up for editorial updates.</p>
+          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-4 text-primary">Join Us</h5>
+          <p className="font-body text-[9px] text-muted-foreground mb-3 uppercase tracking-widest">Sign up for editorial updates.</p>
           <div className="flex gap-2">
             <input 
               type="email" 
@@ -74,14 +76,14 @@ export function Footer() {
         </div>
       </div>
       
-      <div className="max-w-7xl mx-auto mt-20 md:mt-24 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8 text-[9px] uppercase tracking-[0.3em] font-headline text-muted-foreground">
-        <div className="flex flex-col items-center md:items-start gap-4 text-center md:text-left">
+      <div className="max-w-7xl mx-auto mt-16 md:mt-20 pt-6 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[9px] uppercase tracking-[0.3em] font-headline text-muted-foreground">
+        <div className="flex flex-col items-center md:items-start gap-3 text-center md:text-left">
           <p>© 2026 Yaso Jewellery Designs. | Zimbabwean Owned & Based | Designed by PROGRESS FINIYASI</p>
           <div className="flex items-center gap-4">
             <span className="text-primary font-bold tracking-[0.4em]">0778636520</span>
           </div>
         </div>
-        <div className="flex gap-8 items-center flex-wrap justify-center">
+        <div className="flex gap-6 items-center flex-wrap justify-center">
           {socialLinks.map((link) => (
             <Link 
               key={link.id} 
@@ -94,9 +96,6 @@ export function Footer() {
               <span>{link.label}</span>
             </Link>
           ))}
-          {!socialLinks.length && (
-            <Link href="https://instagram.com" className="hover:text-white">Instagram</Link>
-          )}
         </div>
       </div>
     </footer>

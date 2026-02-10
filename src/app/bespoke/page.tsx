@@ -38,11 +38,11 @@ export default function BespokePage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      <section className="pt-32 pb-16 px-8 border-b border-white/5">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <section className="pt-24 pb-12 px-8 border-b border-white/5">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div className="reveal-on-scroll">
             <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-4 block">Bespoke Inquiries</span>
-            <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter mb-6 leading-[0.9]">
+            <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter mb-5 leading-[0.9]">
               {content.heroTitle}
             </h1>
             <p className="font-body text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl">
@@ -61,17 +61,17 @@ export default function BespokePage() {
         </div>
       </section>
 
-      <section className="py-20 px-8 bg-[#050505]">
+      <section className="py-16 px-8 bg-[#050505]">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-12 reveal-on-scroll">
+          <div className="mb-10 reveal-on-scroll">
             <h2 className="font-headline text-3xl uppercase tracking-tight">The <span className="italic text-primary">Process</span></h2>
             <p className="font-body text-xs text-muted-foreground mt-2 uppercase tracking-[0.2em]">From Vision to Form</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {displaySteps.map((step, idx) => (
               <div key={idx} className="reveal-on-scroll group">
-                <div className="flex items-baseline gap-4 mb-4">
+                <div className="flex items-baseline gap-4 mb-3">
                   <span className="font-headline text-3xl text-primary/20 group-hover:text-primary transition-colors duration-500">
                     0{idx + 1}
                   </span>
@@ -86,13 +86,13 @@ export default function BespokePage() {
         </div>
       </section>
 
-      <section className="py-20 px-8 max-w-4xl mx-auto">
-        <div className="text-center mb-12 reveal-on-scroll">
+      <section className="py-16 px-8 max-w-4xl mx-auto">
+        <div className="text-center mb-10 reveal-on-scroll">
           <h2 className="font-headline text-2xl uppercase tracking-[0.3em] mb-4">Start Your Commission</h2>
           <p className="font-body text-sm text-muted-foreground">Please share a few details about your project. We respond to all inquiries within 48 hours.</p>
         </div>
 
-        <form className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 reveal-on-scroll">
+        <form className="grid grid-cols-1 md:grid-cols-2 gap-6 reveal-on-scroll">
           <div className="space-y-2">
             <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Full Name</label>
             <Input className="bg-transparent border-white/10 rounded-none h-12" placeholder="JANE DOE" />
