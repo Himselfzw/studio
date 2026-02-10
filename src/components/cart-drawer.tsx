@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useCart } from '@/context/cart-context';
@@ -19,34 +18,34 @@ export function CartDrawer() {
     if (items.length === 0) return;
 
     // Standardize the WhatsApp number for the API
-    // It requires international format without + or leading zeros (e.g., 263778636520)
     let rawNumber = config?.whatsappNumber || '0778636520';
     let sanitizedNumber = rawNumber.replace(/\D/g, '');
     
-    // Handle local Zimbabwean format starting with 0
     if (sanitizedNumber.startsWith('0') && sanitizedNumber.length === 10) {
       sanitizedNumber = '263' + sanitizedNumber.substring(1);
     } else if (sanitizedNumber.length === 9) {
-      // Handle 9 digit format without leading zero
       sanitizedNumber = '263' + sanitizedNumber;
     }
     
     const studioName = "Yaso Studio";
     
-    let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your boutique and would like to discuss availability and commissioning details:\n\n`;
+    let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your Zimbabwean studio and would like to discuss availability and commissioning details:\n\n`;
     
     items.forEach((item, index) => {
       message += `[${index + 1}] ${item.name.toUpperCase()}\n`;
       message += `    Price: $${item.price.toLocaleString()}\n`;
-      message += `    Quantity: ${item.quantity}\n\n`;
+      message += `    Quantity: ${item.quantity}\n`;
+      // Adding image links to the text message. Note: Base64 images are too large for URLs.
+      if (item.imageUrl && !item.imageUrl.startsWith('data:')) {
+        message += `    Reference Visual: ${item.imageUrl}\n`;
+      }
+      message += `\n`;
     });
     
     message += `Total Selection Value: $${totalPrice.toLocaleString()}\n\n`;
     message += `I look forward to your response regarding these legacies.`;
 
     const encodedMessage = encodeURIComponent(message);
-    // WhatsApp API requires the number to be in the URL path, not just a query param sometimes
-    // but wa.me/{number}?text={text} is the standard.
     window.open(`https://wa.me/${sanitizedNumber}?text=${encodedMessage}`, '_blank');
   };
 
@@ -127,7 +126,7 @@ export function CartDrawer() {
           </Button>
           
           <p className="text-[8px] uppercase tracking-widest text-center text-muted-foreground leading-relaxed">
-            Your selection will be sent as a formatted catalogue for personalized service.
+            Your selection will be sent as a formatted catalogue with visual references for personalized service.
           </p>
         </SheetFooter>
       </SheetContent>
