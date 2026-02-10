@@ -18,9 +18,11 @@ export function CartDrawer() {
     if (items.length === 0) return;
 
     // Standardize the WhatsApp number for the API
+    // Priority: 1. Configured number, 2. Hardcoded fallback
     let rawNumber = config?.whatsappNumber || '0778636520';
     let sanitizedNumber = rawNumber.replace(/\D/g, '');
     
+    // Ensure Zimbabwe country code (263) is present
     if (sanitizedNumber.startsWith('0') && sanitizedNumber.length === 10) {
       sanitizedNumber = '263' + sanitizedNumber.substring(1);
     } else if (sanitizedNumber.length === 9) {
@@ -29,24 +31,28 @@ export function CartDrawer() {
     
     const studioName = "Yaso Studio";
     
-    let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your Zimbabwean studio and would like to discuss availability and commissioning details:\n\n`;
+    let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your Zimbabwean studio and would like to discuss commissioning details:\n\n`;
     
     items.forEach((item, index) => {
-      message += `[${index + 1}] ${item.name.toUpperCase()}\n`;
-      message += `    Price: $${item.price.toLocaleString()}\n`;
-      message += `    Quantity: ${item.quantity}\n`;
-      // Adding image links to the text message. Note: Base64 images are too large for URLs.
+      message += `*${index + 1}. ${item.name.toUpperCase()}*\n`;
+      message += `Price: $${item.price.toLocaleString()}\n`;
+      message += `Quantity: ${item.quantity}\n`;
+      
+      // Crucial: Include the image URL for visual reference.
+      // Base64 images (starting with 'data:') are too long for URL parameters and are skipped.
       if (item.imageUrl && !item.imageUrl.startsWith('data:')) {
-        message += `    Reference Visual: ${item.imageUrl}\n`;
+        message += `Image Reference: ${item.imageUrl}\n`;
       }
       message += `\n`;
     });
     
-    message += `Total Selection Value: $${totalPrice.toLocaleString()}\n\n`;
+    message += `*Total Selection Value: $${totalPrice.toLocaleString()}*\n\n`;
     message += `I look forward to your response regarding these legacies.`;
 
     const encodedMessage = encodeURIComponent(message);
-    window.open(`https://wa.me/${sanitizedNumber}?text=${encodedMessage}`, '_blank');
+    const whatsappUrl = `https://wa.me/${sanitizedNumber}?text=${encodedMessage}`;
+    
+    window.open(whatsappUrl, '_blank');
   };
 
   return (
@@ -126,7 +132,7 @@ export function CartDrawer() {
           </Button>
           
           <p className="text-[8px] uppercase tracking-widest text-center text-muted-foreground leading-relaxed">
-            Your selection will be sent as a formatted catalogue with visual references for personalized service.
+            Your selection will be sent as a formatted catalogue with visual image links for personalized service.
           </p>
         </SheetFooter>
       </SheetContent>
