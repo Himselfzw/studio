@@ -18,7 +18,19 @@ export function CartDrawer() {
   const handleWhatsAppSend = () => {
     if (items.length === 0) return;
 
-    const whatsappNumber = config?.whatsappNumber || '0778636520';
+    // Standardize the WhatsApp number for the API
+    // It requires international format without + or leading zeros (e.g., 263778636520)
+    let rawNumber = config?.whatsappNumber || '0778636520';
+    let sanitizedNumber = rawNumber.replace(/\D/g, '');
+    
+    // Handle local Zimbabwean format starting with 0
+    if (sanitizedNumber.startsWith('0') && sanitizedNumber.length === 10) {
+      sanitizedNumber = '263' + sanitizedNumber.substring(1);
+    } else if (sanitizedNumber.length === 9) {
+      // Handle 9 digit format without leading zero
+      sanitizedNumber = '263' + sanitizedNumber;
+    }
+    
     const studioName = "Yaso Studio";
     
     let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your boutique and would like to discuss availability and commissioning details:\n\n`;
@@ -33,7 +45,9 @@ export function CartDrawer() {
     message += `I look forward to your response regarding these legacies.`;
 
     const encodedMessage = encodeURIComponent(message);
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
+    // WhatsApp API requires the number to be in the URL path, not just a query param sometimes
+    // but wa.me/{number}?text={text} is the standard.
+    window.open(`https://wa.me/${sanitizedNumber}?text=${encodedMessage}`, '_blank');
   };
 
   return (
@@ -98,7 +112,7 @@ export function CartDrawer() {
           )}
         </div>
 
-        <SheetFooter className="p-8 bg-[#050505] border-t border-white/5 flex-col gap-6 sm:flex-col">
+        <SheetFooter className="p-8 bg-[#050505] border-t border-white/5 flex flex-col gap-6">
           <div className="w-full flex justify-between items-end">
             <span className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground">Subtotal</span>
             <span className="font-headline text-2xl tracking-tighter">${totalPrice.toLocaleString()}</span>

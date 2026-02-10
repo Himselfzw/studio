@@ -143,9 +143,12 @@ export default function SettingsAdmin() {
                 <Input 
                   value={form.whatsappNumber} 
                   onChange={(e) => setForm({...form, whatsappNumber: e.target.value.replace(/\D/g, '')})}
-                  placeholder="DIGITS ONLY"
+                  placeholder="e.g. 263778636520"
                   className="bg-transparent border-white/10 h-12"
                 />
+                <p className="text-[9px] uppercase tracking-widest text-muted-foreground mt-2">
+                  Enter in international format for WhatsApp (e.g., 263778636520).
+                </p>
               </div>
             </CardContent>
           </Card>
