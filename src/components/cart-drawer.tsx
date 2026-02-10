@@ -18,7 +18,6 @@ export function CartDrawer() {
     if (items.length === 0) return;
 
     // Standardize the WhatsApp number for the API
-    // Priority: 1. Configured number, 2. Hardcoded fallback
     let rawNumber = config?.whatsappNumber || '0778636520';
     let sanitizedNumber = rawNumber.replace(/\D/g, '');
     
@@ -30,6 +29,7 @@ export function CartDrawer() {
     }
     
     const studioName = "Yaso Studio";
+    const websiteUrl = typeof window !== 'undefined' ? window.location.origin : '';
     
     let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your Zimbabwean studio and would like to discuss commissioning details:\n\n`;
     
@@ -37,19 +37,17 @@ export function CartDrawer() {
       message += `*${index + 1}. ${item.name.toUpperCase()}*\n`;
       message += `Price: $${item.price.toLocaleString()}\n`;
       message += `Quantity: ${item.quantity}\n`;
+      message += `Product Link: ${websiteUrl}/product/${item.id}\n`;
       
-      // Include the image URL for visual reference.
-      // Base64 images (starting with 'data:') are skipped to avoid breaking the URL length limits.
+      // Include the direct image URL if it's not a local base64 upload
       if (item.imageUrl && !item.imageUrl.startsWith('data:')) {
-        message += `View Image: ${item.imageUrl}\n`;
-      } else if (item.imageUrl && item.imageUrl.startsWith('data:')) {
-        message += `(Custom Studio Upload)\n`;
+        message += `Image Reference: ${item.imageUrl}\n`;
       }
       message += `\n`;
     });
     
     message += `*Total Selection Value: $${totalPrice.toLocaleString()}*\n\n`;
-    message += `I look forward to your response regarding these legacies.`;
+    message += `Sent from the Yaso Architectural Studio website.`;
 
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://wa.me/${sanitizedNumber}?text=${encodedMessage}`;
@@ -134,7 +132,7 @@ export function CartDrawer() {
           </Button>
           
           <p className="text-[8px] uppercase tracking-widest text-center text-muted-foreground leading-relaxed">
-            Your selection will be sent as a formatted catalogue with clickable visual image links.
+            Your selection will be sent as a formatted catalogue with links that lead back to the studio's website.
           </p>
         </SheetFooter>
       </SheetContent>
