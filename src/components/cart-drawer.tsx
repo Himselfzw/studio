@@ -38,10 +38,12 @@ export function CartDrawer() {
       message += `Price: $${item.price.toLocaleString()}\n`;
       message += `Quantity: ${item.quantity}\n`;
       
-      // Crucial: Include the image URL for visual reference.
-      // Base64 images (starting with 'data:') are too long for URL parameters and are skipped.
+      // Include the image URL for visual reference.
+      // Base64 images (starting with 'data:') are skipped to avoid breaking the URL length limits.
       if (item.imageUrl && !item.imageUrl.startsWith('data:')) {
-        message += `Image Reference: ${item.imageUrl}\n`;
+        message += `View Image: ${item.imageUrl}\n`;
+      } else if (item.imageUrl && item.imageUrl.startsWith('data:')) {
+        message += `(Custom Studio Upload)\n`;
       }
       message += `\n`;
     });
@@ -132,7 +134,7 @@ export function CartDrawer() {
           </Button>
           
           <p className="text-[8px] uppercase tracking-widest text-center text-muted-foreground leading-relaxed">
-            Your selection will be sent as a formatted catalogue with visual image links for personalized service.
+            Your selection will be sent as a formatted catalogue with clickable visual image links.
           </p>
         </SheetFooter>
       </SheetContent>
