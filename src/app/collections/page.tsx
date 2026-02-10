@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navigation } from "@/components/navigation";
@@ -46,26 +45,26 @@ export default function CollectionsPage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      <section className="pt-48 pb-32 px-8 text-center">
+      <section className="pt-32 pb-16 px-8 text-center">
         <div className="max-w-4xl mx-auto reveal-on-scroll">
           <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-6 block">The Catalog</span>
-          <h1 className="font-headline text-5xl md:text-8xl uppercase tracking-tighter mb-8 leading-[0.85]">
+          <h1 className="font-headline text-4xl md:text-7xl uppercase tracking-tighter mb-8 leading-[0.85]">
             Curated <br/><span className="italic text-muted-foreground font-light">Series</span>
           </h1>
-          <div className="w-px h-24 bg-gradient-to-b from-primary to-transparent mx-auto mt-12" />
+          <div className="w-px h-16 bg-gradient-to-b from-primary to-transparent mx-auto mt-8" />
         </div>
       </section>
 
-      <section className="pb-32 px-8 max-w-7xl mx-auto">
+      <section className="pb-20 px-8 max-w-7xl mx-auto">
         {collections.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-24 gap-y-32">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 lg:gap-x-24 gap-y-20 md:gap-y-24">
             {collections.map((collection: any) => {
               const Icon = ICON_MAP[collection.name] || ICON_MAP.Default;
               const displayImg = collection.firstImage || "https://picsum.photos/seed/cat/600/600";
 
               return (
                 <div key={collection.id} className="reveal-on-scroll group flex flex-col items-center">
-                  <div className="relative aspect-square w-full max-w-xs mb-12 overflow-hidden bg-[#0a0a0a] border border-white/5 p-6">
+                  <div className="relative aspect-square w-full max-w-xs mb-8 overflow-hidden bg-[#0a0a0a] border border-white/5 p-6">
                     <div className="relative w-full h-full overflow-hidden">
                       <Image 
                         src={displayImg} 
@@ -80,7 +79,7 @@ export default function CollectionsPage() {
                   </div>
 
                   <div className="flex flex-col items-center text-center">
-                    <div className="mb-6">
+                    <div className="mb-4">
                       <h2 className="font-headline text-2xl md:text-3xl uppercase tracking-tight mb-2 group-hover:text-primary transition-colors duration-500">
                         {collection.name}
                       </h2>
@@ -106,23 +105,23 @@ export default function CollectionsPage() {
             })}
           </div>
         ) : (
-          <div className="py-40 text-center border border-dashed border-white/10">
+          <div className="py-24 text-center border border-dashed border-white/10">
             <p className="text-muted-foreground font-body italic text-sm">The catalog is currently being indexed.</p>
           </div>
         )}
       </section>
 
-      <section className="py-40 px-8 bg-[#030303] border-t border-white/5">
+      <section className="py-24 px-8 bg-[#030303] border-t border-white/5">
         <div className="max-w-4xl mx-auto text-center reveal-on-scroll">
-          <h2 className="font-headline text-3xl md:text-5xl uppercase tracking-tighter mb-12 leading-tight">
+          <h2 className="font-headline text-3xl md:text-5xl uppercase tracking-tighter mb-8 leading-tight">
             Infinite <span className="italic text-muted-foreground font-light">Possibilities</span>
           </h2>
-          <p className="font-body text-muted-foreground mb-16 max-w-lg mx-auto leading-relaxed text-sm">
+          <p className="font-body text-muted-foreground mb-12 max-w-lg mx-auto leading-relaxed text-sm">
             For visions that transcend our curated collections, our master artisans are available for private bespoke commissions.
           </p>
           <Link 
             href="/bespoke" 
-            className="px-16 py-5 bg-white text-black font-headline text-[10px] uppercase tracking-[0.3em] hover:bg-primary hover:text-white transition-all duration-700 inline-block"
+            className="px-12 py-4 bg-white text-black font-headline text-[10px] uppercase tracking-[0.3em] hover:bg-primary hover:text-white transition-all duration-700 inline-block"
           >
             Enter Workshop
           </Link>

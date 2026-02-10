@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navigation } from "@/components/navigation";
@@ -23,9 +22,9 @@ export default function AboutPage() {
     return (
       <main className="min-h-screen bg-black text-foreground">
         <Navigation />
-        <div className="pt-40 px-8 max-w-7xl mx-auto space-y-12">
-          <Skeleton className="h-20 w-3/4" />
-          <Skeleton className="h-[400px] w-full" />
+        <div className="pt-32 px-8 max-w-7xl mx-auto space-y-8">
+          <Skeleton className="h-16 w-3/4" />
+          <Skeleton className="h-[300px] w-full" />
         </div>
       </main>
     );
@@ -42,13 +41,13 @@ export default function AboutPage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      <section className="pt-40 pb-20 px-8 border-b border-white/5">
+      <section className="pt-32 pb-16 px-8 border-b border-white/5">
         <div className="max-w-4xl mx-auto reveal-on-scroll">
-          <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-6 block">The Studio</span>
-          <h1 className="font-headline text-5xl md:text-7xl uppercase tracking-tighter mb-12 leading-tight">
+          <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-4 block">The Studio</span>
+          <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter mb-8 leading-tight">
             {content.title}
           </h1>
-          <div className="aspect-[21/9] relative overflow-hidden mb-16 border border-white/5 p-4 bg-[#0a0a0a]">
+          <div className="aspect-[21/9] relative overflow-hidden mb-12 border border-white/5 p-4 bg-[#0a0a0a]">
             <div className="relative w-full h-full">
               <Image 
                 src={content.imageUrl || "https://picsum.photos/seed/about/1200/600"} 
@@ -58,28 +57,28 @@ export default function AboutPage() {
               />
             </div>
           </div>
-          <p className="font-body text-lg md:text-xl text-muted-foreground leading-relaxed whitespace-pre-wrap max-w-3xl">
+          <p className="font-body text-base md:text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap max-w-3xl">
             {content.content}
           </p>
         </div>
       </section>
 
-      <section className="py-32 px-8 bg-[#050505]">
+      <section className="py-20 px-8 bg-[#050505]">
         <div className="max-w-4xl mx-auto text-center reveal-on-scroll">
-          <h2 className="font-headline text-[10px] uppercase tracking-[0.5em] text-primary mb-12">The Mission</h2>
-          <blockquote className="font-headline text-3xl md:text-5xl italic tracking-tight text-white/80 leading-tight">
+          <h2 className="font-headline text-[10px] uppercase tracking-[0.5em] text-primary mb-8">The Mission</h2>
+          <blockquote className="font-headline text-2xl md:text-4xl italic tracking-tight text-white/80 leading-tight">
             "{content.missionStatement}"
           </blockquote>
         </div>
       </section>
 
-      <section className="py-32 px-8 max-w-7xl mx-auto">
-        <div className="mb-20 reveal-on-scroll">
+      <section className="py-20 px-8 max-w-7xl mx-auto">
+        <div className="mb-12 reveal-on-scroll">
           <h2 className="font-headline text-2xl uppercase tracking-[0.2em]">The Collective</h2>
           <p className="font-body text-[10px] text-muted-foreground mt-2 uppercase tracking-widest">Hand-sculpting the future of form.</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
           {teamMembers?.map((member) => (
             <div key={member.id} className="reveal-on-scroll group">
               <div className="aspect-[3/4] relative overflow-hidden mb-6 grayscale hover:grayscale-0 transition-all duration-1000 p-2 bg-[#0a0a0a] border border-white/5">

@@ -29,11 +29,11 @@ export default function Home() {
       <HeroVideo />
 
       {/* Featured Series - Refined Grid */}
-      <section className="py-20 md:py-32 px-4 sm:px-8 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-baseline mb-12 md:mb-20 reveal-on-scroll">
+      <section className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row justify-between items-baseline mb-12 md:mb-16 reveal-on-scroll">
           <div className="max-w-xl">
             <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-4 md:mb-6 block">Featured Series</span>
-            <h2 className="font-headline text-3xl sm:text-4xl md:text-6xl uppercase tracking-tighter leading-tight">
+            <h2 className="font-headline text-3xl sm:text-4xl md:text-5xl uppercase tracking-tighter leading-tight">
               Architectural <br/><span className="italic text-muted-foreground font-light">Elegance</span>
             </h2>
           </div>
@@ -69,7 +69,7 @@ export default function Home() {
             })
           )}
           {(!products || products.length === 0) && !isLoading && (
-             <div className="col-span-full py-20 text-center border border-dashed border-white/5">
+             <div className="col-span-full py-16 text-center border border-dashed border-white/5">
                 <p className="text-muted-foreground font-body italic text-sm">The curated series is being prepared.</p>
              </div>
           )}
@@ -79,13 +79,13 @@ export default function Home() {
       <MaterialSection />
 
       {/* Philosophy Section */}
-      <section className="py-24 md:py-40 px-4 sm:px-8 bg-[#050505] text-center overflow-hidden border-y border-white/5">
+      <section className="py-20 md:py-32 px-4 sm:px-8 bg-[#050505] text-center overflow-hidden border-y border-white/5">
         <div className="max-w-4xl mx-auto reveal-on-scroll px-4">
-          <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-8 md:mb-12 block">Philosophy</span>
-          <h2 className="font-headline text-2xl sm:text-3xl md:text-5xl uppercase tracking-tighter leading-tight mb-8 md:mb-16 text-white/90">
+          <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-8 md:mb-10 block">Philosophy</span>
+          <h2 className="font-headline text-2xl sm:text-3xl md:text-4xl uppercase tracking-tighter leading-tight mb-8 md:mb-12 text-white/90">
             "Design is not just what it looks like and feels like. Design is how it <span className="text-primary italic">endures</span>."
           </h2>
-          <p className="font-body text-sm md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8 md:mb-16">
+          <p className="font-body text-sm md:text-base text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-8 md:mb-12">
             Yaso was founded on the belief that jewellery should be as enduring as the moments it commemorates. Hand-sculpted in Zimbabwe, our pieces merge architecture with fine art.
           </p>
           <Link href="/about" className="inline-block px-10 py-4 border border-white/20 font-headline text-[10px] uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-500">
@@ -95,7 +95,7 @@ export default function Home() {
       </section>
 
       {/* Workshop Call to Action */}
-      <section className="py-20 md:py-32 px-4 sm:px-8 max-w-7xl mx-auto">
+      <section className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div className="reveal-on-scroll order-2 md:order-1">
             <div className="relative aspect-[16/10] overflow-hidden border border-white/10">

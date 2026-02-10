@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navigation } from "@/components/navigation";
@@ -22,25 +21,25 @@ export default function ContactPage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      <section className="pt-40 pb-20 px-8 border-b border-white/5">
+      <section className="pt-32 pb-16 px-8 border-b border-white/5">
         <div className="max-w-7xl mx-auto text-center reveal-on-scroll">
-          <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-6 block">Contact Us</span>
-          <h1 className="font-headline text-5xl md:text-8xl uppercase tracking-tighter mb-8 leading-none">
+          <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-4 block">Contact Us</span>
+          <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter mb-6 leading-none">
             Get In <span className="italic text-muted-foreground">Touch</span>
           </h1>
-          <p className="font-body text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+          <p className="font-body text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             Whether you have a question about a piece in our catalog or wish to discuss a bespoke commission, our team is here to assist.
           </p>
         </div>
       </section>
 
-      <section className="py-24 px-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-start">
+      <section className="py-16 md:py-24 px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
           
           {/* Studio Info */}
-          <div className="space-y-16 reveal-on-scroll">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-              <div className="space-y-4">
+          <div className="space-y-12 reveal-on-scroll">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              <div className="space-y-3">
                 <div className="flex items-center gap-3 text-primary">
                   <Mail className="w-4 h-4" />
                   <span className="font-headline text-[10px] uppercase tracking-widest">Email Inquiries</span>
@@ -50,7 +49,7 @@ export default function ContactPage() {
                 </p>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div className="flex items-center gap-3 text-primary">
                   <Phone className="w-4 h-4" />
                   <span className="font-headline text-[10px] uppercase tracking-widest">Phone Support</span>
@@ -60,7 +59,7 @@ export default function ContactPage() {
                 </p>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div className="flex items-center gap-3 text-primary">
                   <MapPin className="w-4 h-4" />
                   <span className="font-headline text-[10px] uppercase tracking-widest">Visit the Studio</span>
@@ -70,7 +69,7 @@ export default function ContactPage() {
                 </p>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div className="flex items-center gap-3 text-primary">
                   <Clock className="w-4 h-4" />
                   <span className="font-headline text-[10px] uppercase tracking-widest">Studio Hours</span>
@@ -92,8 +91,8 @@ export default function ContactPage() {
           {/* Contact Form */}
           <div className="reveal-on-scroll">
             <h2 className="font-headline text-2xl uppercase tracking-tight mb-8">Send a Message</h2>
-            <form className="space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <form className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Name</label>
                   <Input className="bg-transparent border-white/10 rounded-none h-12" placeholder="YOUR NAME" />
@@ -109,7 +108,7 @@ export default function ContactPage() {
               </div>
               <div className="space-y-2">
                 <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Message</label>
-                <Textarea className="bg-transparent border-white/10 rounded-none min-h-[150px]" placeholder="HOW CAN WE HELP YOU?" />
+                <Textarea className="bg-transparent border-white/10 rounded-none min-h-[120px]" placeholder="HOW CAN WE HELP YOU?" />
               </div>
               <Button className="w-full bg-white text-black font-headline text-xs uppercase tracking-[0.3em] h-14 rounded-none hover:bg-primary hover:text-white transition-all">
                 Submit Inquiry

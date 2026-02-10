@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navigation } from "@/components/navigation";
@@ -39,14 +38,14 @@ export default function BespokePage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      <section className="pt-40 pb-20 px-8 border-b border-white/5">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <section className="pt-32 pb-16 px-8 border-b border-white/5">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div className="reveal-on-scroll">
-            <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-6 block">Bespoke Inquiries</span>
-            <h1 className="font-headline text-5xl md:text-7xl uppercase tracking-tighter mb-8 leading-[0.9]">
+            <span className="text-primary font-headline text-xs uppercase tracking-[0.4em] mb-4 block">Bespoke Inquiries</span>
+            <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter mb-6 leading-[0.9]">
               {content.heroTitle}
             </h1>
-            <p className="font-body text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">
+            <p className="font-body text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl">
               {content.heroDescription}
             </p>
           </div>
@@ -62,21 +61,21 @@ export default function BespokePage() {
         </div>
       </section>
 
-      <section className="py-32 px-8 bg-[#050505]">
+      <section className="py-20 px-8 bg-[#050505]">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-20 reveal-on-scroll">
+          <div className="mb-12 reveal-on-scroll">
             <h2 className="font-headline text-3xl uppercase tracking-tight">The <span className="italic text-primary">Process</span></h2>
-            <p className="font-body text-xs text-muted-foreground mt-4 uppercase tracking-[0.2em]">From Vision to Form</p>
+            <p className="font-body text-xs text-muted-foreground mt-2 uppercase tracking-[0.2em]">From Vision to Form</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
             {displaySteps.map((step, idx) => (
               <div key={idx} className="reveal-on-scroll group">
-                <div className="flex items-baseline gap-4 mb-6">
-                  <span className="font-headline text-4xl text-primary/20 group-hover:text-primary transition-colors duration-500">
+                <div className="flex items-baseline gap-4 mb-4">
+                  <span className="font-headline text-3xl text-primary/20 group-hover:text-primary transition-colors duration-500">
                     0{idx + 1}
                   </span>
-                  <h3 className="font-headline text-xl uppercase tracking-widest">{step.title}</h3>
+                  <h3 className="font-headline text-lg uppercase tracking-widest">{step.title}</h3>
                 </div>
                 <p className="font-body text-sm text-muted-foreground leading-relaxed">
                   {step.description}
@@ -87,13 +86,13 @@ export default function BespokePage() {
         </div>
       </section>
 
-      <section className="py-32 px-8 max-w-4xl mx-auto">
-        <div className="text-center mb-16 reveal-on-scroll">
+      <section className="py-20 px-8 max-w-4xl mx-auto">
+        <div className="text-center mb-12 reveal-on-scroll">
           <h2 className="font-headline text-2xl uppercase tracking-[0.3em] mb-4">Start Your Commission</h2>
           <p className="font-body text-sm text-muted-foreground">Please share a few details about your project. We respond to all inquiries within 48 hours.</p>
         </div>
 
-        <form className="grid grid-cols-1 md:grid-cols-2 gap-8 reveal-on-scroll">
+        <form className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 reveal-on-scroll">
           <div className="space-y-2">
             <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Full Name</label>
             <Input className="bg-transparent border-white/10 rounded-none h-12" placeholder="JANE DOE" />
@@ -104,7 +103,7 @@ export default function BespokePage() {
           </div>
           <div className="md:col-span-2 space-y-2">
             <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Project Description</label>
-            <Textarea className="bg-transparent border-white/10 rounded-none min-h-[150px]" placeholder="Tell us about the piece you imagine..." />
+            <Textarea className="bg-transparent border-white/10 rounded-none min-h-[120px]" placeholder="Tell us about the piece you imagine..." />
           </div>
           <div className="md:col-span-2">
             <Button className="w-full bg-white text-black font-headline text-xs uppercase tracking-[0.3em] h-14 rounded-none hover:bg-primary hover:text-white transition-all">
