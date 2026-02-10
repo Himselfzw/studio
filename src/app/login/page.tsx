@@ -3,12 +3,12 @@
 
 import { useState, useEffect } from "react";
 import { useAuth, useUser } from "@/firebase";
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Lock, Mail, Key, ShieldCheck, UserPlus, LogIn, Loader2 } from "lucide-react";
+import { Lock, Mail, Key, ShieldCheck, LogIn, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { toast } from "@/hooks/use-toast";
@@ -21,7 +21,6 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isSignUp, setIsSignUp] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
@@ -36,14 +35,11 @@ export default function LoginPage() {
 
     setIsProcessing(true);
 
-    const authPromise = isSignUp 
-      ? createUserWithEmailAndPassword(auth, email, password)
-      : signInWithEmailAndPassword(auth, email, password);
-
-    authPromise
+    // Only allow Sign In. Account creation is restricted to administrative oversight.
+    signInWithEmailAndPassword(auth, email, password)
       .then(() => {
         toast({
-          title: isSignUp ? "Account Established" : "Session Verified",
+          title: "Session Verified",
           description: "Transitioning to studio management suite...",
         });
       })
@@ -52,11 +48,9 @@ export default function LoginPage() {
         let message = "The studio was unable to verify your credentials.";
         
         if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password" || error.code === "auth/invalid-credential") {
-          message = "Invalid credentials. If this is your first session, please use the 'Create Account' option.";
-        } else if (error.code === "auth/email-already-in-use") {
-          message = "This email is already registered. Please sign in instead.";
-        } else if (error.code === "auth/weak-password") {
-          message = "Password requirements not met. Please use a stronger sequence.";
+          message = "Invalid credentials. If you require access, please contact the lead administrator.";
+        } else if (error.code === "auth/too-many-requests") {
+          message = "Too many failed attempts. Access has been temporarily throttled for security.";
         }
 
         toast({
@@ -77,7 +71,7 @@ export default function LoginPage() {
             <Logo variant="hero" className="mb-8" />
             <h1 className="font-headline text-3xl uppercase tracking-tighter mb-2">Management Portal</h1>
             <p className="text-muted-foreground text-[10px] uppercase tracking-[0.4em] font-headline">
-              {isSignUp ? "Register Studio Credentials" : "Studio Authentication Required"}
+              Studio Authentication Required
             </p>
           </div>
 
@@ -93,7 +87,7 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="STUDIO EMAIL"
+                  placeholder="EMAIL"
                   className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
                   required
                 />
@@ -106,7 +100,7 @@ export default function LoginPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="STUDIO PASSWORD"
+                  placeholder="PASSWORD"
                   className="w-full bg-transparent border-b border-white/10 h-12 rounded-none focus:outline-none focus:border-primary font-body text-sm transition-colors"
                   required
                 />
@@ -124,22 +118,13 @@ export default function LoginPage() {
                       Authenticating...
                     </>
                   ) : (
-                    isSignUp ? "Establish Studio Account" : "Authenticate Session"
+                    "Authenticate Session"
                   )}
                 </Button>
-
-                <Button 
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setIsSignUp(!isSignUp)}
-                  className="w-full text-[9px] uppercase tracking-widest text-muted-foreground hover:text-white"
-                >
-                  {isSignUp ? (
-                    <><LogIn className="w-3 h-3 mr-2" /> Return to Sign In</>
-                  ) : (
-                    <><UserPlus className="w-3 h-3 mr-2" /> First time? Create Account</>
-                  )}
-                </Button>
+                
+                <p className="text-[9px] uppercase tracking-[0.2em] text-center text-muted-foreground mt-4">
+                  Account creation is restricted to authorized administrators.
+                </p>
               </div>
             </form>
           </div>

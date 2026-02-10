@@ -15,7 +15,8 @@ import {
   LayoutDashboard,
   Unlock,
   LogOut,
-  Loader2
+  Loader2,
+  Users
 } from "lucide-react";
 import Link from "next/link";
 import { useUser, useAuth } from "@/firebase";
@@ -100,7 +101,7 @@ export default function AdminDashboard() {
           </div>
           <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter">Studio Dashboard</h1>
           <p className="text-muted-foreground font-body mt-4 max-w-2xl text-lg">
-            Welcome to your management suite. From here, you can control every structural and textual element of the Yaso digital boutique.
+            Welcome to your management suite. Public registration is disabled; all administrative access is now managed internally.
           </p>
         </header>
 
@@ -137,6 +138,21 @@ export default function AdminDashboard() {
               </Card>
             );
           })}
+          
+          {/* User Management Info Card */}
+          <Card className="bg-card border-white/10 md:col-span-2 reveal-on-scroll border-dashed border-primary/20">
+            <CardContent className="p-8 flex items-center justify-between gap-6">
+              <div className="flex items-center gap-6">
+                <div className="p-4 rounded-lg bg-primary/10 text-primary">
+                  <Users className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-headline text-xl uppercase tracking-tight">Access Control</h3>
+                  <p className="text-muted-foreground text-sm font-body">Adding new users is restricted to lead administrators. Public signup is disabled.</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         <section className="pt-12 border-t border-white/5 reveal-on-scroll">
