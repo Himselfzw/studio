@@ -29,6 +29,17 @@
       },
       "required": ["name", "group", "imageId"]
     },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Administrative profile data",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "role": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" }
+      }
+    },
     "SiteConfig": {
       "title": "Site Configuration",
       "description": "Global site text and settings",
@@ -64,6 +75,10 @@
     "/config/site": {
       "schema": "SiteConfig",
       "description": "Global site text"
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Admin profile metadata"
     }
   }
 }

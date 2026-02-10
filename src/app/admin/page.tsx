@@ -17,7 +17,8 @@ import {
   LogOut,
   Loader2,
   Users,
-  ExternalLink
+  ExternalLink,
+  Shield
 } from "lucide-react";
 import Link from "next/link";
 import { useUser, useAuth } from "@/firebase";
@@ -72,6 +73,13 @@ export default function AdminDashboard() {
       color: "text-green-500"
     },
     {
+      title: "User Management",
+      description: "Manage your profile and track access permissions.",
+      icon: Shield,
+      href: "/admin/users",
+      color: "text-red-500"
+    },
+    {
       title: "Global Settings",
       description: "Manage contact info, social links, and brand text.",
       icon: Settings,
@@ -102,7 +110,7 @@ export default function AdminDashboard() {
           </div>
           <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter">Studio Dashboard</h1>
           <p className="text-muted-foreground font-body mt-4 max-w-2xl text-lg">
-            Welcome to your management suite. Public registration is disabled; all administrative access is now managed internally.
+            Welcome to your management suite. Manage your architectural legacy from this central secure environment.
           </p>
         </header>
 
@@ -139,28 +147,6 @@ export default function AdminDashboard() {
               </Card>
             );
           })}
-          
-          {/* User Management Info Card */}
-          <Card className="bg-card border-white/10 md:col-span-2 reveal-on-scroll border-dashed border-primary/20">
-            <CardContent className="p-8 flex flex-col md:flex-row items-center justify-between gap-8">
-              <div className="flex items-center gap-6">
-                <div className="p-4 rounded-lg bg-primary/10 text-primary shrink-0">
-                  <Users className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="font-headline text-xl uppercase tracking-tight">Access Control</h3>
-                  <p className="text-muted-foreground text-sm font-body max-w-md">
-                    To maintain maximum security, new administrative accounts must be created directly in the <strong>Firebase Console</strong>. Public signup is strictly disabled.
-                  </p>
-                </div>
-              </div>
-              <Button asChild variant="outline" className="border-white/10 text-[10px] uppercase tracking-widest h-12 px-8">
-                <a href="https://console.firebase.google.com" target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="w-3 h-3 mr-2" /> Open Firebase Console
-                </a>
-              </Button>
-            </CardContent>
-          </Card>
         </div>
 
         <section className="pt-12 border-t border-white/5 reveal-on-scroll">
