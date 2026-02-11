@@ -31,9 +31,9 @@ export default function AboutPage() {
   }
 
   const content = aboutData || {
-    title: "Our Story",
-    content: "Yaso is a proudly Zimbabwean-owned and based boutique born from a desire to merge the discipline of architecture with the delicate art of fine jewellery. Founded in 2018, our studio focuses on creating sculptural pieces that celebrate form, light, and the enduring strength of precious metals.\n\nEvery piece is a dialogue between the artisan and the material, hand-sculpted in Zimbabwe to capture a moment of fluid motion in permanent form, inspired by our rich cultural heritage and the majestic landscapes of our home.",
-    missionStatement: "To craft architectural legacies that transcend seasons and celebrate the wearer's unique narrative.",
+    title: "Our Narrative",
+    content: "Yaso is a proudly Zimbabwean-owned and based jewellery retailer and design house. Founded in 2018, we specialize in curating exquisite jewellery and accessories that blend global elegance with architectural precision.\n\nWhile we offer a wide range of hand-selected retail pieces, we take immense pride in our exclusive custom collections. These house-designed pieces are hand-sculpted in Zimbabwe, capturing moments of fluid motion in permanent form. At Yaso, we believe in providing jewellery that serves as both a beautiful accessory and an enduring legacy.",
+    missionStatement: "To provide a curated selection of timeless jewellery and architectural legacies that celebrate the wearer's unique journey.",
     imageUrl: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1200&h=600&auto=format&fit=crop"
   };
 
@@ -41,13 +41,13 @@ export default function AboutPage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      <section className="pt-24 pb-12 px-8 border-b border-white/5">
+      <section className="pt-24 pb-8 px-8 border-b border-white/5">
         <div className="max-w-4xl mx-auto reveal-on-scroll">
-          <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-3 block">The Studio</span>
+          <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] mb-3 block">The Boutique</span>
           <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter mb-6 leading-tight">
             {content.title}
           </h1>
-          <div className="aspect-[21/9] relative overflow-hidden mb-10 border border-white/5 p-3 bg-[#0a0a0a]">
+          <div className="aspect-[21/9] relative overflow-hidden mb-8 border border-white/5 p-3 bg-[#0a0a0a]">
             <div className="relative w-full h-full">
               <Image 
                 src={content.imageUrl || "https://picsum.photos/seed/about/1200/600"} 
@@ -63,7 +63,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="py-16 px-8 bg-[#050505]">
+      <section className="py-12 px-8 bg-[#050505]">
         <div className="max-w-4xl mx-auto text-center reveal-on-scroll">
           <h2 className="font-headline text-[10px] uppercase tracking-[0.5em] text-primary mb-6">The Mission</h2>
           <blockquote className="font-headline text-2xl md:text-4xl italic tracking-tight text-white/80 leading-tight">
@@ -72,10 +72,10 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="py-16 px-8 max-w-7xl mx-auto">
-        <div className="mb-10 reveal-on-scroll">
-          <h2 className="font-headline text-2xl uppercase tracking-[0.2em]">The Collective</h2>
-          <p className="font-body text-[10px] text-muted-foreground mt-2 uppercase tracking-widest">Hand-sculpting the future of form.</p>
+      <section className="py-12 px-8 max-w-7xl mx-auto">
+        <div className="mb-8 reveal-on-scroll">
+          <h2 className="font-headline text-2xl uppercase tracking-[0.2em]">The Team</h2>
+          <p className="font-body text-[10px] text-muted-foreground mt-2 uppercase tracking-widest">The hands behind the curation and craft.</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-10">
@@ -99,7 +99,7 @@ export default function AboutPage() {
             </div>
           ))}
           {(!teamMembers || teamMembers.length === 0) && !isTeamLoading && (
-            <p className="text-muted-foreground font-body text-xs italic">No team members added yet.</p>
+            <p className="text-muted-foreground font-body text-xs italic">No team profiles added yet.</p>
           )}
         </div>
       </section>

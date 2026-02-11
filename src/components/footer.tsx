@@ -6,7 +6,6 @@ import { doc } from "firebase/firestore";
 import { Instagram, Linkedin, Facebook } from "lucide-react";
 import { Logo } from "@/components/logo";
 
-// Custom Pinterest SVG
 const PinterestIcon = (props: any) => (
   <svg
     {...props}
@@ -43,15 +42,15 @@ export function Footer() {
             <Logo variant="footer" className="items-start mb-6" />
           </Link>
           <p className="font-body text-[10px] md:text-xs text-muted-foreground leading-relaxed mt-4">
-            {config?.footerAbout || "Architectural excellence in every detail. Proudly Zimbabwean owned and based studio, hand-sculpting fine jewellery legacies since 2018."}
+            {config?.footerAbout || "Zimbabwean-owned and based retailer of fine jewellery and accessories. We blend curated global elegance with exclusive, architectural house collections hand-sculpted in Zimbabwe since 2018."}
           </p>
         </div>
         <div>
-          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-4 text-primary">Studio</h5>
+          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-4 text-primary">Explore</h5>
           <ul className="flex flex-col gap-3 text-[9px] md:text-xs font-headline uppercase tracking-widest text-muted-foreground">
-            <li><Link href="/collections" className="hover:text-white transition-colors">Collections</Link></li>
-            <li><Link href="/about" className="hover:text-white transition-colors">Our Story</Link></li>
-            <li><Link href="/bespoke" className="hover:text-white transition-colors">Workshop</Link></li>
+            <li><Link href="/collections" className="hover:text-white transition-colors">Boutique</Link></li>
+            <li><Link href="/about" className="hover:text-white transition-colors">Our Narrative</Link></li>
+            <li><Link href="/bespoke" className="hover:text-white transition-colors">Custom Designs</Link></li>
           </ul>
         </div>
         <div>
@@ -63,20 +62,20 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-4 text-primary">Join Us</h5>
-          <p className="font-body text-[9px] text-muted-foreground mb-3 uppercase tracking-widest">Sign up for editorial updates.</p>
+          <h5 className="font-headline text-[10px] uppercase tracking-widest mb-4 text-primary">Journal</h5>
+          <p className="font-body text-[9px] text-muted-foreground mb-3 uppercase tracking-widest">Subscribe for curated updates.</p>
           <div className="flex gap-2">
             <input 
               type="email" 
               placeholder="EMAIL" 
               className="bg-transparent border-b border-white/20 py-2 text-[10px] font-headline w-full focus:outline-none focus:border-primary transition-colors"
             />
-            <button className="font-headline text-[10px] uppercase tracking-widest text-primary">Sign Up</button>
+            <button className="font-headline text-[10px] uppercase tracking-widest text-primary">Join</button>
           </div>
         </div>
       </div>
       
-      <div className="max-w-7xl mx-auto mt-16 md:mt-20 pt-6 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[9px] uppercase tracking-[0.3em] font-headline text-muted-foreground">
+      <div className="max-w-7xl mx-auto mt-12 md:mt-16 pt-6 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[9px] uppercase tracking-[0.3em] font-headline text-muted-foreground">
         <div className="flex flex-col items-center md:items-start gap-3 text-center md:text-left">
           <p>© 2026 Yaso Jewellery Designs. | Zimbabwean Owned & Based | Designed by PROGRESS FINIYASI</p>
           <div className="flex items-center gap-4">
