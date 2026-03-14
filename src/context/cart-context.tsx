@@ -21,6 +21,7 @@ interface CartContextType {
   totalPrice: number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
+  clientIp: string | null;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -29,19 +30,47 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [clientIp, setClientIp] = useState<string | null>(null);
 
-  // Persistence logic - hydration safe
+  // Fetch client IP for network identity binding
+  useEffect(() => {
+    fetch('https://api.ipify.org?format=json')
+      .then(res => res.json())
+      .then(data => setClientIp(data.ip))
+      .catch(() => setClientIp('0.0.0.0'));
+  }, []);
+
+  // Persistence logic - hydration safe and network bound
   useEffect(() => {
     const savedCart = localStorage.getItem('yaso-cart');
+    const savedIp = localStorage.getItem('yaso-cart-ip');
+    
     if (savedCart) {
       try {
-        setItems(JSON.parse(savedCart));
+        const parsedCart = JSON.parse(savedCart);
+        setItems(parsedCart);
       } catch (e) {
         console.error('Failed to parse cart', e);
       }
     }
     setIsInitialized(true);
   }, []);
+
+  // Exclusive Network Binding Logic
+  // If the IP changes (e.g., moving to a different device or network), 
+  // we ensure the cart remains exclusive to the origin to avoid redundancy.
+  useEffect(() => {
+    if (isInitialized && clientIp && clientIp !== '0.0.0.0') {
+      const storedIp = localStorage.getItem('yaso-cart-ip');
+      if (storedIp && storedIp !== clientIp) {
+        // Clear redundant cart data from other networks
+        setItems([]);
+        localStorage.setItem('yaso-cart-ip', clientIp);
+      } else if (!storedIp) {
+        localStorage.setItem('yaso-cart-ip', clientIp);
+      }
+    }
+  }, [clientIp, isInitialized]);
 
   useEffect(() => {
     if (isInitialized) {
@@ -95,6 +124,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         totalPrice,
         isCartOpen,
         setIsCartOpen,
+        clientIp
       }}
     >
       {children}

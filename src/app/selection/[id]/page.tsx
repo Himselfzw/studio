@@ -7,7 +7,7 @@ import { doc } from 'firebase/firestore';
 import { Navigation } from '@/components/navigation';
 import { Footer } from '@/components/footer';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ShoppingBag, ArrowLeft, MessageCircle, Calendar } from 'lucide-react';
+import { ShoppingBag, ArrowLeft, MessageCircle, Calendar, Globe } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -26,7 +26,7 @@ export default function SelectionViewPage() {
     return (
       <main className="min-h-screen bg-black">
         <Navigation />
-        <div className="pt-40 px-8 max-w-4xl mx-auto space-y-12">
+        <div className="pt-32 px-8 max-w-4xl mx-auto space-y-12">
           <Skeleton className="h-20 w-3/4" />
           <div className="space-y-4">
             <Skeleton className="h-[200px] w-full" />
@@ -59,7 +59,7 @@ export default function SelectionViewPage() {
     <main className="min-h-screen bg-black text-foreground">
       <Navigation />
 
-      <section className="pt-40 pb-20 px-8 border-b border-white/5">
+      <section className="pt-32 pb-20 px-8 border-b border-white/5">
         <div className="max-w-4xl mx-auto reveal-on-scroll">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
             <div className="space-y-4">
@@ -67,7 +67,7 @@ export default function SelectionViewPage() {
               <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter leading-tight">
                 Curated <span className="italic text-muted-foreground">Selection</span>
               </h1>
-              <div className="flex items-center gap-4 text-[10px] uppercase tracking-widest text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-4 text-[10px] uppercase tracking-widest text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-3 h-3" />
                   <span>{creationDate}</span>
@@ -75,6 +75,10 @@ export default function SelectionViewPage() {
                 <div className="flex items-center gap-2">
                   <ShoppingBag className="w-3 h-3" />
                   <span>{selection.items?.length || 0} Pieces</span>
+                </div>
+                <div className="flex items-center gap-2 text-primary/60">
+                  <Globe className="w-3 h-3" />
+                  <span>Origin: {selection.clientIp || 'Unknown'}</span>
                 </div>
               </div>
             </div>
@@ -120,7 +124,7 @@ export default function SelectionViewPage() {
           </div>
 
           <div className="mt-12 pt-8 border-t border-white/5 flex flex-col items-center md:items-end space-y-4">
-            <span className="text-[10px] uppercase tracking-[0.5em] text-muted-foreground">Selection Total Value</span>
+            <span className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground">Selection Total Value</span>
             <p className="font-headline text-4xl md:text-6xl tracking-tighter text-white">
               ${selection.totalPrice?.toLocaleString()}
             </p>
@@ -129,7 +133,7 @@ export default function SelectionViewPage() {
           <div className="mt-24 py-12 px-8 bg-primary/5 border border-primary/10 text-center space-y-6">
             <h4 className="font-headline text-sm uppercase tracking-[0.3em] text-primary">Inquiry Reference</h4>
             <p className="font-body text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
-              This snapshot has been secured for the Yaso Architectural Studio. Refer to selection ID <span className="text-white font-code">{id}</span> during your private consultation.
+              This snapshot has been secured for the Yaso Architectural Studio. Refer to selection ID <span className="text-white font-code">{id}</span> and origin identity <span className="text-white">{selection.clientIp || 'Verified'}</span> during your private consultation.
             </p>
           </div>
         </div>
