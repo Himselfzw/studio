@@ -161,7 +161,7 @@ export default function SettingsAdmin() {
                   label="Studio Logo" 
                   value={form.logoMediaId} 
                   onChange={(v: string) => setForm({...form, logoMediaId: v})}
-                  categoryFilter="site_assets"
+                  categoryFilter="all"
                 />
               </div>
               <div className="space-y-2">
@@ -186,13 +186,13 @@ export default function SettingsAdmin() {
                 label="Hero Media (Video/Image)" 
                 value={form.heroMediaId} 
                 onChange={(v: string) => setForm({...form, heroMediaId: v})}
-                categoryFilter="hero_media"
+                categoryFilter="all"
               />
               <MediaSelector 
                 label="Hero Background/Thumb" 
                 value={form.heroThumbId} 
                 onChange={(v: string) => setForm({...form, heroThumbId: v})}
-                categoryFilter="hero_media"
+                categoryFilter="all"
               />
             </CardContent>
           </Card>
@@ -208,32 +208,32 @@ export default function SettingsAdmin() {
                 label="Sterling Silver 925" 
                 value={form.materialSilverMediaId} 
                 onChange={(v: string) => setForm({...form, materialSilverMediaId: v})}
-                categoryFilter="materials"
+                categoryFilter="all"
               />
               <MediaSelector 
                 label="Gold Plated Asset" 
                 value={form.materialGoldPlatedMediaId} 
                 onChange={(v: string) => setForm({...form, materialGoldPlatedMediaId: v})}
-                categoryFilter="materials"
+                categoryFilter="all"
               />
               <MediaSelector 
                 label="Moissanite Diamond" 
                 value={form.materialMoissaniteMediaId} 
                 onChange={(v: string) => setForm({...form, materialMoissaniteMediaId: v})}
-                categoryFilter="materials"
+                categoryFilter="all"
               />
               <MediaSelector 
                 label="Cubic Zirconia Asset" 
                 value={form.materialZirconiaMediaId} 
                 onChange={(v: string) => setForm({...form, materialZirconiaMediaId: v})}
-                categoryFilter="materials"
+                categoryFilter="all"
               />
               <div className="md:col-span-2">
                 <MediaSelector 
                   label="Custom Collections Hero" 
                   value={form.customCollectionsMediaId} 
                   onChange={(v: string) => setForm({...form, customCollectionsMediaId: v})}
-                  categoryFilter="collections"
+                  categoryFilter="all"
                 />
               </div>
             </CardContent>
