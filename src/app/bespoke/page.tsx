@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
@@ -9,6 +10,10 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Sparkles, Loader2, ArrowRight } from "lucide-react";
+import { generateInspiration, type InspirationOutput } from "@/ai/flows/bespoke-inspiration";
+import { toast } from "@/hooks/use-toast";
 
 export default function BespokePage() {
   useScrollReveal();
@@ -19,6 +24,10 @@ export default function BespokePage() {
 
   const stepsRef = useMemoFirebase(() => query(collection(db, "bespokePages", "main", "steps"), orderBy("order", "asc")), [db]);
   const { data: steps } = useCollection(stepsRef);
+
+  const [aiBrief, setAiBrief] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [aiResult, setAiResult] = useState<InspirationOutput | null>(null);
 
   const content = bespokeData || {
     heroTitle: "Bespoke Workshop",
@@ -33,6 +42,20 @@ export default function BespokePage() {
   ];
 
   const displaySteps = steps && steps.length > 0 ? steps : defaultSteps;
+
+  const handleAiInspiration = async () => {
+    if (!aiBrief.trim()) return;
+    setIsGenerating(true);
+    try {
+      const result = await generateInspiration({ brief: aiBrief });
+      setAiResult(result);
+      toast({ title: "Vision Captured", description: "The AI has interpreted your architectural brief." });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Generation Fault", description: "The studio AI is currently occupied." });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-black text-foreground">
@@ -61,6 +84,59 @@ export default function BespokePage() {
         </div>
       </section>
 
+      {/* AI Inspiration Tool */}
+      <section className="py-20 px-8 bg-[#0a0a0a] border-y border-white/5">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12 reveal-on-scroll">
+            <div className="flex justify-center mb-4">
+              <Sparkles className="text-primary w-6 h-6 animate-pulse" />
+            </div>
+            <h2 className="font-headline text-3xl uppercase tracking-tight">AI Inspiration Engine</h2>
+            <p className="text-muted-foreground text-sm mt-3">Describe a fleeting thought or a detailed vision. Let our architectural AI kickstart your journey.</p>
+          </div>
+
+          <div className="space-y-8 reveal-on-scroll">
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Input 
+                value={aiBrief}
+                onChange={(e) => setAiBrief(e.target.value)}
+                placeholder="e.g., A gold band reflecting the Zambezi's sunset..."
+                className="bg-transparent border-white/10 h-14 rounded-none flex-1 text-sm font-body"
+              />
+              <Button 
+                onClick={handleAiInspiration}
+                disabled={isGenerating || !aiBrief}
+                className="h-14 px-10 bg-white text-black font-headline text-[10px] uppercase tracking-widest hover:bg-primary hover:text-white transition-all rounded-none"
+              >
+                {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Interpret Vision"}
+              </Button>
+            </div>
+
+            {aiResult && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-black border border-white/5 animate-fade-in">
+                <div className="space-y-4">
+                  <h3 className="font-headline text-[10px] uppercase tracking-widest text-primary">Architectural Interpretation</h3>
+                  <p className="font-body text-sm leading-relaxed italic text-white/80">{aiResult.visionText}</p>
+                  <Button 
+                    variant="link" 
+                    className="p-0 text-primary text-[10px] uppercase tracking-widest"
+                    onClick={() => {
+                      const msg = `AI Vision for ${aiBrief}: ${aiResult.visionText}`;
+                      window.location.href = `/contact?subject=AI-Inspiration&message=${encodeURIComponent(msg)}`;
+                    }}
+                  >
+                    Start Inquiry From This Vision <ArrowRight className="ml-2 w-3 h-3" />
+                  </Button>
+                </div>
+                <div className="relative aspect-square border border-white/10 overflow-hidden">
+                  <Image src={aiResult.imageUrl} alt="AI Vision" fill className="object-cover" />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       <section className="py-16 px-8 bg-[#050505]">
         <div className="max-w-7xl mx-auto">
           <div className="mb-10 reveal-on-scroll">
@@ -83,6 +159,33 @@ export default function BespokePage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="py-20 px-8 bg-black">
+        <div className="max-w-3xl mx-auto reveal-on-scroll">
+          <h2 className="font-headline text-2xl uppercase tracking-tight mb-10 text-center">Common <span className="italic text-primary">Questions</span></h2>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="item-1" className="border-white/5">
+              <AccordionTrigger className="font-headline uppercase text-[10px] tracking-widest py-6 hover:no-underline hover:text-primary">How long does a commission take?</AccordionTrigger>
+              <AccordionContent className="font-body text-sm text-muted-foreground leading-relaxed">
+                Typically, a bespoke piece requires 4 to 8 weeks from the final sketch approval to completion, depending on the complexity and sourcing of rare gemstones.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-2" className="border-white/5">
+              <AccordionTrigger className="font-headline uppercase text-[10px] tracking-widest py-6 hover:no-underline hover:text-primary">Can I use my own stones?</AccordionTrigger>
+              <AccordionContent className="font-body text-sm text-muted-foreground leading-relaxed">
+                Yes, we frequently work with heirloom gemstones. Our artisans will first inspect the quality and durability of your stone before incorporating it into an architectural Yaso setting.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-3" className="border-white/5">
+              <AccordionTrigger className="font-headline uppercase text-[10px] tracking-widest py-6 hover:no-underline hover:text-primary">What materials are available?</AccordionTrigger>
+              <AccordionContent className="font-body text-sm text-muted-foreground leading-relaxed">
+                We primarily work with 18K Yellow, White, and Rose Gold, as well as Platinum. All our materials are ethically sourced and hand-refined in our workshop.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
       </section>
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navigation } from "@/components/navigation";
@@ -8,11 +7,12 @@ import { MaterialSection } from "@/components/material-section";
 import { Footer } from "@/components/footer";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, limit } from "firebase/firestore";
+import { collection, query, limit, orderBy } from "firebase/firestore";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Link from "next/link";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Calendar, ArrowRight } from "lucide-react";
 
 export default function Home() {
   useScrollReveal();
@@ -76,6 +76,57 @@ export default function Home() {
       </section>
 
       <MaterialSection />
+
+      {/* Studio Journal Improvement */}
+      <section className="py-20 px-8 bg-[#030303] border-y border-white/5">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-end mb-12 reveal-on-scroll">
+            <div className="space-y-2">
+              <span className="text-primary font-headline text-[10px] uppercase tracking-[0.5em] block">The Record</span>
+              <h2 className="font-headline text-3xl uppercase tracking-tighter">Studio <span className="italic text-muted-foreground">Journal</span></h2>
+            </div>
+            <p className="hidden md:block text-[9px] uppercase tracking-widest text-muted-foreground max-w-[200px]">Occasional updates from our Zimbabwean workshop.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            {[
+              { 
+                date: "OCT 2025", 
+                title: "Refining the Arch Series", 
+                excerpt: "A deep dive into the architectural sketches that inspired our latest rings.",
+                image: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=600&h=400&auto=format&fit=crop"
+              },
+              { 
+                date: "SEP 2025", 
+                title: "The Ethics of Gold", 
+                excerpt: "How we source recycled 18K gold from Zimbabwean artisans.",
+                image: "https://images.unsplash.com/photo-1617038220319-276d3cfab638?q=80&w=600&h=400&auto=format&fit=crop"
+              },
+              { 
+                date: "AUG 2025", 
+                title: "Bespoke Spotlight", 
+                excerpt: "A look at a private commission blending royal sapphires with modern lines.",
+                image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=600&h=400&auto=format&fit=crop"
+              }
+            ].map((entry, idx) => (
+              <div key={idx} className="reveal-on-scroll group cursor-pointer">
+                <div className="aspect-[3/2] relative overflow-hidden mb-6 border border-white/5 grayscale group-hover:grayscale-0 transition-all duration-700">
+                  <Image src={entry.image} alt={entry.title} fill className="object-cover group-hover:scale-105 transition-transform duration-1000" />
+                </div>
+                <div className="flex items-center gap-3 text-primary text-[9px] uppercase tracking-widest mb-3">
+                  <Calendar className="w-3 h-3" />
+                  <span>{entry.date}</span>
+                </div>
+                <h3 className="font-headline text-lg uppercase tracking-tight mb-2 group-hover:text-primary transition-colors">{entry.title}</h3>
+                <p className="font-body text-xs text-muted-foreground leading-relaxed mb-4">{entry.excerpt}</p>
+                <div className="inline-flex items-center text-[9px] uppercase tracking-widest text-white/40 group-hover:text-white transition-colors">
+                  Read Record <ArrowRight className="ml-2 w-3 h-3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="py-16 md:py-20 px-4 sm:px-8 bg-[#050505] text-center overflow-hidden border-y border-white/5">
         <div className="max-w-4xl mx-auto reveal-on-scroll px-4">
