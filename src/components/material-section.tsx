@@ -4,29 +4,44 @@
 import { useState } from "react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-
-const materials = [
-  {
-    id: 'gold',
-    name: '18K Yellow Gold',
-    description: 'Sustainably sourced, recycled gold refined to its purest brilliance.',
-    imageId: 'material-gold'
-  },
-  {
-    id: 'sapphire',
-    name: 'Royal Sapphire',
-    description: 'Each sapphire is hand-selected for its unique depth of color and clarity.',
-    imageId: 'material-sapphire'
-  },
-  {
-    id: 'diamond',
-    name: 'Brilliant Diamond',
-    description: 'Conflict-free stones, precision cut to maximize internal fire.',
-    imageId: 'material-diamond'
-  }
-];
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
 
 export function MaterialSection() {
+  const db = useFirestore();
+  const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
+  const { data: config } = useDoc(configRef);
+
+  const goldMediaRef = useMemoFirebase(() => config?.materialGoldMediaId ? doc(db, "media", config.materialGoldMediaId) : null, [db, config?.materialGoldMediaId]);
+  const { data: goldMedia } = useDoc(goldMediaRef);
+
+  const sapphireMediaRef = useMemoFirebase(() => config?.materialSapphireMediaId ? doc(db, "media", config.materialSapphireMediaId) : null, [db, config?.materialSapphireMediaId]);
+  const { data: sapphireMedia } = useDoc(sapphireMediaRef);
+
+  const diamondMediaRef = useMemoFirebase(() => config?.materialDiamondMediaId ? doc(db, "media", config.materialDiamondMediaId) : null, [db, config?.materialDiamondMediaId]);
+  const { data: diamondMedia } = useDoc(diamondMediaRef);
+
+  const materials = [
+    {
+      id: 'gold',
+      name: '18K Yellow Gold',
+      description: 'Sustainably sourced, recycled gold refined to its purest brilliance.',
+      imageUrl: goldMedia?.fileUrl || PlaceHolderImages.find(i => i.id === 'material-gold')?.imageUrl
+    },
+    {
+      id: 'sapphire',
+      name: 'Royal Sapphire',
+      description: 'Each sapphire is hand-selected for its unique depth of color and clarity.',
+      imageUrl: sapphireMedia?.fileUrl || PlaceHolderImages.find(i => i.id === 'material-sapphire')?.imageUrl
+    },
+    {
+      id: 'diamond',
+      name: 'Brilliant Diamond',
+      description: 'Conflict-free stones, precision cut to maximize internal fire.',
+      imageUrl: diamondMedia?.fileUrl || PlaceHolderImages.find(i => i.id === 'material-diamond')?.imageUrl
+    }
+  ];
+
   const [activeMaterial, setActiveMaterial] = useState(materials[0]);
 
   return (
@@ -43,7 +58,7 @@ export function MaterialSection() {
               {materials.map((m) => (
                 <div 
                   key={m.id}
-                  onMouseEnter={() => setActiveMaterial(m)}
+                  onMouseEnter={() => setActiveMaterial(materials.find(mat => mat.id === m.id) || materials[0])}
                   className={`cursor-pointer transition-all duration-300 border-l-2 pl-6 ${
                     activeMaterial.id === m.id ? 'border-primary' : 'border-white/10 opacity-40 hover:opacity-100'
                   }`}
@@ -58,8 +73,7 @@ export function MaterialSection() {
           <div className="relative aspect-square reveal-on-scroll">
             <div className="absolute -inset-4 border border-white/5 animate-pulse" />
             {materials.map((m) => {
-              const imgData = PlaceHolderImages.find(img => img.id === m.imageId);
-              if (!imgData?.imageUrl) return null;
+              if (!m.imageUrl) return null;
 
               return (
                 <div 
@@ -69,11 +83,10 @@ export function MaterialSection() {
                   }`}
                 >
                   <Image
-                    src={imgData.imageUrl}
+                    src={m.imageUrl}
                     alt={m.name}
                     fill
                     className="object-cover transform scale-105 hover:scale-100 transition-transform duration-1000"
-                    data-ai-hint={imgData.imageHint}
                   />
                   <div className="absolute inset-0 bg-gradient-to-tr from-black/60 to-transparent" />
                 </div>

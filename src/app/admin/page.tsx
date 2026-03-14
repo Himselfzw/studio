@@ -16,9 +16,9 @@ import {
   Unlock,
   LogOut,
   Loader2,
-  Users,
-  ExternalLink,
-  Shield
+  Shield,
+  Image as ImageIcon,
+  BookOpen
 } from "lucide-react";
 import Link from "next/link";
 import { useUser, useAuth } from "@/firebase";
@@ -52,51 +52,65 @@ export default function AdminDashboard() {
 
   const adminSections = [
     {
-      title: "Catalog Manager",
-      description: "Manage your jewellery pieces, prices, and categories.",
+      title: "Catalogue Manager",
+      description: "Manage pieces, values, and categories.",
       icon: Package,
       href: "/admin/products",
       color: "text-blue-500"
     },
     {
+      title: "Media Assets",
+      description: "Manage images, videos, and global assets.",
+      icon: ImageIcon,
+      href: "/admin/media",
+      color: "text-emerald-500"
+    },
+    {
+      title: "Studio Journal",
+      description: "Create and manage studio records and updates.",
+      icon: BookOpen,
+      href: "/admin/journal",
+      color: "text-amber-500"
+    },
+    {
       title: "Bespoke Workshop",
-      description: "Edit custom commission steps and workshop content.",
+      description: "Manage commission steps and content.",
       icon: Hammer,
       href: "/admin/bespoke",
       color: "text-orange-500"
     },
     {
-      title: "About Page",
-      description: "Update your studio story and team members.",
+      title: "About Studio",
+      description: "Update studio story and team profiles.",
       icon: Info,
       href: "/admin/about",
       color: "text-green-500"
     },
     {
-      title: "User Management",
-      description: "Manage your profile and track access permissions.",
-      icon: Shield,
-      href: "/admin/users",
-      color: "text-red-500"
-    },
-    {
-      title: "Global Settings",
-      description: "Manage contact info, social links, and brand text.",
+      title: "Global Config",
+      description: "Manage site-wide text, contacts, and social.",
       icon: Settings,
       href: "/admin/settings",
       color: "text-purple-500"
+    },
+    {
+      title: "Access Management",
+      description: "Security and administrative profiles.",
+      icon: Shield,
+      href: "/admin/users",
+      color: "text-red-500"
     }
   ];
 
   return (
     <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-24">
       <Navigation />
-      <div className="max-w-5xl mx-auto space-y-12">
+      <div className="max-w-6xl mx-auto space-y-12">
         
         <div className="flex justify-between items-center reveal-on-scroll">
           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.4em] text-green-500">
             <Unlock className="w-3 h-3" />
-            <span>Authenticated Management Session Active</span>
+            <span>Authenticated Administrative Session</span>
           </div>
           <Button onClick={handleLogout} variant="ghost" className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-red-500">
             <LogOut className="w-3 h-3 mr-2" /> End Session
@@ -108,13 +122,13 @@ export default function AdminDashboard() {
             <LayoutDashboard className="w-6 h-6" />
             <span className="font-headline text-xs uppercase tracking-[0.4em]">Control Center</span>
           </div>
-          <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter">Studio Dashboard</h1>
-          <p className="text-muted-foreground font-body mt-4 max-w-2xl text-lg">
-            Welcome to your management suite. Manage your architectural legacy from this central secure environment.
+          <h1 className="font-headline text-4xl md:text-6xl uppercase tracking-tighter leading-none">Management Dashboard</h1>
+          <p className="text-muted-foreground font-body mt-6 max-w-2xl text-lg leading-relaxed">
+            Welcome to the Yaso administrative suite. Control your studio's digital legacy and architectural narrative from this secure workspace.
           </p>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {adminSections.map((section) => {
             const Icon = section.icon;
             return (
@@ -130,17 +144,17 @@ export default function AdminDashboard() {
                       </Button>
                     </Link>
                   </div>
-                  <CardTitle className="font-headline text-2xl uppercase tracking-tight mt-6">
+                  <CardTitle className="font-headline text-xl uppercase tracking-tight mt-6">
                     {section.title}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground text-sm font-body leading-relaxed">
+                  <p className="text-muted-foreground text-xs font-body leading-relaxed mb-6">
                     {section.description}
                   </p>
-                  <Link href={section.href} className="inline-block mt-8 w-full">
-                    <Button variant="outline" className="w-full border-white/10 text-[10px] uppercase tracking-widest font-headline h-12 group-hover:border-primary/50">
-                      Open {section.title}
+                  <Link href={section.href} className="inline-block w-full">
+                    <Button variant="outline" className="w-full border-white/10 text-[9px] uppercase tracking-widest font-headline h-10 group-hover:border-primary/50">
+                      Access {section.title}
                     </Button>
                   </Link>
                 </CardContent>
@@ -148,20 +162,6 @@ export default function AdminDashboard() {
             );
           })}
         </div>
-
-        <section className="pt-12 border-t border-white/5 reveal-on-scroll">
-          <div className="bg-white/5 p-8 flex flex-col md:flex-row justify-between items-center gap-8">
-            <div className="space-y-2">
-              <h3 className="font-headline text-lg uppercase">System Integrity</h3>
-              <p className="text-sm text-muted-foreground font-body">All changes are reflected on the live architectural site immediately upon commitment.</p>
-            </div>
-            <Link href="/contact">
-              <Button className="bg-transparent border border-white/20 text-white hover:bg-white hover:text-black transition-all uppercase font-headline text-xs tracking-widest px-8 h-12">
-                <Mail className="w-4 h-4 mr-2" /> Technical Support
-              </Button>
-            </Link>
-          </div>
-        </section>
       </div>
     </main>
   );

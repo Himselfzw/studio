@@ -11,7 +11,6 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Publicly readable content across the studio
     match /products/{productId} {
       allow read: if true;
       allow write: if isSignedIn();
@@ -38,6 +37,16 @@ service cloud.firestore {
       allow write: if isOwner(userId);
     }
 
+    match /media/{mediaId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /journal/{postId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
     match /aboutPages/{pageId} {
       allow read: if true;
       allow write: if isSignedIn();
@@ -56,7 +65,6 @@ service cloud.firestore {
       }
     }
     
-    // Deny all other access
     match /{path=**} {
       allow read, write: if false;
     }

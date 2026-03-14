@@ -69,17 +69,48 @@
       "properties": {
         "heroTitle": { "type": "string" },
         "heroSubtitle": { "type": "string" },
+        "heroMediaId": { "type": "string" },
+        "heroThumbId": { "type": "string" },
         "footerAbout": { "type": "string" },
-        "whatsappNumber": { "type": "string", "description": "Phone number for catalog inquiries (digits only)" },
+        "whatsappNumber": { "type": "string" },
         "instagram": { "type": "string" },
-        "pinterest": { "type": "string" },
-        "linkedin": { "type": "string" },
-        "facebook": { "type": "string" },
         "studioEmail": { "type": "string" },
         "studioPhone": { "type": "string" },
         "studioAddress": { "type": "string" },
-        "studioHours": { "type": "string" }
+        "studioHours": { "type": "string" },
+        "materialGoldMediaId": { "type": "string" },
+        "materialSapphireMediaId": { "type": "string" },
+        "materialDiamondMediaId": { "type": "string" },
+        "customCollectionsMediaId": { "type": "string" }
       }
+    },
+    "Media": {
+      "title": "Media Asset",
+      "description": "A centralized media file reference",
+      "type": "object",
+      "properties": {
+        "fileName": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "category": { "type": "string", "enum": ["hero_media", "materials", "journal", "collections", "site_assets"] },
+        "usedInSection": { "type": "string" },
+        "uploadedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fileName", "fileUrl", "mediaType", "category"]
+    },
+    "JournalPost": {
+      "title": "Journal Post",
+      "description": "A studio record or blog entry",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "coverImageMediaId": { "type": "string" },
+        "date": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "date", "content"]
     }
   },
   "auth": {
@@ -100,11 +131,19 @@
     },
     "/config/site": {
       "schema": "SiteConfig",
-      "description": "Global site text"
+      "description": "Global site configuration"
     },
     "/users/{userId}": {
       "schema": "UserProfile",
       "description": "Admin profile metadata"
+    },
+    "/media/{mediaId}": {
+      "schema": "Media",
+      "description": "Centralized media assets"
+    },
+    "/journal/{postId}": {
+      "schema": "JournalPost",
+      "description": "Studio journal entries"
     }
   }
 }
