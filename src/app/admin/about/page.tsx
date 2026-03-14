@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, Plus, Save, Unlock, Upload, Loader2, ArrowLeft } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Trash2, Plus, Save, Unlock, Upload, Loader2, ArrowLeft, Image as ImageIcon } from "lucide-react";
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { toast } from "@/hooks/use-toast";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
@@ -28,29 +29,36 @@ export default function AboutAdmin() {
   const teamRef = useMemoFirebase(() => collection(db, "aboutPages", "main", "teamMembers"), [db]);
   const { data: teamMembers } = useCollection(teamRef);
 
+  const mediaRef = useMemoFirebase(() => collection(db, "media"), [db]);
+  const { data: mediaItems } = useCollection(mediaRef);
+
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [form, setForm] = useState({
+    title: "",
+    content: "",
+    missionStatement: "",
+    imageUrl: "",
+    mediaId: ""
+  });
+
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push("/login");
     }
   }, [user, isUserLoading, router]);
 
-  const [form, setForm] = useState({
-    title: "",
-    content: "",
-    missionStatement: "",
-    imageUrl: ""
-  });
-
   useEffect(() => {
-    if (aboutData) {
+    if (aboutData && !isInitialized) {
       setForm({
         title: aboutData.title || "",
         content: aboutData.content || "",
         missionStatement: aboutData.missionStatement || "",
-        imageUrl: aboutData.imageUrl || ""
+        imageUrl: aboutData.imageUrl || "",
+        mediaId: aboutData.mediaId || ""
       });
+      setIsInitialized(true);
     }
-  }, [aboutData]);
+  }, [aboutData, isInitialized]);
 
   if (isUserLoading || !user) {
     return (
@@ -67,7 +75,7 @@ export default function AboutAdmin() {
       reader.onloadend = () => {
         const base64String = reader.result as string;
         if (type === 'hero') {
-          setForm({ ...form, imageUrl: base64String });
+          setForm({ ...form, imageUrl: base64String, mediaId: "" });
         } else if (memberId) {
           handleUpdateMember(memberId, 'imageUrl', base64String);
         }
@@ -108,6 +116,8 @@ export default function AboutAdmin() {
     (a.createdAt || "").localeCompare(b.createdAt || "")
   ) : [];
 
+  const heroMediaOptions = mediaItems?.filter(m => m.category === 'site_assets' || m.category === 'hero_media') || [];
+
   return (
     <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-32">
       <Navigation />
@@ -145,25 +155,46 @@ export default function AboutAdmin() {
                   className="bg-transparent border-white/10 h-12 font-headline uppercase"
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Hero Image</label>
-                <div className="flex gap-4">
-                   <div className="flex-1">
-                      <Input 
-                        placeholder="Image URL"
-                        value={form.imageUrl} 
-                        onChange={(e) => setForm({...form, imageUrl: e.target.value})}
-                        className="bg-transparent border-white/10 mb-2"
-                      />
-                   </div>
-                   <div className="relative">
-                      <Button variant="outline" className="h-10 border-white/10">
-                        <Upload className="w-4 h-4 mr-2" /> Select From Device
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                    <ImageIcon className="w-3 h-3" /> Select From Media Manager
+                  </label>
+                  <Select value={form.mediaId} onValueChange={(v) => setForm({...form, mediaId: v, imageUrl: ""})}>
+                    <SelectTrigger className="bg-transparent border-white/10 h-12">
+                      <SelectValue placeholder="Select Visual..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">None / Use Manual URL</SelectItem>
+                      {heroMediaOptions.map(m => (
+                        <SelectItem key={m.id} value={m.id}>{m.fileName}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <label className="text-[10px] uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                    <Upload className="w-3 h-3" /> Manual URL / Local Upload
+                  </label>
+                  <div className="flex gap-2">
+                    <Input 
+                      placeholder="Image URL"
+                      value={form.imageUrl} 
+                      onChange={(e) => setForm({...form, imageUrl: e.target.value, mediaId: ""})}
+                      className="bg-transparent border-white/10 h-12"
+                    />
+                    <div className="relative shrink-0">
+                      <Button variant="outline" className="h-12 border-white/10 aspect-square p-0">
+                        <Upload className="w-4 h-4" />
                         <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleFileUpload(e, 'hero')} />
                       </Button>
-                   </div>
+                    </div>
+                  </div>
                 </div>
               </div>
+
               <div className="space-y-2">
                 <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Story Narrative</label>
                 <Textarea 

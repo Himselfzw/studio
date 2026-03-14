@@ -19,6 +19,10 @@ export default function AboutPage() {
   const teamRef = useMemoFirebase(() => query(collection(db, "aboutPages", "main", "teamMembers"), orderBy("createdAt", "asc")), [db]);
   const { data: teamMembers, isLoading: isTeamLoading } = useCollection(teamRef);
 
+  // Fetch hero media if ID exists
+  const heroMediaRef = useMemoFirebase(() => aboutData?.mediaId ? doc(db, "media", aboutData.mediaId) : null, [db, aboutData?.mediaId]);
+  const { data: heroMedia } = useDoc(heroMediaRef);
+
   if (isPageLoading) {
     return (
       <main className="min-h-screen bg-black text-foreground">
@@ -31,12 +35,19 @@ export default function AboutPage() {
     );
   }
 
-  const content = aboutData || {
+  const defaults = {
     title: "Our Narrative",
     content: "Yaso is a proudly Zimbabwean-owned and based jewellery retailer and design house. Founded in 2018, we specialize in curating exquisite jewellery and accessories that blend global elegance with architectural precision.\n\nWhile we offer a wide range of hand-selected retail pieces, we take immense pride in our exclusive custom collections. These house-designed pieces are hand-sculpted in Zimbabwe, capturing moments of fluid motion in permanent form. At Yaso, we believe in providing jewellery that serves as both a beautiful accessory and an enduring legacy.",
     missionStatement: "To provide a curated selection of timeless jewellery and architectural legacies that celebrate the wearer's unique journey.",
     imageUrl: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1200&h=600&auto=format&fit=crop"
   };
+
+  const content = {
+    ...defaults,
+    ...aboutData
+  };
+
+  const displayHeroUrl = heroMedia?.fileUrl || content.imageUrl;
 
   return (
     <main className="min-h-screen bg-black text-foreground">
@@ -51,7 +62,7 @@ export default function AboutPage() {
           <div className="aspect-[21/9] relative overflow-hidden mb-8 border border-white/5 p-3 bg-[#0a0a0a]">
             <div className="relative w-full h-full">
               <Image 
-                src={content.imageUrl || "https://picsum.photos/seed/about/1200/600"} 
+                src={displayHeroUrl} 
                 alt="Studio Interior" 
                 fill 
                 className="object-cover opacity-60"
