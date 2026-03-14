@@ -63,43 +63,42 @@ export default function CollectionsPage() {
               const displayImg = collection.firstImage || "https://picsum.photos/seed/cat/600/600";
 
               return (
-                <div key={collection.id} className="reveal-on-scroll group flex flex-col items-center">
-                  <div className="relative aspect-square w-full max-w-xs mb-8 overflow-hidden bg-[#0a0a0a] border border-white/5 p-6">
-                    <div className="relative w-full h-full overflow-hidden">
-                      <Image 
-                        src={displayImg} 
-                        alt={collection.name} 
-                        fill 
-                        className="object-cover opacity-30 grayscale group-hover:grayscale-0 group-hover:scale-110 group-hover:opacity-50 transition-all duration-1000 ease-out"
-                      />
-                    </div>
-                    <div className="absolute top-6 right-6 text-white/5 group-hover:text-primary/20 transition-colors duration-700">
-                      <Icon className="w-10 h-10 stroke-[0.5px]" />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-center text-center">
-                    <div className="mb-4">
-                      <h2 className="font-headline text-2xl md:text-3xl uppercase tracking-tight mb-2 group-hover:text-primary transition-colors duration-500">
-                        {collection.name}
-                      </h2>
-                      <p className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.3em]">
-                        {collection.itemsCount} PIECES
-                      </p>
+                <div key={collection.id} className="reveal-on-scroll group">
+                  <Link href={`/collections/${collection.id}`} className="flex flex-col items-center">
+                    <div className="relative aspect-square w-full max-w-xs mb-8 overflow-hidden bg-[#0a0a0a] border border-white/5 p-6">
+                      <div className="relative w-full h-full overflow-hidden">
+                        <Image 
+                          src={displayImg} 
+                          alt={collection.name} 
+                          fill 
+                          className="object-cover opacity-30 grayscale group-hover:grayscale-0 group-hover:scale-110 group-hover:opacity-50 transition-all duration-1000 ease-out"
+                        />
+                      </div>
+                      <div className="absolute top-6 right-6 text-white/5 group-hover:text-primary/20 transition-colors duration-700">
+                        <Icon className="w-10 h-10 stroke-[0.5px]" />
+                      </div>
                     </div>
 
-                    <div className="w-full max-w-[200px]">
-                      <Link 
-                        href={`/collections/${collection.id}`}
-                        className="flex justify-between items-center py-3 border-b border-white/5 hover:border-primary/30 transition-colors group/link"
-                      >
-                        <span className="font-headline text-[9px] uppercase tracking-widest text-muted-foreground group-hover/link:text-foreground transition-colors">
-                          Enter Gallery
-                        </span>
-                        <ArrowRight className="w-3 h-3 text-white/10 group-hover/link:text-primary transition-colors" />
-                      </Link>
+                    <div className="flex flex-col items-center text-center">
+                      <div className="mb-4">
+                        <h2 className="font-headline text-2xl md:text-3xl uppercase tracking-tight mb-2 group-hover:text-primary transition-colors duration-500">
+                          {collection.name}
+                        </h2>
+                        <p className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.3em]">
+                          {collection.itemsCount} PIECES
+                        </p>
+                      </div>
+
+                      <div className="w-full max-w-[200px]">
+                        <div className="flex justify-between items-center py-3 border-b border-white/5 group-hover:border-primary/30 transition-colors">
+                          <span className="font-headline text-[9px] uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">
+                            Enter Gallery
+                          </span>
+                          <ArrowRight className="w-3 h-3 text-white/10 group-hover:text-primary transition-colors" />
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  </Link>
                 </div>
               );
             })}
