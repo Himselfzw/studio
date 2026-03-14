@@ -23,7 +23,8 @@ import {
   Loader2, 
   ArrowLeft,
   Layout,
-  Hammer
+  Hammer,
+  Image as ImageIcon
 } from "lucide-react";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { toast } from "@/hooks/use-toast";
@@ -58,6 +59,7 @@ export default function SettingsAdmin() {
     studioHours: "",
     heroMediaId: "",
     heroThumbId: "",
+    logoMediaId: "",
     materialSilverMediaId: "",
     materialGoldPlatedMediaId: "",
     materialMoissaniteMediaId: "",
@@ -77,6 +79,7 @@ export default function SettingsAdmin() {
         studioHours: config.studioHours || "",
         heroMediaId: config.heroMediaId || "",
         heroThumbId: config.heroThumbId || "",
+        logoMediaId: config.logoMediaId || "",
         materialSilverMediaId: config.materialSilverMediaId || "",
         materialGoldPlatedMediaId: config.materialGoldPlatedMediaId || "",
         materialMoissaniteMediaId: config.materialMoissaniteMediaId || "",
@@ -100,11 +103,14 @@ export default function SettingsAdmin() {
   };
 
   const MediaSelector = ({ label, value, onChange, categoryFilter }: any) => {
-    const filtered = mediaItems?.filter(m => m.category === categoryFilter) || [];
+    const filtered = categoryFilter === 'all' 
+      ? (mediaItems || []) 
+      : (mediaItems?.filter(m => m.category === categoryFilter) || []);
+      
     return (
       <div className="space-y-2">
         <label className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</label>
-        <Select value={value} onValueChange={onChange}>
+        <Select value={value || "none"} onValueChange={(v) => onChange(v === 'none' ? "" : v)}>
           <SelectTrigger className="bg-transparent border-white/10 h-12">
             <SelectValue placeholder="Select Asset from Gallery" />
           </SelectTrigger>
@@ -143,6 +149,32 @@ export default function SettingsAdmin() {
         </header>
 
         <section className="space-y-6 reveal-on-scroll">
+          <Card className="bg-card border-white/10">
+            <CardHeader>
+              <CardTitle className="text-xs uppercase tracking-[0.3em] flex items-center gap-2 text-primary">
+                <Globe className="w-4 h-4" /> Narrative & Branding
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <MediaSelector 
+                  label="Studio Logo" 
+                  value={form.logoMediaId} 
+                  onChange={(v: string) => setForm({...form, logoMediaId: v})}
+                  categoryFilter="site_assets"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Footer Brand Text</label>
+                <Textarea 
+                  value={form.footerAbout} 
+                  onChange={(e) => setForm({...form, footerAbout: e.target.value})}
+                  className="bg-transparent border-white/10 min-h-[120px] leading-relaxed"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
           <Card className="bg-card border-white/10">
             <CardHeader>
               <CardTitle className="text-xs uppercase tracking-[0.3em] flex items-center gap-2 text-primary">
@@ -271,24 +303,6 @@ export default function SettingsAdmin() {
                   value={form.studioHours} 
                   onChange={(e) => setForm({...form, studioHours: e.target.value})}
                   className="bg-transparent border-white/10 h-12"
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card border-white/10">
-            <CardHeader>
-              <CardTitle className="text-xs uppercase tracking-[0.3em] flex items-center gap-2 text-primary">
-                <Globe className="w-4 h-4" /> Narrative & Branding
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">Footer Brand Text</label>
-                <Textarea 
-                  value={form.footerAbout} 
-                  onChange={(e) => setForm({...form, footerAbout: e.target.value})}
-                  className="bg-transparent border-white/10 min-h-[120px] leading-relaxed"
                 />
               </div>
             </CardContent>

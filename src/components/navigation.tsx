@@ -1,10 +1,12 @@
+
 "use client";
 
 import Link from "next/link";
 import { Search, ShoppingBag, Menu, Lock } from "lucide-react";
 import { useState } from "react";
 import { SearchOverlay } from "@/components/search-overlay";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
 import { useCart } from "@/context/cart-context";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Logo } from "@/components/logo";
@@ -13,6 +15,13 @@ export function Navigation() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { user } = useUser();
   const { setIsCartOpen, totalItems } = useCart();
+  const db = useFirestore();
+
+  const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
+  const { data: config } = useDoc(configRef);
+
+  const logoMediaRef = useMemoFirebase(() => config?.logoMediaId ? doc(db, "media", config.logoMediaId) : null, [db, config?.logoMediaId]);
+  const { data: logoMedia } = useDoc(logoMediaRef);
 
   const navLinks = [
     { href: "/collections", label: "Collections" },
@@ -26,7 +35,7 @@ export function Navigation() {
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-8 py-4 bg-gradient-to-b from-black/80 to-transparent backdrop-blur-sm border-b border-white/5">
         <div className="flex items-center">
           <Link href="/" className="hover:opacity-70 transition-opacity">
-            <Logo variant="nav" className="flex-row items-center gap-2" />
+            <Logo variant="nav" src={logoMedia?.fileUrl} className="flex-row items-center gap-2" />
           </Link>
         </div>
         

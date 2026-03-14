@@ -74,6 +74,7 @@
         "heroSubtitle": { "type": "string" },
         "heroMediaId": { "type": "string" },
         "heroThumbId": { "type": "string" },
+        "logoMediaId": { "type": "string" },
         "footerAbout": { "type": "string" },
         "whatsappNumber": { "type": "string" },
         "instagram": { "type": "string" },

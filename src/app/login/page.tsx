@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useAuth, useUser } from "@/firebase";
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
@@ -13,15 +13,23 @@ import { useRouter } from "next/navigation";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { toast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
+import { doc } from "firebase/firestore";
 
 export default function LoginPage() {
   useScrollReveal();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const db = useFirestore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+
+  const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
+  const { data: config } = useDoc(configRef);
+
+  const logoMediaRef = useMemoFirebase(() => config?.logoMediaId ? doc(db, "media", config.logoMediaId) : null, [db, config?.logoMediaId]);
+  const { data: logoMedia } = useDoc(logoMediaRef);
 
   useEffect(() => {
     if (user && !isUserLoading) {
@@ -35,7 +43,6 @@ export default function LoginPage() {
 
     setIsProcessing(true);
 
-    // Only allow Sign In. Account creation is restricted to administrative oversight.
     signInWithEmailAndPassword(auth, email, password)
       .then(() => {
         toast({
@@ -68,7 +75,7 @@ export default function LoginPage() {
       <section className="pt-48 pb-32 px-8 flex items-center justify-center">
         <div className="w-full max-w-md reveal-on-scroll">
           <div className="text-center mb-12">
-            <Logo variant="hero" className="mb-8" />
+            <Logo variant="hero" src={logoMedia?.fileUrl} className="mb-8" />
             <h1 className="font-headline text-3xl uppercase tracking-tighter mb-2">Management Portal</h1>
             <p className="text-muted-foreground text-[10px] uppercase tracking-[0.4em] font-headline">
               Studio Authentication Required

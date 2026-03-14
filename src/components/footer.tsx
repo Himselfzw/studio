@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -25,6 +26,9 @@ export function Footer() {
   const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
   const { data: config } = useDoc(configRef);
 
+  const logoMediaRef = useMemoFirebase(() => config?.logoMediaId ? doc(db, "media", config.logoMediaId) : null, [db, config?.logoMediaId]);
+  const { data: logoMedia } = useDoc(logoMediaRef);
+
   const instagramUrl = config?.instagram || "https://www.instagram.com/yaso_jewellerydesigns?utm_source=qr&igsh=MW13NHE2eWg4cDE2Mg==";
 
   const socialLinks = [
@@ -39,7 +43,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10">
         <div className="md:col-span-1">
           <Link href="/">
-            <Logo variant="footer" className="items-start mb-6" />
+            <Logo variant="footer" src={logoMedia?.fileUrl} className="items-start mb-6" />
           </Link>
           <p className="font-body text-[10px] md:text-xs text-muted-foreground leading-relaxed mt-4">
             {config?.footerAbout || "Zimbabwean-owned and based retailer of fine jewellery and accessories. We blend curated global elegance with exclusive, architectural house collections hand-sculpted in Zimbabwe since 2018."}

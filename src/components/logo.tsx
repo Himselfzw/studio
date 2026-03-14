@@ -1,21 +1,55 @@
+
 "use client";
 
 import React from 'react';
 import { cn } from '@/lib/utils';
+import Image from 'next/image';
 
 interface LogoProps {
   className?: string;
   variant?: 'nav' | 'footer' | 'hero';
+  src?: string;
 }
 
 /**
- * Re-imagined Yaso Logo
- * An architectural monogram that blends geometric precision with luxury.
+ * Re-imagined Yaso Logo Component
+ * Supports both a default architectural SVG and a user-uploaded image logo.
  */
-export function Logo({ className, variant = 'nav' }: LogoProps) {
+export function Logo({ className, variant = 'nav', src }: LogoProps) {
   const isNav = variant === 'nav';
   const isHero = variant === 'hero';
 
+  // If a custom logo URL is provided, render it instead of the default SVG
+  if (src) {
+    const sizeClasses = cn(
+      "relative transition-all duration-700 ease-in-out",
+      isNav ? "h-6 sm:h-8 w-auto" : isHero ? "h-16 sm:h-24 w-auto mb-6" : "h-12 sm:h-16 w-auto mb-4"
+    );
+
+    return (
+      <div className={cn("flex flex-col items-center gap-0", className)}>
+        <div className={sizeClasses}>
+          <img
+            src={src}
+            alt="Studio Logo"
+            className="h-full w-auto object-contain"
+          />
+        </div>
+        {!isNav && (
+          <div className="flex flex-col items-center text-center">
+            <span className={cn(
+              "font-headline uppercase tracking-[0.5em] leading-none transition-all duration-700",
+              isHero ? "text-2xl sm:text-4xl" : "text-lg sm:text-xl"
+            )}>
+              Yaso
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Fallback to the default architectural SVG
   return (
     <div className={cn("flex flex-col items-center gap-0", className)}>
       <svg
@@ -27,15 +61,12 @@ export function Logo({ className, variant = 'nav' }: LogoProps) {
           isNav ? "h-8 sm:h-10" : isHero ? "h-20 sm:h-32 mb-6" : "h-14 sm:h-20 mb-4"
         )}
       >
-        {/* Architectural Diamond Frame */}
         <path
           d="M50 5L95 50L50 95L5 50L50 5Z"
           stroke="currentColor"
           strokeWidth="1"
           className="text-white/20"
         />
-        
-        {/* The Minimalist Y Monogram */}
         <path
           d="M30 30L50 50M70 30L50 50M50 50V80"
           stroke="currentColor"
@@ -43,8 +74,6 @@ export function Logo({ className, variant = 'nav' }: LogoProps) {
           strokeLinecap="square"
           className="text-primary"
         />
-
-        {/* The Radiant Gemstone Point */}
         <circle 
           cx="50" 
           cy="50" 
@@ -52,8 +81,6 @@ export function Logo({ className, variant = 'nav' }: LogoProps) {
           fill="currentColor" 
           className="text-primary animate-pulse" 
         />
-        
-        {/* Subtle Accents */}
         <path
           d="M50 15V25M85 50H75M50 85V75M15 50H25"
           stroke="currentColor"
