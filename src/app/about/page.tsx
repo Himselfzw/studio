@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navigation } from "@/components/navigation";
@@ -47,7 +46,8 @@ export default function AboutPage() {
     ...aboutData
   };
 
-  const displayHeroUrl = heroMedia?.fileUrl || content.imageUrl;
+  // Robust fallback logic to ensure src is never an empty string
+  const displayHeroUrl = heroMedia?.fileUrl || content.imageUrl || defaults.imageUrl;
 
   return (
     <main className="min-h-screen bg-black text-foreground">
@@ -61,12 +61,14 @@ export default function AboutPage() {
           </h1>
           <div className="aspect-[21/9] relative overflow-hidden mb-8 border border-white/5 p-3 bg-[#0a0a0a]">
             <div className="relative w-full h-full">
-              <Image 
-                src={displayHeroUrl} 
-                alt="Studio Interior" 
-                fill 
-                className="object-cover opacity-60"
-              />
+              {displayHeroUrl && (
+                <Image 
+                  src={displayHeroUrl} 
+                  alt="Studio Interior" 
+                  fill 
+                  className="object-cover opacity-60"
+                />
+              )}
             </div>
           </div>
           <p className="font-body text-base md:text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap max-w-3xl">

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef } from "react";
@@ -24,9 +23,10 @@ export function HeroVideo() {
   const { data: heroThumb } = useDoc(thumbRef);
 
   const fallbackImage = PlaceHolderImages.find(img => img.id === 'hero-video-alt');
+  const defaultImageUrl = fallbackImage?.imageUrl || "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1920&h=1080&auto=format&fit=crop";
 
   const videoUrl = heroMedia?.mediaType === 'video' ? heroMedia.fileUrl : null;
-  const imageUrl = heroMedia?.mediaType === 'image' ? heroMedia.fileUrl : (heroThumb?.fileUrl || fallbackImage?.imageUrl);
+  const imageUrl = heroMedia?.mediaType === 'image' ? heroMedia.fileUrl : (heroThumb?.fileUrl || defaultImageUrl);
 
   const togglePlay = () => {
     if (videoRef.current && videoUrl) {
@@ -50,7 +50,7 @@ export function HeroVideo() {
             muted
             playsInline
             className="h-full w-full object-cover opacity-60"
-            poster={heroThumb?.fileUrl}
+            poster={heroThumb?.fileUrl || undefined}
           >
             <source src={videoUrl} type="video/mp4" />
           </video>

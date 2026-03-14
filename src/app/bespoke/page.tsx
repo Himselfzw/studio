@@ -29,11 +29,18 @@ export default function BespokePage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiResult, setAiResult] = useState<InspirationOutput | null>(null);
 
-  const content = bespokeData || {
+  const defaults = {
     heroTitle: "Bespoke Workshop",
     heroDescription: "The journey of a custom piece is a deeply personal collaboration. We transform your vision into a physical legacy, crafted with architectural precision and timeless artistry.",
     imageUrl: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=1200&h=600&auto=format&fit=crop"
   };
+
+  const content = {
+    ...defaults,
+    ...bespokeData
+  };
+
+  const displayHeroUrl = content.imageUrl || defaults.imageUrl;
 
   const defaultSteps = [
     { title: "Consultation", description: "A private session to discuss inspiration, materials, and the story you wish to tell." },
@@ -73,13 +80,15 @@ export default function BespokePage() {
             </p>
           </div>
           <div className="relative aspect-[4/5] lg:aspect-square overflow-hidden border border-white/5 reveal-on-scroll">
-            <Image 
-              src={content.imageUrl} 
-              alt="Workshop" 
-              fill 
-              className="object-cover opacity-60"
-              priority
-            />
+            {displayHeroUrl && (
+              <Image 
+                src={displayHeroUrl} 
+                alt="Workshop" 
+                fill 
+                className="object-cover opacity-60"
+                priority
+              />
+            )}
           </div>
         </div>
       </section>
@@ -112,7 +121,7 @@ export default function BespokePage() {
               </Button>
             </div>
 
-            {aiResult && (
+            {aiResult && aiResult.imageUrl && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-black border border-white/5 animate-fade-in">
                 <div className="space-y-4">
                   <h3 className="font-headline text-[10px] uppercase tracking-widest text-primary">Architectural Interpretation</h3>
