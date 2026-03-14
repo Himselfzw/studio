@@ -60,24 +60,56 @@ export default function ProductsAdmin() {
     );
   }
 
+  const compressImage = (base64Str: string): Promise<string> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.src = base64Str;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 1200;
+        const MAX_HEIGHT = 1200;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width *= MAX_HEIGHT / height;
+            height = MAX_HEIGHT;
+          }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+    });
+  };
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, isNew: boolean, id?: string) => {
     const file = e.target.files?.[0];
     if (file) {
       setIsProcessingImage(true);
       const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result as string;
-        if (isNew) {
-          setNewProduct({ ...newProduct, imageUrl: base64String, imageId: "" });
-        } else if (id) {
-          setDocumentNonBlocking(doc(db, "products", id), { imageUrl: base64String, imageId: "" }, { merge: true });
+      reader.onloadend = async () => {
+        try {
+          const compressedBase64 = await compressImage(reader.result as string);
+          if (isNew) {
+            setNewProduct({ ...newProduct, imageUrl: compressedBase64, imageId: "" });
+          } else if (id) {
+            setDocumentNonBlocking(doc(db, "products", id), { imageUrl: compressedBase64, imageId: "" }, { merge: true });
+          }
+          toast({ title: "Visual Optimized", description: "The image has been scaled for studio standards." });
+        } catch (error) {
+          toast({ variant: "destructive", title: "Optimization Failed" });
+        } finally {
+          setIsProcessingImage(false);
         }
-        setIsProcessingImage(false);
-        toast({ title: "Image Prepared", description: "The visual has been processed." });
-      };
-      reader.onerror = () => {
-        setIsProcessingImage(false);
-        toast({ variant: "destructive", title: "Upload Failed" });
       };
       reader.readAsDataURL(file);
     }
