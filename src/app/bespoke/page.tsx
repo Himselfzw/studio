@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -24,6 +25,9 @@ export default function BespokePage() {
 
   const stepsRef = useMemoFirebase(() => query(collection(db, "bespokePages", "main", "steps"), orderBy("order", "asc")), [db]);
   const { data: steps } = useCollection(stepsRef);
+
+  const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
+  const { data: config } = useDoc(configRef);
 
   const [aiBrief, setAiBrief] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
@@ -67,10 +71,27 @@ export default function BespokePage() {
   const handleShareVision = () => {
     if (!aiResult) return;
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const fullImageUrl = aiResult.imageUrl.startsWith('/api') ? `${origin}${aiResult.imageUrl}` : 'Vision Image';
-    const msg = `Hello Yaso Studio!\n\nI used your AI Inspiration Engine and captured this vision for a bespoke piece:\n\n" ${aiResult.visionText} "\n\nVision Reference: ${fullImageUrl}\n\nI would like to discuss commissioning this design.`;
     
-    window.open(`https://wa.me/263778636520?text=${encodeURIComponent(msg)}`, '_blank');
+    // Safeguard URL construction
+    const imageUrlRef = (aiResult.imageUrl && typeof aiResult.imageUrl === 'string' && aiResult.imageUrl.startsWith('/api')) 
+      ? `${origin}${aiResult.imageUrl}` 
+      : 'Vision Visual Reference';
+
+    // Standardize the WhatsApp number
+    let rawNumber = config?.whatsappNumber || '263778636520';
+    let sanitizedNumber = rawNumber.replace(/\D/g, '');
+    if (sanitizedNumber.length <= 10 && !sanitizedNumber.startsWith('263')) {
+      sanitizedNumber = '263' + (sanitizedNumber.startsWith('0') ? sanitizedNumber.slice(1) : sanitizedNumber);
+    }
+
+    const msg = `Hello Yaso Studio!\n\nI used your AI Inspiration Engine and captured this vision for a bespoke piece:\n\n" ${aiResult.visionText} "\n\n*Vision Reference:* ${imageUrlRef}\n\nI would like to discuss commissioning this design.`;
+    
+    window.open(`https://wa.me/${sanitizedNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+    
+    toast({
+      title: "Vision Dispatched",
+      description: "Opening WhatsApp to share your architectural vision with our design team."
+    });
   };
 
   return (

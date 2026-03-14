@@ -4,74 +4,87 @@
 import { useCart } from '@/context/cart-context';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Minus, Plus, Trash2, Send, ShoppingBag, Loader2, ShieldCheck } from 'lucide-react';
+import { Minus, Plus, Trash2, Send, ShoppingBag, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc, collection, addDoc } from 'firebase/firestore';
-import { useState } from 'react';
+import { doc, collection, setDoc } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 import { toast } from '@/hooks/use-toast';
 
 export function CartDrawer() {
   const { items, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, totalPrice, clientIp } = useCart();
-  const [isGeneratingLink, setIsGeneratingLink] = useState(false);
   const db = useFirestore();
   const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
   const { data: config } = useDoc(configRef);
 
-  const handleWhatsAppSend = async () => {
+  const handleWhatsAppSend = () => {
     if (items.length === 0) return;
 
-    setIsGeneratingLink(true);
+    // Pre-generate ID for immediate navigation
+    const selectionCollection = collection(db, 'selections');
+    const selectionDocRef = doc(selectionCollection);
+    const selectionId = selectionDocRef.id;
 
-    try {
-      // Create a snapshot of the selection with IP binding
-      const selectionRef = collection(db, 'selections');
-      const docRef = await addDoc(selectionRef, {
-        items: items.map(item => ({
-          id: item.id,
-          name: item.name,
-          price: item.price,
-          imageUrl: item.imageUrl.startsWith('data:') ? 'Custom Studio Upload' : item.imageUrl,
-          quantity: item.quantity
-        })),
-        totalPrice,
-        clientIp: clientIp || 'Unknown',
-        createdAt: new Date().toISOString()
-      });
+    const selectionData = {
+      items: items.map(item => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        imageUrl: (item.imageUrl && typeof item.imageUrl === 'string' && item.imageUrl.startsWith('data:')) 
+          ? 'Custom Studio Upload' 
+          : (item.imageUrl || ''),
+        quantity: item.quantity
+      })),
+      totalPrice,
+      clientIp: clientIp || 'Unknown',
+      createdAt: new Date().toISOString()
+    };
 
-      // Standardize the WhatsApp number
-      let rawNumber = config?.whatsappNumber || '263778636520';
-      let sanitizedNumber = rawNumber.replace(/\D/g, '');
-      
-      const studioName = "Yaso Studio";
-      const websiteUrl = typeof window !== 'undefined' ? window.location.origin : '';
-      const shareUrl = `${websiteUrl}/selection/${docRef.id}`;
-      
-      let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your Zimbabwean studio and would like to discuss commissioning details.\n\n`;
-      message += `*View My Full Curated Selection:* \n${shareUrl}\n\n`;
-      message += `Selection Summary:\n`;
-      items.forEach((item, index) => {
-        message += `- ${item.name} (x${item.quantity})\n`;
+    // Non-blocking write to Firestore
+    setDoc(selectionDocRef, selectionData).catch(async (error) => {
+      const permissionError = new FirestorePermissionError({
+        path: selectionDocRef.path,
+        operation: 'create',
+        requestResourceData: selectionData,
       });
-      message += `\n*Total Value: $${totalPrice.toLocaleString()}*\n\n`;
-      message += `*Origin Identity:* ${clientIp || 'Verified Network'}\n\n`;
-      message += `Sent from the Yaso Architectural Studio boutique.`;
+      errorEmitter.emit('permission-error', permissionError);
+    });
 
-      const encodedMessage = encodeURIComponent(message);
-      const whatsappUrl = `https://wa.me/${sanitizedNumber}?text=${encodedMessage}`;
-      
-      window.open(whatsappUrl, '_blank');
-      setIsCartOpen(false);
-    } catch (error) {
-      console.error("Failed to generate selection link", error);
-      toast({
-        variant: "destructive",
-        title: "Inquiry Failed",
-        description: "We couldn't generate a secure link for your selection. Please try again."
-      });
-    } finally {
-      setIsGeneratingLink(false);
+    // Standardize the WhatsApp number
+    let rawNumber = config?.whatsappNumber || '263778636520';
+    let sanitizedNumber = rawNumber.replace(/\D/g, '');
+    
+    // Ensure international format if missing (Assuming ZIM default for this studio)
+    if (sanitizedNumber.length <= 10 && !sanitizedNumber.startsWith('263')) {
+      sanitizedNumber = '263' + (sanitizedNumber.startsWith('0') ? sanitizedNumber.slice(1) : sanitizedNumber);
     }
+
+    const studioName = "Yaso Studio";
+    const websiteUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    const shareUrl = `${websiteUrl}/selection/${selectionId}`;
+    
+    let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your Zimbabwean studio and would like to discuss commissioning details.\n\n`;
+    message += `*View My Full Curated Selection:* \n${shareUrl}\n\n`;
+    message += `Selection Summary:\n`;
+    items.forEach((item) => {
+      message += `- ${item.name} (x${item.quantity})\n`;
+    });
+    message += `\n*Total Value: $${totalPrice.toLocaleString()}*\n\n`;
+    message += `*Origin Identity:* ${clientIp || 'Verified Network'}\n\n`;
+    message += `Sent from the Yaso Architectural Studio boutique.`;
+
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://wa.me/${sanitizedNumber}?text=${encodedMessage}`;
+    
+    // Immediate redirect
+    window.open(whatsappUrl, '_blank');
+    setIsCartOpen(false);
+    
+    toast({
+      title: "Selection Synchronized",
+      description: "Opening secure communication channel with the studio."
+    });
   };
 
   return (
@@ -151,15 +164,11 @@ export function CartDrawer() {
           </div>
           
           <Button 
-            disabled={items.length === 0 || isGeneratingLink}
+            disabled={items.length === 0}
             onClick={handleWhatsAppSend}
             className="w-full h-14 bg-white text-black hover:bg-primary hover:text-white rounded-none font-headline text-[10px] uppercase tracking-[0.4em] transition-all"
           >
-            {isGeneratingLink ? (
-              <Loader2 className="w-4 h-4 animate-spin mr-2" />
-            ) : (
-              <Send className="w-4 h-4 mr-2" />
-            )}
+            <Send className="w-4 h-4 mr-2" />
             Send Inquiry via WhatsApp
           </Button>
           
