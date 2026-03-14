@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Sparkles, Loader2, ArrowRight, Share2 } from "lucide-react";
+import { Sparkles, Loader2, Share2 } from "lucide-react";
 import { generateInspiration, type InspirationOutput } from "@/ai/flows/bespoke-inspiration";
 import { toast } from "@/hooks/use-toast";
 
@@ -72,18 +72,17 @@ export default function BespokePage() {
     if (!aiResult) return;
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     
-    // Safeguard URL construction
     const imageUrlRef = (aiResult.imageUrl && typeof aiResult.imageUrl === 'string' && aiResult.imageUrl.startsWith('/api')) 
       ? `${origin}${aiResult.imageUrl}` 
       : 'Vision Visual Reference';
 
-    // Standardize the WhatsApp number
     let rawNumber = config?.whatsappNumber || '263778636520';
     let sanitizedNumber = rawNumber.replace(/\D/g, '');
     if (sanitizedNumber.length <= 10 && !sanitizedNumber.startsWith('263')) {
       sanitizedNumber = '263' + (sanitizedNumber.startsWith('0') ? sanitizedNumber.slice(1) : sanitizedNumber);
     }
 
+    // IP removed from the message body for privacy
     const msg = `Hello Yaso Studio!\n\nI used your AI Inspiration Engine and captured this vision for a bespoke piece:\n\n" ${aiResult.visionText} "\n\n*Vision Reference:* ${imageUrlRef}\n\nI would like to discuss commissioning this design.`;
     
     window.open(`https://wa.me/${sanitizedNumber}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -123,7 +122,6 @@ export default function BespokePage() {
         </div>
       </section>
 
-      {/* AI Inspiration Tool */}
       <section className="py-20 px-8 bg-[#0a0a0a] border-y border-white/5">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12 reveal-on-scroll">
@@ -200,7 +198,6 @@ export default function BespokePage() {
         </div>
       </section>
 
-      {/* FAQ Section */}
       <section className="py-12 px-8 bg-black">
         <div className="max-w-3xl mx-auto reveal-on-scroll">
           <h2 className="font-headline text-2xl uppercase tracking-tight mb-10 text-center">Common <span className="italic text-primary">Questions</span></h2>

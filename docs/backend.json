@@ -48,6 +48,7 @@
           }
         },
         "totalPrice": { "type": "number" },
+        "clientIp": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
     },

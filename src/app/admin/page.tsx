@@ -10,7 +10,6 @@ import {
   Package, 
   Info, 
   Hammer, 
-  Mail, 
   ArrowRight,
   LayoutDashboard,
   Unlock,
@@ -18,7 +17,8 @@ import {
   Loader2,
   Shield,
   Image as ImageIcon,
-  BookOpen
+  BookOpen,
+  BarChart3
 } from "lucide-react";
 import Link from "next/link";
 import { useUser, useAuth } from "@/firebase";
@@ -64,6 +64,13 @@ export default function AdminDashboard() {
       icon: ImageIcon,
       href: "/admin/media",
       color: "text-emerald-500"
+    },
+    {
+      title: "Studio Insights",
+      description: "Visual heatmap and inquiry analytics.",
+      icon: BarChart3,
+      href: "/admin/analytics",
+      color: "text-cyan-500"
     },
     {
       title: "Studio Journal",

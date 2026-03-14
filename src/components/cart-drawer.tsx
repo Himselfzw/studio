@@ -55,7 +55,6 @@ export function CartDrawer() {
     let rawNumber = config?.whatsappNumber || '263778636520';
     let sanitizedNumber = rawNumber.replace(/\D/g, '');
     
-    // Ensure international format if missing (Assuming ZIM default for this studio)
     if (sanitizedNumber.length <= 10 && !sanitizedNumber.startsWith('263')) {
       sanitizedNumber = '263' + (sanitizedNumber.startsWith('0') ? sanitizedNumber.slice(1) : sanitizedNumber);
     }
@@ -64,6 +63,7 @@ export function CartDrawer() {
     const websiteUrl = typeof window !== 'undefined' ? window.location.origin : '';
     const shareUrl = `${websiteUrl}/selection/${selectionId}`;
     
+    // IP removed from the message body as per user request (maintain professionality)
     let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your Zimbabwean studio and would like to discuss commissioning details.\n\n`;
     message += `*View My Full Curated Selection:* \n${shareUrl}\n\n`;
     message += `Selection Summary:\n`;
@@ -71,13 +71,11 @@ export function CartDrawer() {
       message += `- ${item.name} (x${item.quantity})\n`;
     });
     message += `\n*Total Value: $${totalPrice.toLocaleString()}*\n\n`;
-    message += `*Origin Identity:* ${clientIp || 'Verified Network'}\n\n`;
     message += `Sent from the Yaso Architectural Studio boutique.`;
 
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://wa.me/${sanitizedNumber}?text=${encodedMessage}`;
     
-    // Immediate redirect
     window.open(whatsappUrl, '_blank');
     setIsCartOpen(false);
     
@@ -110,7 +108,7 @@ export function CartDrawer() {
               <div className="flex items-center gap-2 p-3 bg-white/5 border border-white/5 mb-4">
                 <ShieldCheck className="w-3 h-3 text-green-500" />
                 <span className="text-[8px] uppercase tracking-widest text-muted-foreground">
-                  Exclusive Network Session: {clientIp || 'Detecting...'}
+                  Secure Session Active
                 </span>
               </div>
               {items.map((item) => (
@@ -173,7 +171,7 @@ export function CartDrawer() {
           </Button>
           
           <p className="text-[8px] uppercase tracking-widest text-center text-muted-foreground leading-relaxed">
-            Network-bound inquiry. A secure link to your curated selection will be generated and sent to the studio.
+            Your curated selection link will be shared directly with the studio.
           </p>
         </SheetFooter>
       </SheetContent>
