@@ -7,7 +7,7 @@ import { doc } from 'firebase/firestore';
 import { Navigation } from '@/components/navigation';
 import { Footer } from '@/components/footer';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ShoppingBag, ArrowLeft, MessageCircle, Calendar, Globe } from 'lucide-react';
+import { ShoppingBag, ArrowLeft, MessageCircle, Calendar, Globe, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -54,6 +54,9 @@ export default function SelectionViewPage() {
   }
 
   const creationDate = selection.createdAt ? format(new Date(selection.createdAt), 'MMMM do, yyyy HH:mm') : 'Unknown';
+  const locationLabel = (selection.clientCity && selection.clientCountry) 
+    ? `${selection.clientCity}, ${selection.clientCountry}` 
+    : 'Verified Origin';
 
   return (
     <main className="min-h-screen bg-black text-foreground">
@@ -77,8 +80,8 @@ export default function SelectionViewPage() {
                   <span>{selection.items?.length || 0} Pieces</span>
                 </div>
                 <div className="flex items-center gap-2 text-primary/60">
-                  <Globe className="w-3 h-3" />
-                  <span>Origin: {selection.clientIp || 'Unknown'}</span>
+                  <MapPin className="w-3 h-3" />
+                  <span>{locationLabel}</span>
                 </div>
               </div>
             </div>
@@ -133,7 +136,7 @@ export default function SelectionViewPage() {
           <div className="mt-24 py-12 px-8 bg-primary/5 border border-primary/10 text-center space-y-6">
             <h4 className="font-headline text-sm uppercase tracking-[0.3em] text-primary">Inquiry Reference</h4>
             <p className="font-body text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
-              This snapshot has been secured for the Yaso Architectural Studio. Refer to selection ID <span className="text-white font-code">{id}</span> and origin identity <span className="text-white">{selection.clientIp || 'Verified'}</span> during your private consultation.
+              This snapshot has been secured for the Yaso Architectural Studio. Refer to selection ID <span className="text-white font-code">{id}</span> and origin location <span className="text-white">{locationLabel}</span> during your private consultation.
             </p>
           </div>
         </div>

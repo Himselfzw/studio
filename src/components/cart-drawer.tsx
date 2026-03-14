@@ -13,7 +13,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { toast } from '@/hooks/use-toast';
 
 export function CartDrawer() {
-  const { items, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, totalPrice, clientIp } = useCart();
+  const { items, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, totalPrice, clientLocation } = useCart();
   const db = useFirestore();
   const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
   const { data: config } = useDoc(configRef);
@@ -21,7 +21,6 @@ export function CartDrawer() {
   const handleWhatsAppSend = () => {
     if (items.length === 0) return;
 
-    // Pre-generate ID for immediate navigation
     const selectionCollection = collection(db, 'selections');
     const selectionDocRef = doc(selectionCollection);
     const selectionId = selectionDocRef.id;
@@ -37,11 +36,12 @@ export function CartDrawer() {
         quantity: item.quantity
       })),
       totalPrice,
-      clientIp: clientIp || 'Unknown',
+      clientIp: clientLocation?.ip || 'Unknown',
+      clientCity: clientLocation?.city || 'Unknown',
+      clientCountry: clientLocation?.country || 'Unknown',
       createdAt: new Date().toISOString()
     };
 
-    // Non-blocking write to Firestore
     setDoc(selectionDocRef, selectionData).catch(async (error) => {
       const permissionError = new FirestorePermissionError({
         path: selectionDocRef.path,
@@ -51,7 +51,6 @@ export function CartDrawer() {
       errorEmitter.emit('permission-error', permissionError);
     });
 
-    // Standardize the WhatsApp number
     let rawNumber = config?.whatsappNumber || '263778636520';
     let sanitizedNumber = rawNumber.replace(/\D/g, '');
     
@@ -63,7 +62,6 @@ export function CartDrawer() {
     const websiteUrl = typeof window !== 'undefined' ? window.location.origin : '';
     const shareUrl = `${websiteUrl}/selection/${selectionId}`;
     
-    // IP removed from the message body as per user request (maintain professionality)
     let message = `Hello ${studioName}!\n\nI have curated a selection of architectural pieces from your Zimbabwean studio and would like to discuss commissioning details.\n\n`;
     message += `*View My Full Curated Selection:* \n${shareUrl}\n\n`;
     message += `Selection Summary:\n`;

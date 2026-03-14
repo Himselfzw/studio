@@ -11,6 +11,12 @@ export interface CartItem {
   quantity: number;
 }
 
+interface LocationData {
+  ip: string;
+  city: string;
+  country: string;
+}
+
 interface CartContextType {
   items: CartItem[];
   addToCart: (item: Omit<CartItem, 'quantity'>) => void;
@@ -21,7 +27,7 @@ interface CartContextType {
   totalPrice: number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
-  clientIp: string | null;
+  clientLocation: LocationData | null;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -30,21 +36,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
-  const [clientIp, setClientIp] = useState<string | null>(null);
+  const [clientLocation, setClientLocation] = useState<LocationData | null>(null);
 
-  // Fetch client IP for network identity binding
+  // Fetch client location for network identity binding
   useEffect(() => {
-    fetch('https://api.ipify.org?format=json')
+    fetch('https://ipapi.co/json/')
       .then(res => res.json())
-      .then(data => setClientIp(data.ip))
-      .catch(() => setClientIp('0.0.0.0'));
+      .then(data => {
+        setClientLocation({
+          ip: data.ip || '0.0.0.0',
+          city: data.city || 'Unknown City',
+          country: data.country_name || 'Unknown Country'
+        });
+      })
+      .catch(() => {
+        setClientLocation({
+          ip: '0.0.0.0',
+          city: 'Unknown City',
+          country: 'Unknown Country'
+        });
+      });
   }, []);
 
   // Persistence logic - hydration safe and network bound
   useEffect(() => {
     const savedCart = localStorage.getItem('yaso-cart');
-    const savedIp = localStorage.getItem('yaso-cart-ip');
-    
     if (savedCart) {
       try {
         const parsedCart = JSON.parse(savedCart);
@@ -57,20 +73,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Exclusive Network Binding Logic
-  // If the IP changes (e.g., moving to a different device or network), 
-  // we ensure the cart remains exclusive to the origin to avoid redundancy.
   useEffect(() => {
-    if (isInitialized && clientIp && clientIp !== '0.0.0.0') {
+    if (isInitialized && clientLocation && clientLocation.ip !== '0.0.0.0') {
       const storedIp = localStorage.getItem('yaso-cart-ip');
-      if (storedIp && storedIp !== clientIp) {
-        // Clear redundant cart data from other networks
+      if (storedIp && storedIp !== clientLocation.ip) {
         setItems([]);
-        localStorage.setItem('yaso-cart-ip', clientIp);
+        localStorage.setItem('yaso-cart-ip', clientLocation.ip);
       } else if (!storedIp) {
-        localStorage.setItem('yaso-cart-ip', clientIp);
+        localStorage.setItem('yaso-cart-ip', clientLocation.ip);
       }
     }
-  }, [clientIp, isInitialized]);
+  }, [clientLocation, isInitialized]);
 
   useEffect(() => {
     if (isInitialized) {
@@ -124,7 +137,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         totalPrice,
         isCartOpen,
         setIsCartOpen,
-        clientIp
+        clientLocation
       }}
     >
       {children}
