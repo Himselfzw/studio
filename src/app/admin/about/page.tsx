@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -150,7 +151,11 @@ export default function AboutAdmin() {
     (a.createdAt || "").localeCompare(b.createdAt || "")
   ) : [];
 
-  const heroMediaOptions = mediaItems?.filter(m => m.category === 'site_assets' || m.category === 'hero_media') || [];
+  // Filter and sort media options for a cleaner UI
+  const heroMediaOptions = (mediaItems || [])
+    .filter(m => m.id && m.fileName && m.fileUrl)
+    .filter(m => m.category === 'site_assets' || m.category === 'hero_media')
+    .sort((a, b) => a.fileName.localeCompare(b.fileName));
 
   return (
     <main className="min-h-screen bg-black text-foreground pt-32 px-8 pb-32">

@@ -103,9 +103,11 @@ export default function SettingsAdmin() {
   };
 
   const MediaSelector = ({ label, value, onChange, categoryFilter }: any) => {
-    const filtered = categoryFilter === 'all' 
-      ? (mediaItems || []) 
-      : (mediaItems?.filter(m => m.category === categoryFilter) || []);
+    // Robust filtering to remove "ghost" or broken assets
+    const filtered = (mediaItems || [])
+      .filter(m => m.id && m.fileName && m.fileUrl)
+      .filter(m => categoryFilter === 'all' || m.category === categoryFilter)
+      .sort((a, b) => a.fileName.localeCompare(b.fileName));
       
     return (
       <div className="space-y-2">
