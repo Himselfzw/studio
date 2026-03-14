@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { Navigation } from "@/components/navigation";
@@ -35,6 +35,11 @@ export default function AnalyticsPage() {
   useScrollReveal();
   const db = useFirestore();
   const { user, isUserLoading } = useUser();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const selectionsRef = useMemoFirebase(() => query(collection(db, "selections"), orderBy("createdAt", "desc"), limit(200)), [db]);
   const { data: selections, isLoading } = useCollection(selectionsRef);
@@ -48,10 +53,19 @@ export default function AnalyticsPage() {
     let totalItems = 0;
 
     selections.forEach(sel => {
-      // Location resolution (prefer human readable names)
-      const location = (sel.clientCity && sel.clientCountry) 
-        ? `${sel.clientCity}, ${sel.clientCountry}` 
-        : 'Unknown Origin';
+      // Location resolution logic
+      let location = 'Unknown Origin';
+      
+      const city = sel.clientCity && sel.clientCity !== 'Unknown' && sel.clientCity !== 'Unknown City' ? sel.clientCity : null;
+      const country = sel.clientCountry && sel.clientCountry !== 'Unknown' && sel.clientCountry !== 'Unknown Country' ? sel.clientCountry : null;
+
+      if (city && country) {
+        location = `${city}, ${country}`;
+      } else if (country) {
+        location = country;
+      } else if (city) {
+        location = city;
+      }
         
       locationCounts[location] = (locationCounts[location] || 0) + 1;
       totalValue += sel.totalPrice || 0;
@@ -173,13 +187,13 @@ export default function AnalyticsPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="h-[400px] pt-4">
-              {isLoading ? (
+              {isLoading || !isClient ? (
                 <div className="h-full flex items-center justify-center">
                   <Loader2 className="w-6 h-6 animate-spin text-white/20" />
                 </div>
               ) : stats.origins.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stats.origins} layout="vertical" margin={{ top: 10, right: 30, left: 20, bottom: 10 }}>
+                  <BarChart data={stats.origins} layout="vertical" margin={{ top: 10, right: 30, left: 10, bottom: 10 }}>
                     <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#ffffff05" />
                     <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#666', fontSize: 10 }} />
                     <YAxis 
@@ -188,7 +202,7 @@ export default function AnalyticsPage() {
                       axisLine={false} 
                       tickLine={false} 
                       tick={{ fill: '#D4AF37', fontSize: 9, textAnchor: 'end' }}
-                      width={120}
+                      width={140}
                     />
                     <Tooltip 
                       cursor={{ fill: '#ffffff05' }}
@@ -214,17 +228,17 @@ export default function AnalyticsPage() {
           <Card className="bg-card border-white/10 reveal-on-scroll">
             <CardHeader>
               <CardTitle className="text-xs uppercase tracking-[0.3em] text-cyan-500 flex items-center gap-2">
-                <Star className="w-3 h-3" /> Most Popular Pieces
+                <Star className="w-3 h-3" /> Piece Demand
               </CardTitle>
             </CardHeader>
             <CardContent className="h-[400px] pt-4">
-              {isLoading ? (
+              {isLoading || !isClient ? (
                 <div className="h-full flex items-center justify-center">
                   <Loader2 className="w-6 h-6 animate-spin text-white/20" />
                 </div>
               ) : stats.productStats.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stats.productStats} layout="vertical" margin={{ top: 10, right: 30, left: 20, bottom: 10 }}>
+                  <BarChart data={stats.productStats} layout="vertical" margin={{ top: 10, right: 30, left: 10, bottom: 10 }}>
                     <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#ffffff05" />
                     <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#666', fontSize: 10 }} />
                     <YAxis 
@@ -233,7 +247,7 @@ export default function AnalyticsPage() {
                       axisLine={false} 
                       tickLine={false} 
                       tick={{ fill: '#0891b2', fontSize: 9, textAnchor: 'end' }}
-                      width={120}
+                      width={140}
                     />
                     <Tooltip 
                       cursor={{ fill: '#ffffff05' }}
