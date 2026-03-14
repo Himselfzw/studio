@@ -81,9 +81,10 @@
         "studioPhone": { "type": "string" },
         "studioAddress": { "type": "string" },
         "studioHours": { "type": "string" },
-        "materialGoldMediaId": { "type": "string" },
-        "materialSapphireMediaId": { "type": "string" },
-        "materialDiamondMediaId": { "type": "string" },
+        "materialSilverMediaId": { "type": "string" },
+        "materialGoldPlatedMediaId": { "type": "string" },
+        "materialMoissaniteMediaId": { "type": "string" },
+        "materialZirconiaMediaId": { "type": "string" },
         "customCollectionsMediaId": { "type": "string" }
       }
     },

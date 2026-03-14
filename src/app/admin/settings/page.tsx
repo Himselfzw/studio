@@ -58,9 +58,10 @@ export default function SettingsAdmin() {
     studioHours: "",
     heroMediaId: "",
     heroThumbId: "",
-    materialGoldMediaId: "",
-    materialSapphireMediaId: "",
-    materialDiamondMediaId: "",
+    materialSilverMediaId: "",
+    materialGoldPlatedMediaId: "",
+    materialMoissaniteMediaId: "",
+    materialZirconiaMediaId: "",
     customCollectionsMediaId: ""
   });
 
@@ -76,9 +77,10 @@ export default function SettingsAdmin() {
         studioHours: config.studioHours || "",
         heroMediaId: config.heroMediaId || "",
         heroThumbId: config.heroThumbId || "",
-        materialGoldMediaId: config.materialGoldMediaId || "",
-        materialSapphireMediaId: config.materialSapphireMediaId || "",
-        materialDiamondMediaId: config.materialDiamondMediaId || "",
+        materialSilverMediaId: config.materialSilverMediaId || "",
+        materialGoldPlatedMediaId: config.materialGoldPlatedMediaId || "",
+        materialMoissaniteMediaId: config.materialMoissaniteMediaId || "",
+        materialZirconiaMediaId: config.materialZirconiaMediaId || "",
         customCollectionsMediaId: config.customCollectionsMediaId || ""
       });
     }
@@ -166,34 +168,42 @@ export default function SettingsAdmin() {
           <Card className="bg-card border-white/10">
             <CardHeader>
               <CardTitle className="text-xs uppercase tracking-[0.3em] flex items-center gap-2 text-primary">
-                <Hammer className="w-4 h-4" /> Workshop Materials
+                <Hammer className="w-4 h-4" /> Boutique Materiality
               </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <MediaSelector 
-                label="Gold Texture Asset" 
-                value={form.materialGoldMediaId} 
-                onChange={(v: string) => setForm({...form, materialGoldMediaId: v})}
+                label="Sterling Silver 925" 
+                value={form.materialSilverMediaId} 
+                onChange={(v: string) => setForm({...form, materialSilverMediaId: v})}
                 categoryFilter="materials"
               />
               <MediaSelector 
-                label="Sapphire Texture Asset" 
-                value={form.materialSapphireMediaId} 
-                onChange={(v: string) => setForm({...form, materialSapphireMediaId: v})}
+                label="Gold Plated Asset" 
+                value={form.materialGoldPlatedMediaId} 
+                onChange={(v: string) => setForm({...form, materialGoldPlatedMediaId: v})}
                 categoryFilter="materials"
               />
               <MediaSelector 
-                label="Diamond Texture Asset" 
-                value={form.materialDiamondMediaId} 
-                onChange={(v: string) => setForm({...form, materialDiamondMediaId: v})}
+                label="Moissanite Diamond" 
+                value={form.materialMoissaniteMediaId} 
+                onChange={(v: string) => setForm({...form, materialMoissaniteMediaId: v})}
                 categoryFilter="materials"
               />
               <MediaSelector 
-                label="Custom Collections Hero" 
-                value={form.customCollectionsMediaId} 
-                onChange={(v: string) => setForm({...form, customCollectionsMediaId: v})}
-                categoryFilter="collections"
+                label="Cubic Zirconia Asset" 
+                value={form.materialZirconiaMediaId} 
+                onChange={(v: string) => setForm({...form, materialZirconiaMediaId: v})}
+                categoryFilter="materials"
               />
+              <div className="md:col-span-2">
+                <MediaSelector 
+                  label="Custom Collections Hero" 
+                  value={form.customCollectionsMediaId} 
+                  onChange={(v: string) => setForm({...form, customCollectionsMediaId: v})}
+                  categoryFilter="collections"
+                />
+              </div>
             </CardContent>
           </Card>
 

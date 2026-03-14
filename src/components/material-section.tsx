@@ -12,33 +12,42 @@ export function MaterialSection() {
   const configRef = useMemoFirebase(() => doc(db, "config", "site"), [db]);
   const { data: config } = useDoc(configRef);
 
-  const goldMediaRef = useMemoFirebase(() => config?.materialGoldMediaId ? doc(db, "media", config.materialGoldMediaId) : null, [db, config?.materialGoldMediaId]);
-  const { data: goldMedia } = useDoc(goldMediaRef);
+  const silverMediaRef = useMemoFirebase(() => config?.materialSilverMediaId ? doc(db, "media", config.materialSilverMediaId) : null, [db, config?.materialSilverMediaId]);
+  const { data: silverMedia } = useDoc(silverMediaRef);
 
-  const sapphireMediaRef = useMemoFirebase(() => config?.materialSapphireMediaId ? doc(db, "media", config.materialSapphireMediaId) : null, [db, config?.materialSapphireMediaId]);
-  const { data: sapphireMedia } = useDoc(sapphireMediaRef);
+  const goldPlatedMediaRef = useMemoFirebase(() => config?.materialGoldPlatedMediaId ? doc(db, "media", config.materialGoldPlatedMediaId) : null, [db, config?.materialGoldPlatedMediaId]);
+  const { data: goldPlatedMedia } = useDoc(goldPlatedMediaRef);
 
-  const diamondMediaRef = useMemoFirebase(() => config?.materialDiamondMediaId ? doc(db, "media", config.materialDiamondMediaId) : null, [db, config?.materialDiamondMediaId]);
-  const { data: diamondMedia } = useDoc(diamondMediaRef);
+  const moissaniteMediaRef = useMemoFirebase(() => config?.materialMoissaniteMediaId ? doc(db, "media", config.materialMoissaniteMediaId) : null, [db, config?.materialMoissaniteMediaId]);
+  const { data: moissaniteMedia } = useDoc(moissaniteMediaRef);
+
+  const zirconiaMediaRef = useMemoFirebase(() => config?.materialZirconiaMediaId ? doc(db, "media", config.materialZirconiaMediaId) : null, [db, config?.materialZirconiaMediaId]);
+  const { data: zirconiaMedia } = useDoc(zirconiaMediaRef);
 
   const materials = [
     {
-      id: 'gold',
-      name: '18K Yellow Gold',
-      description: 'Sustainably sourced, recycled gold refined to its purest brilliance.',
-      imageUrl: goldMedia?.fileUrl || PlaceHolderImages.find(i => i.id === 'material-gold')?.imageUrl
+      id: 'silver',
+      name: 'Sterling Silver 925',
+      description: 'High-grade precious metal with a timeless architectural luster and durability.',
+      imageUrl: silverMedia?.fileUrl || "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=800&h=800&auto=format&fit=crop"
     },
     {
-      id: 'sapphire',
-      name: 'Royal Sapphire',
-      description: 'Each sapphire is hand-selected for its unique depth of color and clarity.',
-      imageUrl: sapphireMedia?.fileUrl || PlaceHolderImages.find(i => i.id === 'material-sapphire')?.imageUrl
+      id: 'gold-plated',
+      name: 'Gold Plated',
+      description: 'A resilient 18K gold layer over silver, offering accessible luxury and lasting brilliance.',
+      imageUrl: goldPlatedMedia?.fileUrl || "https://images.unsplash.com/photo-1617038220319-276d3cfab638?q=80&w=800&h=800&auto=format&fit=crop"
     },
     {
-      id: 'diamond',
-      name: 'Brilliant Diamond',
-      description: 'Conflict-free stones, precision cut to maximize internal fire.',
-      imageUrl: diamondMedia?.fileUrl || PlaceHolderImages.find(i => i.id === 'material-diamond')?.imageUrl
+      id: 'moissanite',
+      name: 'Moissanite Diamond',
+      description: 'Sustainably brilliant stones with a higher refractive index than traditional diamonds.',
+      imageUrl: moissaniteMedia?.fileUrl || "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=800&h=800&auto=format&fit=crop"
+    },
+    {
+      id: 'zirconia',
+      name: 'Cubic Zirconia',
+      description: 'Lab-sculpted clarity, precision-cut to mirror the geometric perfection of fine diamonds.',
+      imageUrl: zirconiaMedia?.fileUrl || "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=800&h=800&auto=format&fit=crop"
     }
   ];
 
@@ -51,20 +60,21 @@ export function MaterialSection() {
           <div className="reveal-on-scroll">
             <span className="text-primary font-headline text-xs uppercase tracking-[0.3em] mb-4 block">Materiality</span>
             <h2 className="font-headline text-4xl md:text-6xl uppercase tracking-tight mb-8">
-              The Purest <br/><span className="italic text-muted-foreground">Essence</span>
+              The Studio <br/><span className="italic text-muted-foreground">Essence</span>
             </h2>
             
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-6 sm:gap-8">
               {materials.map((m) => (
                 <div 
                   key={m.id}
-                  onMouseEnter={() => setActiveMaterial(materials.find(mat => mat.id === m.id) || materials[0])}
+                  onMouseEnter={() => setActiveMaterial(m)}
+                  onClick={() => setActiveMaterial(m)}
                   className={`cursor-pointer transition-all duration-300 border-l-2 pl-6 ${
                     activeMaterial.id === m.id ? 'border-primary' : 'border-white/10 opacity-40 hover:opacity-100'
                   }`}
                 >
-                  <h4 className="font-headline text-lg uppercase mb-2">{m.name}</h4>
-                  <p className="font-body text-sm max-w-md">{m.description}</p>
+                  <h4 className="font-headline text-base sm:text-lg uppercase mb-2">{m.name}</h4>
+                  <p className="font-body text-[11px] sm:text-sm max-w-md leading-relaxed">{m.description}</p>
                 </div>
               ))}
             </div>
@@ -78,7 +88,7 @@ export function MaterialSection() {
               return (
                 <div 
                   key={m.id}
-                  className={`absolute inset-0 transition-opacity duration-500 overflow-hidden ${
+                  className={`absolute inset-0 transition-opacity duration-700 overflow-hidden ${
                     activeMaterial.id === m.id ? 'opacity-100 z-10' : 'opacity-0 z-0'
                   }`}
                 >
@@ -86,7 +96,7 @@ export function MaterialSection() {
                     src={m.imageUrl}
                     alt={m.name}
                     fill
-                    className="object-cover transform scale-105 hover:scale-100 transition-transform duration-1000"
+                    className="object-cover transform scale-105 transition-transform duration-1000"
                   />
                   <div className="absolute inset-0 bg-gradient-to-tr from-black/60 to-transparent" />
                 </div>
