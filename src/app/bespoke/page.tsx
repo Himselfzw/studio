@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Sparkles, Loader2, ArrowRight } from "lucide-react";
+import { Sparkles, Loader2, ArrowRight, Share2 } from "lucide-react";
 import { generateInspiration, type InspirationOutput } from "@/ai/flows/bespoke-inspiration";
 import { toast } from "@/hooks/use-toast";
 
@@ -62,6 +62,15 @@ export default function BespokePage() {
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  const handleShareVision = () => {
+    if (!aiResult) return;
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const fullImageUrl = aiResult.imageUrl.startsWith('/api') ? `${origin}${aiResult.imageUrl}` : 'Vision Image';
+    const msg = `Hello Yaso Studio!\n\nI used your AI Inspiration Engine and captured this vision for a bespoke piece:\n\n" ${aiResult.visionText} "\n\nVision Reference: ${fullImageUrl}\n\nI would like to discuss commissioning this design.`;
+    
+    window.open(`https://wa.me/263778636520?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
   return (
@@ -126,16 +135,15 @@ export default function BespokePage() {
                 <div className="space-y-4">
                   <h3 className="font-headline text-[10px] uppercase tracking-widest text-primary">Architectural Interpretation</h3>
                   <p className="font-body text-sm leading-relaxed italic text-white/80">{aiResult.visionText}</p>
-                  <Button 
-                    variant="link" 
-                    className="p-0 text-primary text-[10px] uppercase tracking-widest"
-                    onClick={() => {
-                      const msg = `AI Vision for ${aiBrief}: ${aiResult.visionText}`;
-                      window.location.href = `/contact?subject=AI-Inspiration&message=${encodeURIComponent(msg)}`;
-                    }}
-                  >
-                    Start Inquiry From This Vision <ArrowRight className="ml-2 w-3 h-3" />
-                  </Button>
+                  <div className="flex flex-col gap-3 pt-4">
+                    <Button 
+                      onClick={handleShareVision}
+                      className="bg-white text-black hover:bg-primary hover:text-white font-headline text-[10px] uppercase tracking-widest rounded-none h-12"
+                    >
+                      <Share2 className="mr-2 w-4 h-4" /> Share with Studio
+                    </Button>
+                    <p className="text-[9px] uppercase tracking-widest text-muted-foreground text-center">Inquiry will be sent via WhatsApp with vision reference.</p>
+                  </div>
                 </div>
                 <div className="relative aspect-square border border-white/10 overflow-hidden">
                   <Image src={aiResult.imageUrl} alt="AI Vision" fill className="object-cover" />
@@ -146,7 +154,7 @@ export default function BespokePage() {
         </div>
       </section>
 
-      <section className="py-16 px-8 bg-[#050505]">
+      <section className="py-12 px-8 bg-[#050505]">
         <div className="max-w-7xl mx-auto">
           <div className="mb-10 reveal-on-scroll">
             <h2 className="font-headline text-3xl uppercase tracking-tight">The <span className="italic text-primary">Process</span></h2>
@@ -172,7 +180,7 @@ export default function BespokePage() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-20 px-8 bg-black">
+      <section className="py-12 px-8 bg-black">
         <div className="max-w-3xl mx-auto reveal-on-scroll">
           <h2 className="font-headline text-2xl uppercase tracking-tight mb-10 text-center">Common <span className="italic text-primary">Questions</span></h2>
           <Accordion type="single" collapsible className="w-full">
@@ -198,7 +206,7 @@ export default function BespokePage() {
         </div>
       </section>
 
-      <section className="py-16 px-8 max-w-4xl mx-auto">
+      <section className="py-12 px-8 max-w-4xl mx-auto">
         <div className="text-center mb-10 reveal-on-scroll">
           <h2 className="font-headline text-2xl uppercase tracking-[0.3em] mb-4">Start Your Commission</h2>
           <p className="font-body text-sm text-muted-foreground">Please share a few details about your project. We respond to all inquiries within 48 hours.</p>

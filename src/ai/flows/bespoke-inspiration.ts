@@ -4,10 +4,18 @@
  * 
  * This flow takes a user's brief idea and generates an "Architectural Vision" 
  * description and an accompanying inspiration image using Gemini and Imagen.
+ * The image is saved to Firestore to provide a "short URL" for sharing.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getFirestore, doc, setDoc } from 'firebase/firestore';
+import { firebaseConfig } from '@/firebase/config';
+
+// Server-side Firebase initialization for the flow
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+const db = getFirestore(app);
 
 const InspirationInputSchema = z.object({
   brief: z.string().describe('A short description of the jewellery piece the user imagines.'),
@@ -15,7 +23,8 @@ const InspirationInputSchema = z.object({
 
 const InspirationOutputSchema = z.object({
   visionText: z.string().describe('A poetic, architectural description of the design concept.'),
-  imageUrl: z.string().describe('Data URI of the generated inspiration image.'),
+  imageUrl: z.string().describe('Short API URL or Data URI of the generated inspiration image.'),
+  mediaId: z.string().optional().describe('The ID of the saved media asset.'),
 });
 
 export type InspirationInput = z.infer<typeof InspirationInputSchema>;
@@ -38,7 +47,7 @@ const bespokeInspirationFlow = ai.defineFlow(
       The user has provided this brief: "${input.brief}".
       
       Create a poetic, high-end architectural vision for this piece. Focus on materials (18K gold, gems), 
-      fluidity, and Zimbabwean heritage. Keep it under 100 words.`,
+      fluidity, and Zimbabwean heritage. Keep it under 80 words.`,
     });
 
     const visionText = textResponse.text;
@@ -47,12 +56,33 @@ const bespokeInspirationFlow = ai.defineFlow(
     const imageResponse = await ai.generate({
       model: 'googleai/imagen-4.0-fast-generate-001',
       prompt: `High-end architectural jewellery editorial photography. A single piece of jewellery: ${visionText}. 
-      Luxury black background, dramatic lighting, 8k resolution, Zimbabwean craft aesthetic.`,
+      Luxury black background, dramatic lighting, 8k resolution, Zimbabwean craft aesthetic. Close-up macro shot.`,
     });
+
+    const base64Image = imageResponse.media?.url || '';
+    const mediaId = `vision-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+
+    // 3. Save to Firestore to enable short URL generation
+    if (base64Image) {
+      try {
+        await setDoc(doc(db, "media", mediaId), {
+          fileName: `AI-Vision-${input.brief.substring(0, 20)}.png`,
+          fileUrl: base64Image,
+          mediaType: 'image',
+          category: 'site_assets',
+          usedInSection: 'Bespoke AI',
+          uploadedAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        });
+      } catch (error) {
+        console.error("Failed to save AI image to Firestore:", error);
+      }
+    }
 
     return {
       visionText,
-      imageUrl: imageResponse.media?.url || '',
+      mediaId,
+      imageUrl: base64Image ? `/api/media/${mediaId}` : '',
     };
   }
 );
