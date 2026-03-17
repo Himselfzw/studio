@@ -44,13 +44,19 @@ The secure `/admin` suite provides full control:
 - **Studio Insights**: A visual analytics dashboard using **Recharts**. It resolves raw IP data into **City and Country** names to show a global demand heatmap and identifies the "Most Enquired" pieces.
 - **Global Config**: Dynamically update branding (Logo), WhatsApp contact, and material textures (Gold, Silver, etc.).
 
-## Technical Architecture
+## Technical Architecture & Database Interaction
 
-### 1. Tech Stack
-- **Framework**: Next.js 15 (App Router).
-- **Database/Auth**: Firebase (Firestore, Authentication).
-- **AI**: Genkit with Google AI (Gemini + Imagen).
-- **Analytics**: Recharts with `ipapi.co` for geolocation.
+### 1. Real-Time Synchronization
+The UI uses custom React hooks (`useCollection` and `useDoc`) to maintain a live connection to Firestore. When you change a price or image in the Admin Dashboard, the change propagates to all connected clients instantly without a page refresh.
+
+### 2. Memoized References
+To prevent infinite render loops and minimize database costs, every Firestore query or document reference is stabilized using the `useMemoFirebase` hook. This ensures that the UI only re-fetches data when its actual dependencies (like a specific Product ID) change.
+
+### 3. Non-Blocking Mutations
+Writes to the database (`setDoc`, `addDoc`, `updateDoc`) are "Non-Blocking." The UI updates its local cache immediately for an "instant" feel, while the actual synchronization happens in the background. If a write fails (e.g., due to security rules), a specialized `FirestorePermissionError` is emitted globally to alert the system.
+
+### 4. Strategic Geolocation
+Customer location data (City/Country) is resolved on the client-side at the start of a session and attached to inquiries. This allows the administrative heatmap to function without storing intrusive tracking cookies.
 
 ## Re-Creation Prompt (for AI/LLM)
 "Build a minimalist architectural luxury jewellery boutique using Next.js 15, Tailwind, and Firebase. Use an Absolute Black theme with Gold accents (#D4AF37). Headlines must use Space Grotesk (uppercase, wide tracking), and body text must use IBM Plex Serif. Implement an AI Vision engine that generates jewellery concepts, a media manager that auto-compresses phone uploads to 1200px, and an analytics dashboard that resolves IP addresses to City/Country names to show a global demand heatmap. Ensure every element has a reveal-on-scroll animation."
