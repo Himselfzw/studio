@@ -1,45 +1,48 @@
-# Yaso Jewellery Boutique - Management Suite
+# Yaso Jewellery Boutique - Master Specification
 
-Welcome to the Yaso Studio Management Dashboard. This suite is designed to give you complete control over your Zimbabwean-owned boutique's digital presence and architectural narrative.
+This document serves as the architectural blueprint for the Yaso Studio Management Suite. Use this specification to recreate or extend the boutique's digital presence with absolute precision.
 
-## Dashboard Capabilities
+## Design DNA & Visual Tokens
 
-### 1. Catalogue Manager
-Full CRUD (Create, Read, Update, Delete) control over your inventory.
-- **Inventory Control**: Manage piece names, prices, and categories.
-- **Visual Staging**: Upload product images or select from the studio library.
-- **Architectural Preview**: See a live preview of how a product card will appear in the boutique before committing changes.
+### 1. Color Palette
+- **Background**: Absolute Black (#000000)
+- **Primary Accent**: Gold (HSL: 45, 65, 52%)
+- **Secondary**: Deep Charcoal (HSL: 0, 0, 3%)
+- **Typography**: Muted Grey (HSL: 0, 0, 60%)
 
-### 2. Media Assets (Centralized Gallery)
-The single source of truth for all visual media used across the website.
-- **Categorization**: Organize assets into specific buckets like `hero_media`, `materials`, `journal`, and `collections`.
-- **Search & Filter**: Quickly find assets by name or classification.
-- **Dynamic Linking**: Changes made here automatically propagate to the relevant sections of the public boutique.
+### 2. Typography Pairings
+- **Headlines / UI Labels**: `Space Grotesk` (Uppercase, 0.4em-0.5em tracking).
+- **Narratives / Body**: `IBM Plex Serif` (Elegant, high readability).
+- **Code / System IDs**: `Monospace`.
 
-### 3. Studio Journal
-A professional editorial suite for documenting your studio's journey.
-- **Narrative Building**: Create, edit, and publish studio records and workshop updates.
-- **Engagement**: Share stories about Zimbabwean gold ethics, architectural inspiration, and studio events.
-
-### 4. Bespoke Workshop
-Control the narrative of your custom commission process.
-- **Process Management**: Edit the steps of your collaboration (Consultation, Design, Creation).
-- **Hero Content**: Update the headers and imagery for the bespoke experience.
-
-### 5. Global Configuration
-The "Command Center" for site-wide settings.
-- **Studio Integration**: Manage your WhatsApp Business number, Instagram profile, and studio contact details.
-- **Material Textures**: Map specific high-resolution media assets to the Gold, Sapphire, and Diamond sections.
-- **Branding**: Update the "Our Narrative" story and footer descriptions.
-
-### 6. Access Management
-Secure handling of administrative profiles.
-- **Security**: Update your own display name and encrypted password.
-- **Directory**: View a list of authorized studio administrators.
+### 3. Motion & Interaction
+- **Entrance**: `reveal-on-scroll` (20px vertical slide, 0.6s duration, cubic-bezier).
+- **Nav/Footer**: Translucent `backdrop-blur-sm` containers.
+- **Radius**: Sharp `0.125rem` for an architectural feel.
 
 ## Technical Architecture
-- **Firestore Driven**: All content is dynamically loaded from your Firebase database, ensuring real-time updates without code redeployments.
-- **Authenticated Writes**: Security rules ensure that only verified studio administrators can modify the catalog, media, or settings.
-- **AI-Enhanced**: Includes Genkit-powered design inspiration features for the bespoke commission process.
 
+### 1. AI Inspiration Engine (GenAI)
+- **Model**: Gemini 2.5 Flash + Imagen 4.0.
+- **Flow**: Interprets a text "brief" into an architectural description (80 words max) and a macro editorial image.
+- **Short-Linking**: Generates a permanent `/api/media/[id]` reference for WhatsApp sharing.
+
+### 2. Studio Insights (Analytics)
+- **Geolocation**: Resolves client network identity into `City, Country` via `ipapi.co`.
+- **Visualization**: Recharts-driven heatmaps for Geographic Origins and Piece Demand.
+- **Data Binding**: Binds carts to the user's specific network IP to prevent device redundancy.
+
+### 3. Media Management (Centralized Gallery)
+- **Optimization**: Client-side canvas compression (max 1200px width/height) for mobile uploads.
+- **MIME Handling**: Supports images and videos with category-based filtering.
+
+### 4. Boutique Modules
+- **Catalogue Manager**: Full CRUD for merchandise with architectural previews.
+- **Studio Journal**: Editorial suite for workshop updates and gold ethics narratives.
+- **Global Config**: Command center for WhatsApp integration, custom logos, and material textures mapping.
+
+## Re-Creation Prompt (for AI/LLM)
+"Build a minimalist architectural luxury jewellery boutique using Next.js 15, Tailwind, and Firebase. Use an Absolute Black theme with Gold accents (#D4AF37). Headlines must use Space Grotesk (uppercase, wide tracking), and body text must use IBM Plex Serif. Implement an AI Vision engine that generates jewellery concepts, a media manager that auto-compresses phone uploads to 1200px, and an analytics dashboard that resolves IP addresses to City/Country names to show a global demand heatmap. Ensure every element has a reveal-on-scroll animation."
+
+---
 Designed by **PROGRESS FINIYASI** for the Yaso Architectural Studio.
