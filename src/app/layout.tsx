@@ -7,8 +7,9 @@ import { CartDrawer } from '@/components/cart-drawer';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Yaso Jewellery Designs and Accessories',
-  description: 'Exquisite craftsmanship in every detail. Discover our fine jewellery collections.',
+  title: 'Yaso Jewellery | Architectural Designs & Curation',
+  description: 'Zimbabwean-owned fine jewellery studio. Discover curated retail collections and exclusive hand-sculpted bespoke designs crafted with architectural precision.',
+  keywords: 'jewellery, Zimbabwean jewellery, bespoke designs, gold rings, architectural jewellery, Yaso Studio',
 };
 
 export default function RootLayout({

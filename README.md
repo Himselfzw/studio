@@ -1,6 +1,16 @@
+
 # Yaso Jewellery Boutique - Master Specification
 
 This document serves as the architectural blueprint for the Yaso Studio Management Suite. Use this specification to recreate or extend the boutique's digital presence with absolute precision.
+
+## Production Readiness: Pre-Deployment Checklist
+
+Before taking the studio live, ensure these final steps are completed:
+
+1.  **Authentication Setup**: Go to the Firebase Console -> Build -> Authentication and create your lead administrator account using Email/Password.
+2.  **Global Config**: Log in to `/admin/settings` and populate your WhatsApp number, studio contact details, and initial logo asset.
+3.  **Media Seeding**: Upload your high-resolution hero video and material textures to the Media Manager.
+4.  **Privacy & Policies**: Verify the details on the `/shipping` and `/returns` pages align with your specific studio logistics.
 
 ## Design DNA & Visual Tokens
 
