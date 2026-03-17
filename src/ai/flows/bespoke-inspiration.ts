@@ -41,22 +41,31 @@ const bespokeInspirationFlow = ai.defineFlow(
     outputSchema: InspirationOutputSchema,
   },
   async (input) => {
-    // 1. Generate the architectural description
+    // 1. Generate the architectural description with stable Gemini 1.5 Flash
     const textResponse = await ai.generate({
+      model: 'googleai/gemini-1.5-flash',
       prompt: `You are an architectural jewellery designer at Yaso, a Zimbabwean-owned studio. 
       The user has provided this brief: "${input.brief}".
       
       Create a poetic, high-end architectural vision for this piece. Focus on materials (18K gold, gems), 
       fluidity, and Zimbabwean heritage. Keep it under 80 words.`,
+      config: {
+        safetySettings: [
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+        ]
+      }
     });
 
-    const visionText = textResponse.text;
+    const visionText = textResponse.text || "An architectural marvel of Zimbabwean gold and light.";
 
-    // 2. Generate an inspiration image
+    // 2. Generate an inspiration image using a stable Imagen model
     const imageResponse = await ai.generate({
-      model: 'googleai/imagen-4.0-fast-generate-001',
+      model: 'googleai/imagen-3-fast-generate-001',
       prompt: `High-end architectural jewellery editorial photography. A single piece of jewellery: ${visionText}. 
-      Luxury black background, dramatic lighting, 8k resolution, Zimbabwean craft aesthetic. Close-up macro shot.`,
+      Luxury black background, dramatic lighting, professional macro shot, Zimbabwean craft aesthetic.`,
     });
 
     const base64Image = imageResponse.media?.url || '';

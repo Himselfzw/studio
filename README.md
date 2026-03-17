@@ -42,7 +42,7 @@ Unlike standard e-commerce, Yaso uses a **Selection Snapshot** system:
 - **Snapshotting**: The app creates a permanent Firestore record of the selection and redirects the client to WhatsApp with a unique reference link.
 
 ### 3. AI Inspiration Engine (Bespoke)
-For custom commissions, the **Inspiration Engine** (powered by Genkit, Gemini 2.5 Flash, and Imagen 4):
+For custom commissions, the **Inspiration Engine** (powered by Genkit, Gemini 1.5 Flash, and Imagen 3):
 - **Brief Interpretation**: Converts a simple user idea into a poetic architectural vision (80 words max).
 - **Visual Generation**: Generates a macro editorial image of the imagined piece.
 - **Sharing**: Provides a short-link for the vision to be shared directly with the studio team.
