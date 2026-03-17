@@ -41,57 +41,62 @@ const bespokeInspirationFlow = ai.defineFlow(
     outputSchema: InspirationOutputSchema,
   },
   async (input) => {
-    // 1. Generate the architectural description with stable Gemini 1.5 Flash
-    const textResponse = await ai.generate({
-      model: 'googleai/gemini-1.5-flash',
-      prompt: `You are an architectural jewellery designer at Yaso, a Zimbabwean-owned studio. 
-      The user has provided this brief: "${input.brief}".
-      
-      Create a poetic, high-end architectural vision for this piece. Focus on materials (18K gold, gems), 
-      fluidity, and Zimbabwean heritage. Keep it under 80 words.`,
-      config: {
-        safetySettings: [
-          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
-          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
-          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
-          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
-        ]
+    try {
+      // 1. Generate the architectural description with stable Gemini 1.5 Flash
+      const textResponse = await ai.generate({
+        prompt: `You are an architectural jewellery designer at Yaso, a Zimbabwean-owned studio. 
+        The user has provided this brief: "${input.brief}".
+        
+        Create a poetic, high-end architectural vision for this piece. Focus on materials (18K gold, gems), 
+        fluidity, and Zimbabwean heritage. Keep it under 80 words.`,
+        config: {
+          safetySettings: [
+            { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+            { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+            { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+            { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+          ]
+        }
+      });
+
+      const visionText = textResponse.text || "An architectural marvel of Zimbabwean gold and light.";
+
+      // 2. Generate an inspiration image using the production-ready Imagen 4 model
+      const imageResponse = await ai.generate({
+        model: 'googleai/imagen-4.0-fast-generate-001',
+        prompt: `High-end architectural jewellery editorial photography. A single piece of jewellery: ${visionText}. 
+        Luxury black background, dramatic lighting, professional macro shot, Zimbabwean craft aesthetic.`,
+      });
+
+      const base64Image = imageResponse.media?.url || '';
+      const mediaId = `vision-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+
+      // 3. Save to Firestore to enable short URL generation
+      if (base64Image) {
+        try {
+          await setDoc(doc(db, "media", mediaId), {
+            fileName: `AI-Vision-${input.brief.substring(0, 20)}.png`,
+            fileUrl: base64Image,
+            mediaType: 'image',
+            category: 'site_assets',
+            usedInSection: 'Bespoke AI',
+            uploadedAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+        } catch (error) {
+          console.error("Failed to save AI image to Firestore:", error);
+        }
       }
-    });
 
-    const visionText = textResponse.text || "An architectural marvel of Zimbabwean gold and light.";
-
-    // 2. Generate an inspiration image using a stable Imagen model
-    const imageResponse = await ai.generate({
-      model: 'googleai/imagen-3-fast-generate-001',
-      prompt: `High-end architectural jewellery editorial photography. A single piece of jewellery: ${visionText}. 
-      Luxury black background, dramatic lighting, professional macro shot, Zimbabwean craft aesthetic.`,
-    });
-
-    const base64Image = imageResponse.media?.url || '';
-    const mediaId = `vision-${Date.now()}-${Math.random().toString(36).substring(7)}`;
-
-    // 3. Save to Firestore to enable short URL generation
-    if (base64Image) {
-      try {
-        await setDoc(doc(db, "media", mediaId), {
-          fileName: `AI-Vision-${input.brief.substring(0, 20)}.png`,
-          fileUrl: base64Image,
-          mediaType: 'image',
-          category: 'site_assets',
-          usedInSection: 'Bespoke AI',
-          uploadedAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        });
-      } catch (error) {
-        console.error("Failed to save AI image to Firestore:", error);
-      }
+      return {
+        visionText,
+        mediaId,
+        imageUrl: base64Image ? `/api/media/${mediaId}` : '',
+      };
+    } catch (e: any) {
+      console.error("AI Inspiration Flow Error:", e);
+      // Throw a descriptive error that the UI can catch
+      throw new Error(e.message || "The studio AI is currently occupied.");
     }
-
-    return {
-      visionText,
-      mediaId,
-      imageUrl: base64Image ? `/api/media/${mediaId}` : '',
-    };
   }
 );

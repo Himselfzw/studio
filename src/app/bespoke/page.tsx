@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -61,8 +60,12 @@ export default function BespokePage() {
       const result = await generateInspiration({ brief: aiBrief });
       setAiResult(result);
       toast({ title: "Vision Captured", description: "The AI has interpreted your architectural brief." });
-    } catch (error) {
-      toast({ variant: "destructive", title: "Generation Fault", description: "The studio AI is currently occupied." });
+    } catch (error: any) {
+      toast({ 
+        variant: "destructive", 
+        title: "Generation Fault", 
+        description: error.message || "The studio AI is currently occupied." 
+      });
     } finally {
       setIsGenerating(false);
     }
@@ -82,7 +85,6 @@ export default function BespokePage() {
       sanitizedNumber = '263' + (sanitizedNumber.startsWith('0') ? sanitizedNumber.slice(1) : sanitizedNumber);
     }
 
-    // IP removed from the message body for privacy
     const msg = `Hello Yaso Studio!\n\nI used your AI Inspiration Engine and captured this vision for a bespoke piece:\n\n" ${aiResult.visionText} "\n\n*Vision Reference:* ${imageUrlRef}\n\nI would like to discuss commissioning this design.`;
     
     window.open(`https://wa.me/${sanitizedNumber}?text=${encodeURIComponent(msg)}`, '_blank');
