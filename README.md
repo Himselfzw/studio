@@ -20,26 +20,37 @@ This document serves as the architectural blueprint for the Yaso Studio Manageme
 - **Nav/Footer**: Translucent `backdrop-blur-sm` containers.
 - **Radius**: Sharp `0.125rem` for an architectural feel.
 
+## Functional Overview: How the Studio Operates
+
+### 1. The Boutique Experience
+Clients browse curated retail collections (Rings, Necklaces, etc.). Every piece is presented with architectural descriptions and high-resolution visuals. The interface is optimized for high-end luxury, using subtle gradients and motion.
+
+### 2. Architectural Selection (The Cart)
+Unlike standard e-commerce, Yaso uses a **Selection Snapshot** system:
+- **Network Identity**: Carts are bound to the user's IP address to prevent redundancy across devices.
+- **Consultation Flow**: Instead of a "Checkout," clients curate a list and click "Send Inquiry." 
+- **Snapshotting**: The app creates a permanent Firestore record of the selection and redirects the client to WhatsApp with a unique reference link.
+
+### 3. AI Inspiration Engine (Bespoke)
+For custom commissions, the **Inspiration Engine** (powered by Genkit, Gemini 2.5 Flash, and Imagen 4):
+- **Brief Interpretation**: Converts a simple user idea into a poetic architectural vision (80 words max).
+- **Visual Generation**: Generates a macro editorial image of the imagined piece.
+- **Sharing**: Provides a short-link for the vision to be shared directly with the studio team.
+
+### 4. Administrative Studio (Management)
+The secure `/admin` suite provides full control:
+- **Catalogue Manager**: Manage merchandise with live previews.
+- **Media Manager**: A centralized gallery. Mobile uploads are **automatically compressed to 1200px** on the client side to ensure performance and reliability.
+- **Studio Insights**: A visual analytics dashboard using **Recharts**. It resolves raw IP data into **City and Country** names to show a global demand heatmap and identifies the "Most Enquired" pieces.
+- **Global Config**: Dynamically update branding (Logo), WhatsApp contact, and material textures (Gold, Silver, etc.).
+
 ## Technical Architecture
 
-### 1. AI Inspiration Engine (GenAI)
-- **Model**: Gemini 2.5 Flash + Imagen 4.0.
-- **Flow**: Interprets a text "brief" into an architectural description (80 words max) and a macro editorial image.
-- **Short-Linking**: Generates a permanent `/api/media/[id]` reference for WhatsApp sharing.
-
-### 2. Studio Insights (Analytics)
-- **Geolocation**: Resolves client network identity into `City, Country` via `ipapi.co`.
-- **Visualization**: Recharts-driven heatmaps for Geographic Origins and Piece Demand.
-- **Data Binding**: Binds carts to the user's specific network IP to prevent device redundancy.
-
-### 3. Media Management (Centralized Gallery)
-- **Optimization**: Client-side canvas compression (max 1200px width/height) for mobile uploads.
-- **MIME Handling**: Supports images and videos with category-based filtering.
-
-### 4. Boutique Modules
-- **Catalogue Manager**: Full CRUD for merchandise with architectural previews.
-- **Studio Journal**: Editorial suite for workshop updates and gold ethics narratives.
-- **Global Config**: Command center for WhatsApp integration, custom logos, and material textures mapping.
+### 1. Tech Stack
+- **Framework**: Next.js 15 (App Router).
+- **Database/Auth**: Firebase (Firestore, Authentication).
+- **AI**: Genkit with Google AI (Gemini + Imagen).
+- **Analytics**: Recharts with `ipapi.co` for geolocation.
 
 ## Re-Creation Prompt (for AI/LLM)
 "Build a minimalist architectural luxury jewellery boutique using Next.js 15, Tailwind, and Firebase. Use an Absolute Black theme with Gold accents (#D4AF37). Headlines must use Space Grotesk (uppercase, wide tracking), and body text must use IBM Plex Serif. Implement an AI Vision engine that generates jewellery concepts, a media manager that auto-compresses phone uploads to 1200px, and an analytics dashboard that resolves IP addresses to City/Country names to show a global demand heatmap. Ensure every element has a reveal-on-scroll animation."
